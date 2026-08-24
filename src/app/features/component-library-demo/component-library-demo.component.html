@@ -1,0 +1,460 @@
+<div class="component-library-demo">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="title-section">
+        <span class="page-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+        </span>
+        <div class="title-group">
+          <h1 class="page-title">Danarakca Design System</h1>
+          <p class="page-subtitle">Katalog lengkap 30+ komponen UI dari @danarakca/keu-ui</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="demo-content">
+
+    <!-- Installation Guide -->
+    <div class="demo-section install-section">
+      <h2 class="section-title">Instalasi & Penggunaan</h2>
+      <div class="demo-card">
+        <h3 class="card-title">1. Install Package</h3>
+        <code class="code-block">npm install danarakca-design-system</code>
+        
+        <h3 class="card-title">2. Import Komponen</h3>
+        <pre class="code-block">import {{ '{' }} KeuButtonComponent {{ '}' }} from 'danarakca-design-system';
+
+@Component({{ '{' }}
+  standalone: true,
+  imports: [KeuButtonComponent],
+  template: `&lt;keu-button variant="primary"&gt;Click&lt;/keu-button&gt;`
+{{ '}' }})
+export class MyComponent {{ '{' }}{{ '}' }}</pre>
+
+        <h3 class="card-title">3. Dokumentasi Lengkap</h3>
+        <p>Kunjungi: <a href="https://danarakca-design-system.pages.dev/" target="_blank">https://danarakca-design-system.pages.dev/</a></p>
+      </div>
+    </div>
+
+    <!-- 1. BUTTON -->
+    <div class="demo-section">
+      <h2 class="section-title">Sample Components</h2>
+      <h2 class="section-title">1. Button</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen tombol dengan berbagai variant dan state</p>
+        <div class="component-demo">
+          <keu-button variant="primary" (clicked)="handleClick('button')">Primary Button</keu-button>
+        </div>
+        <code class="code-snippet">&lt;keu-button variant="primary"&gt;Click Me&lt;/keu-button&gt;</code>
+        <p class="api-info"><strong>Props:</strong> variant, size, disabled, loading, block, pill, iconOnly</p>
+      </div>
+    </div>
+
+    <!-- 2. ALERT -->
+    <div class="demo-section">
+      <h2 class="section-title">2. Alert</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen notifikasi atau pesan informasi</p>
+        <div class="component-demo">
+          <keu-alert variant="success" [dismissible]="true">Success message</keu-alert>
+        </div>
+        <code class="code-snippet">&lt;keu-alert variant="success" [dismissible]="true"&gt;Success message&lt;/keu-alert&gt;</code>
+        <p class="api-info"><strong>Props:</strong> variant, dismissible</p>
+      </div>
+    </div>
+
+    <!-- 3. INPUT -->
+    <div class="demo-section">
+      <h2 class="section-title">3. Input</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen input field untuk text</p>
+        <div class="component-demo">
+          <keu-input [(ngModel)]="inputValue" placeholder="Enter text" label="Username"></keu-input>
+        </div>
+        <code class="code-snippet">&lt;keu-input placeholder="Enter text" label="Username"&gt;&lt;/keu-input&gt;</code>
+        <p class="api-info"><strong>Props:</strong> placeholder, label, disabled, readonly, error</p>
+      </div>
+    </div>
+
+    <!-- 4. CHECKBOX -->
+    <div class="demo-section">
+      <h2 class="section-title">4. Checkbox</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen checkbox untuk pilihan boolean</p>
+        <div class="component-demo">
+          <keu-checkbox [(ngModel)]="checkboxValue" label="I agree to terms"></keu-checkbox>
+        </div>
+        <code class="code-snippet">&lt;keu-checkbox label="I agree to terms"&gt;&lt;/keu-checkbox&gt;</code>
+        <p class="api-info"><strong>Props:</strong> label, checked, disabled, indeterminate</p>
+      </div>
+    </div>
+
+    <!-- 5. RADIO -->
+    <div class="demo-section">
+      <h2 class="section-title">5. Radio</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen radio button untuk pilihan tunggal</p>
+        <div class="component-demo">
+          <keu-radio [(ngModel)]="radioValue" name="demo-radio" [value]="'option1'" label="Option 1"></keu-radio>
+          <keu-radio [(ngModel)]="radioValue" name="demo-radio" [value]="'option2'" label="Option 2"></keu-radio>
+        </div>
+        <code class="code-snippet">&lt;keu-radio name="group" optionValue="option1" label="Option 1"&gt;&lt;/keu-radio&gt;</code>
+        <p class="api-info"><strong>Props:</strong> name, optionValue, label, checked, disabled</p>
+      </div>
+    </div>
+
+    <!-- 6. TOGGLE -->
+    <div class="demo-section">
+      <h2 class="section-title">6. Toggle Switch</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen toggle switch on/off</p>
+        <div class="component-demo">
+          <keu-toggle [(ngModel)]="toggleValue" label="Enable notifications"></keu-toggle>
+        </div>
+        <code class="code-snippet">&lt;keu-toggle label="Enable notifications"&gt;&lt;/keu-toggle&gt;</code>
+        <p class="api-info"><strong>Props:</strong> label, checked, disabled, size</p>
+      </div>
+    </div>
+
+    <!-- 7. SELECT -->
+    <div class="demo-section">
+      <h2 class="section-title">7. Select Dropdown</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen dropdown select</p>
+        <div class="component-demo">
+          <keu-select [(ngModel)]="selectedValue" [options]="selectOptions" label="Choose" placeholder="Select option"></keu-select>
+        </div>
+        <code class="code-snippet">&lt;keu-select [options]="options" label="Choose"&gt;&lt;/keu-select&gt;</code>
+        <p class="api-info"><strong>Props:</strong> options, label, placeholder, disabled, multiple</p>
+      </div>
+    </div>
+
+    <!-- 8. TEXTAREA -->
+    <div class="demo-section">
+      <h2 class="section-title">8. Textarea</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen textarea untuk text panjang</p>
+        <div class="component-demo">
+          <keu-textarea [(ngModel)]="textareaValue" placeholder="Message" [rows]="4"></keu-textarea>
+        </div>
+        <code class="code-snippet">&lt;keu-textarea placeholder="Message" [rows]="4"&gt;&lt;/keu-textarea&gt;</code>
+        <p class="api-info"><strong>Props:</strong> placeholder, label, rows, disabled, maxLength</p>
+      </div>
+    </div>
+
+    <!-- 9. DATEPICKER -->
+    <div class="demo-section">
+      <h2 class="section-title">9. Date Picker</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen pemilihan tanggal</p>
+        <div class="component-demo">
+          <keu-datepicker [(ngModel)]="datepickerValue" label="Select Date" placeholder="Choose a date"></keu-datepicker>
+        </div>
+        <code class="code-snippet">&lt;keu-datepicker label="Select Date"&gt;&lt;/keu-datepicker&gt;</code>
+        <p class="api-info"><strong>Props:</strong> label, mode, minDate, maxDate, format</p>
+      </div>
+    </div>
+
+    <!-- 10. BADGE -->
+    <div class="demo-section">
+      <h2 class="section-title">10. Badge</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen badge/label kecil</p>
+        <div class="component-demo">
+          <keu-badge variant="neutral">Badge</keu-badge>
+          <keu-badge variant="information">Info</keu-badge>
+        </div>
+        <code class="code-snippet">&lt;keu-badge variant="neutral"&gt;Badge&lt;/keu-badge&gt;</code>
+        <p class="api-info"><strong>Props:</strong> variant (unread, read, neutral, information)</p>
+      </div>
+    </div>
+
+    <!-- 11. CHIP -->
+    <div class="demo-section">
+      <h2 class="section-title">11. Chip</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen chip/tag</p>
+        <div class="component-demo">
+          <keu-chip label="Angular"></keu-chip>
+          <keu-chip label="TypeScript" variant="primary"></keu-chip>
+          <keu-chip label="Closable" [closable]="true"></keu-chip>
+        </div>
+        <code class="code-snippet">&lt;keu-chip label="Angular"&gt;&lt;/keu-chip&gt;</code>
+        <p class="api-info"><strong>Props:</strong> label, selected, disabled, variant</p>
+      </div>
+    </div>
+
+    <!-- 12. AVATAR -->
+    <div class="demo-section">
+      <h2 class="section-title">12. Avatar</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen avatar/profile picture</p>
+        <div class="component-demo">
+          <keu-avatar name="John Doe" size="md"></keu-avatar>
+          <keu-avatar name="Jane Smith" size="md"></keu-avatar>
+        </div>
+        <code class="code-snippet">&lt;keu-avatar name="John Doe" size="md"&gt;&lt;/keu-avatar&gt;</code>
+        <p class="api-info"><strong>Props:</strong> name, src, size, shape, status</p>
+      </div>
+    </div>
+
+    <!-- 13. AVATAR GROUP -->
+    <div class="demo-section">
+      <h2 class="section-title">13. Avatar Group</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen grup avatar</p>
+        <div class="component-demo">
+          <keu-avatar-group size="md">
+            <keu-avatar name="John Doe"></keu-avatar>
+            <keu-avatar name="Jane Smith"></keu-avatar>
+            <keu-avatar name="Bob Johnson"></keu-avatar>
+            <keu-avatar name="Alice Brown"></keu-avatar>
+          </keu-avatar-group>
+        </div>
+        <code class="code-snippet">&lt;keu-avatar-group [avatars]="avatarList"&gt;&lt;/keu-avatar-group&gt;</code>
+        <p class="api-info"><strong>Props:</strong> avatars, max, size</p>
+      </div>
+    </div>
+
+    <!-- 14. ICON -->
+    <div class="demo-section">
+      <h2 class="section-title">14. Icon</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen ikon</p>
+        <div class="component-demo">
+          <keu-icon name="home" [size]="24"></keu-icon>
+          <keu-icon name="user" [size]="24"></keu-icon>
+          <keu-icon name="settings" [size]="24"></keu-icon>
+        </div>
+        <code class="code-snippet">&lt;keu-icon name="home" [size]="24"&gt;&lt;/keu-icon&gt;</code>
+        <p class="api-info"><strong>Props:</strong> name, size, color</p>
+      </div>
+    </div>
+
+    <!-- 15. DIVIDER -->
+    <div class="demo-section">
+      <h2 class="section-title">15. Divider</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen pembatas/garis pemisah</p>
+        <div class="component-demo">
+          <keu-divider></keu-divider>
+        </div>
+        <code class="code-snippet">&lt;keu-divider&gt;&lt;/keu-divider&gt;</code>
+        <p class="api-info"><strong>Props:</strong> orientation, padding</p>
+      </div>
+    </div>
+
+    <!-- 16. PROGRESS BAR -->
+    <div class="demo-section">
+      <h2 class="section-title">16. Progress Bar</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen progress bar horizontal</p>
+        <div class="component-demo">
+          <keu-progress-bar [value]="65" [max]="100"></keu-progress-bar>
+        </div>
+        <code class="code-snippet">&lt;keu-progress-bar [value]="65" [max]="100"&gt;&lt;/keu-progress-bar&gt;</code>
+        <p class="api-info"><strong>Props:</strong> value, max, variant, size, labelMode</p>
+      </div>
+    </div>
+
+    <!-- 17. PROGRESS CIRCLE -->
+    <div class="demo-section">
+      <h2 class="section-title">17. Progress Circle</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen progress circular</p>
+        <div class="component-demo">
+          <keu-progress-circle [value]="75" size="md"></keu-progress-circle>
+        </div>
+        <code class="code-snippet">&lt;keu-progress-circle [value]="75" size="md"&gt;&lt;/keu-progress-circle&gt;</code>
+        <p class="api-info"><strong>Props:</strong> value, max, size, mode</p>
+      </div>
+    </div>
+
+    <!-- 18. SLIDER -->
+    <div class="demo-section">
+      <h2 class="section-title">18. Slider</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen slider/range input</p>
+        <div class="component-demo">
+          <keu-slider [(ngModel)]="sliderValue" [min]="0" [max]="100" [step]="1"></keu-slider>
+          <p style="margin-top: 0.5rem; text-align: center; color: #595959;">Value: {{ sliderValue }}</p>
+        </div>
+        <code class="code-snippet">&lt;keu-slider [min]="0" [max]="100" [step]="1"&gt;&lt;/keu-slider&gt;</code>
+        <p class="api-info"><strong>Props:</strong> min, max, step, value, disabled</p>
+      </div>
+    </div>
+
+    <!-- 19. RATING -->
+    <div class="demo-section">
+      <h2 class="section-title">19. Rating</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen rating bintang</p>
+        <div class="component-demo">
+          <keu-rating [(ngModel)]="ratingValue" [max]="5"></keu-rating>
+        </div>
+        <code class="code-snippet">&lt;keu-rating [max]="5"&gt;&lt;/keu-rating&gt;</code>
+        <p class="api-info"><strong>Props:</strong> value, max, readonly, size</p>
+      </div>
+    </div>
+
+    <!-- 20. PAGINATION -->
+    <div class="demo-section">
+      <h2 class="section-title">20. Pagination</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen pagination</p>
+        <div class="component-demo">
+          <keu-pagination [totalPages]="totalPages" [currentPage]="currentPage" (pageChange)="currentPage = $event"></keu-pagination>
+        </div>
+        <code class="code-snippet">&lt;keu-pagination [totalPages]="10"&gt;&lt;/keu-pagination&gt;</code>
+        <p class="api-info"><strong>Props:</strong> currentPage, totalPages, size, shape</p>
+      </div>
+    </div>
+
+    <!-- 21. BREADCRUMB -->
+    <div class="demo-section">
+      <h2 class="section-title">21. Breadcrumb</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen breadcrumb navigasi</p>
+        <div class="component-demo">
+          <keu-breadcrumb [items]="breadcrumbItems"></keu-breadcrumb>
+        </div>
+        <code class="code-snippet">&lt;keu-breadcrumb [items]="breadcrumbItems"&gt;&lt;/keu-breadcrumb&gt;</code>
+        <p class="api-info"><strong>Props:</strong> items, separator, size, activeStyle</p>
+      </div>
+    </div>
+
+    <!-- 22. TABS -->
+    <div class="demo-section">
+      <h2 class="section-title">22. Tabs</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen tabs/tab navigation</p>
+        <div class="component-demo">
+          <keu-tabs [tabs]="tabItems" [activeTab]="activeTab" (tabChange)="activeTab = $event"></keu-tabs>
+        </div>
+        <code class="code-snippet">&lt;keu-tabs [items]="tabItems"&gt;&lt;/keu-tabs&gt;</code>
+        <p class="api-info"><strong>Props:</strong> items, activeTab, variant, size</p>
+      </div>
+    </div>
+
+    <!-- 23. TOOLTIP -->
+    <div class="demo-section">
+      <h2 class="section-title">23. Tooltip</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen tooltip hover message</p>
+        <div class="component-demo">
+          <keu-tooltip text="This is a tooltip message" position="top">
+            <keu-button variant="primary">Hover Me</keu-button>
+          </keu-tooltip>
+        </div>
+        <code class="code-snippet">&lt;keu-tooltip content="Tooltip text"&gt;&lt;button&gt;Hover&lt;/button&gt;&lt;/keu-tooltip&gt;</code>
+        <p class="api-info"><strong>Props:</strong> content, position, theme, trigger</p>
+      </div>
+    </div>
+
+    <!-- 24. LINK -->
+    <div class="demo-section">
+      <h2 class="section-title">24. Link</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen link/hyperlink</p>
+        <div class="component-demo">
+          <keu-link href="#">Link Text</keu-link>
+        </div>
+        <code class="code-snippet">&lt;keu-link href="#"&gt;Link Text&lt;/keu-link&gt;</code>
+        <p class="api-info"><strong>Props:</strong> href, color, size, underline, external</p>
+      </div>
+    </div>
+
+    <!-- 25. TABLE -->
+    <div class="demo-section">
+      <h2 class="section-title">25. Table</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen tabel data</p>
+        <div class="component-demo" style="width: 100%; max-width: 600px;">
+          <keu-table [columns]="tableColumns" [data]="tableData" [striped]="true" [hoverable]="true"></keu-table>
+        </div>
+        <code class="code-snippet">&lt;keu-table [columns]="columns" [data]="data"&gt;&lt;/keu-table&gt;</code>
+        <p class="api-info"><strong>Props:</strong> columns, data, sortable, striped, hoverable</p>
+      </div>
+    </div>
+
+    <!-- 26. DROPDOWN -->
+    <div class="demo-section">
+      <h2 class="section-title">26. Dropdown</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen dropdown menu</p>
+        <div class="component-demo">
+          <keu-dropdown [options]="dropdownOptions">
+            <keu-button variant="primary">Actions</keu-button>
+          </keu-dropdown>
+        </div>
+        <code class="code-snippet">&lt;keu-dropdown [options]="dropdownOptions"&gt;&lt;/keu-dropdown&gt;</code>
+        <p class="api-info"><strong>Props:</strong> options, placement, trigger</p>
+      </div>
+    </div>
+
+    <!-- 27. AUTOCOMPLETE -->
+    <div class="demo-section">
+      <h2 class="section-title">27. Autocomplete</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen autocomplete/typeahead</p>
+        <div class="component-demo">
+          <keu-autocomplete [(ngModel)]="autocompleteValue" [options]="autocompleteOptions" mode="single" placeholder="Type to search..."></keu-autocomplete>
+        </div>
+        <code class="code-snippet">&lt;keu-autocomplete [options]="options" mode="single"&gt;&lt;/keu-autocomplete&gt;</code>
+        <p class="api-info"><strong>Props:</strong> options, mode, placeholder, minLength</p>
+      </div>
+    </div>
+
+    <!-- 28. MODAL -->
+    <div class="demo-section">
+      <h2 class="section-title">28. Modal</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen modal/dialog</p>
+        <div class="component-demo">
+          <keu-button variant="primary" (clicked)="openModal()">Open Modal</keu-button>
+          <keu-modal [(visible)]="isModalOpen" variant="dialog" title="Modal Title" description="This is modal content. Click outside or press ESC to close." (confirm)="closeModal()" (cancel)="closeModal()">
+          </keu-modal>
+        </div>
+        <code class="code-snippet">&lt;keu-modal [(visible)]="isOpen" variant="dialog" title="Judul" description="Isi modal"&gt;&lt;/keu-modal&gt;</code>
+        <p class="api-info"><strong>Props:</strong> visible, variant, icon, title, description, confirmText, cancelText, showActions, closeOnBackdrop</p>
+      </div>
+    </div>
+
+
+    <!-- 29. TREE SELECT -->
+    <div class="demo-section">
+      <h2 class="section-title">29. Tree Select</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen tree select hierarchical</p>
+        <div class="component-demo">
+          <keu-tree-select [(ngModel)]="treeSelectValue" [nodes]="treeNodes" mode="single" placeholder="Select item..."></keu-tree-select>
+        </div>
+        <code class="code-snippet">&lt;keu-tree-select [nodes]="treeNodes" mode="single"&gt;&lt;/keu-tree-select&gt;</code>
+        <p class="api-info"><strong>Props:</strong> nodes, mode, placeholder, checkable</p>
+      </div>
+    </div>
+
+    <!-- 30. BUTTON GROUP -->
+    <div class="demo-section">
+      <h2 class="section-title">30. Button Group</h2>
+      <div class="demo-card">
+        <p class="component-desc">Komponen grup tombol toggle/filter</p>
+        <div class="component-demo">
+          <keu-button-group [items]="buttonGroupItems" [(value)]="buttonGroupValue" variant="chip"></keu-button-group>
+        </div>
+        <code class="code-snippet">&lt;keu-button-group [items]="items" [(value)]="value" variant="chip"&gt;&lt;/keu-button-group&gt;</code>
+        <p class="api-info"><strong>Props:</strong> items, value, variant (button|chip), scrollable</p>
+      </div>
+    </div>
+
+  </div>
+</div>

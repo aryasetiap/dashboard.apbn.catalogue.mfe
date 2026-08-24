@@ -1,0 +1,34 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Keyframe Animations — Kemenkeu Theme
+// ═══════════════════════════════════════════════════════════════════════════════
+// Usage: @use 'index' as *;
+
+@keyframes keu-shine {
+  0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+}
+
+@keyframes keu-pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes keu-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes keu-slide-in {
+  from { opacity: 0; transform: translate(-50%, -48%); }
+  to   { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@keyframes keu-spin {
+  to { transform: rotate(360deg); }
+}

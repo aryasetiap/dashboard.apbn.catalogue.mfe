@@ -1,0 +1,132 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Reusable Mixins — Kemenkeu Theme
+// ═══════════════════════════════════════════════════════════════════════════════
+// Usage: @use 'index' as *;
+@use 'tokens' as *;
+@use 'animations';
+
+// ─── Shine overlay for gradient icons ───────────────────────────────────────
+@mixin icon-shine-overlay {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+    transform: rotate(45deg);
+    animation: keu-shine 3s infinite;
+  }
+}
+
+// ─── Gold gradient icon (page header) ───────────────────────────────────────
+@mixin gold-icon($size: 40px, $font-size: 20px) {
+  width: $size;
+  height: $size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  background: linear-gradient(135deg, $keu-gold 0%, $keu-gold-dark 100%);
+  border-radius: $radius-lg;
+  font-size: $font-size;
+  color: white;
+  box-shadow: $shadow-gold;
+  @include icon-shine-overlay;
+
+  span[nz-icon] {
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+  }
+}
+
+// ─── Blue gradient icon ─────────────────────────────────────────────────────
+@mixin blue-icon($size: 36px) {
+  font-size: 18px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  width: $size;
+  height: $size;
+  background: linear-gradient(135deg, $keu-blue 0%, $keu-blue-dark 100%);
+  border-radius: $radius-md;
+  box-shadow: $shadow-blue;
+  position: relative;
+  z-index: 1;
+}
+
+// ─── Stat card variant ──────────────────────────────────────────────────────
+@mixin stat-card-variant($bg-gradient-start, $bar-color, $icon-start, $icon-end, $value-color, $shadow-color) {
+  background: linear-gradient(to right, $bg-gradient-start, white);
+  &::before { background: $bar-color; }
+  &:hover { box-shadow: 0 4px 16px rgba($shadow-color, 0.12); }
+  .stat-icon {
+    background: linear-gradient(135deg, $icon-start 0%, $icon-end 100%);
+    box-shadow: 0 3px 8px rgba($shadow-color, 0.4);
+  }
+  .stat-content .stat-value { color: $value-color; }
+}
+
+// ─── Button gradient ────────────────────────────────────────────────────────
+@mixin btn-blue-gradient {
+  background: linear-gradient(135deg, $keu-blue 0%, $keu-blue-dark 100%);
+  border: none;
+  color: white;
+  box-shadow: $shadow-blue;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, $keu-blue-light 0%, $keu-blue 100%);
+    transform: translateY(-2px);
+    box-shadow: $shadow-blue-hover;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    background: linear-gradient(135deg, $keu-blue-dark 0%, #163a6b 100%);
+  }
+
+  &:disabled {
+    background: $bg-page;
+    color: $color-text-placeholder;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+// ─── Enhanced input ─────────────────────────────────────────────────────────
+@mixin enhanced-input {
+  background: white;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: 8px 14px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+
+  &:hover { border-color: $color-border-input-hover; }
+
+  &:focus {
+    border-color: $keu-blue;
+    box-shadow: 0 0 0 2px rgba(39, 94, 168, 0.15);
+    background: white;
+  }
+
+  &::placeholder { color: $color-text-placeholder; }
+}
+
+// ─── Scrollbar ──────────────────────────────────────────────────────────────
+@mixin keu-scrollbar {
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-track { background: $bg-page; border-radius: 3px; }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(39, 94, 168, 0.2);
+    border-radius: 3px;
+    &:hover { background: rgba(39, 94, 168, 0.35); }
+  }
+}

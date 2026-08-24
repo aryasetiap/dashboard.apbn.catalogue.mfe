@@ -1,0 +1,59 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Kemenkeu Design Tokens — Single Source of Truth
+// ═══════════════════════════════════════════════════════════════════════════════
+// All MFE projects MUST use these variables for brand colors.
+// Do NOT redeclare $keu-* variables in component SCSS files.
+// Usage: @use 'index' as *;
+
+// ─── Brand Colors ───────────────────────────────────────────────────────────
+$keu-navy: #003d7a;
+$keu-blue: #275EA8;
+$keu-blue-light: #3a78c2;
+$keu-blue-dark: #1e4d8a;
+$keu-gold: #FCB332;
+$keu-gold-dark: #e09a1a;
+$keu-gold-light: #fdd896;
+
+// ─── Semantic Colors ────────────────────────────────────────────────────────
+$color-success: #2e7d32;
+$color-success-light: #43a047;
+$color-success-dark: #1b5e20;
+$color-danger: #ff4d4f;
+$color-danger-bg: #fff2f0;
+$color-warning: #fa8c16;
+$color-inactive: #78909c;
+$color-inactive-light: #90a4ae;
+$color-inactive-dark: #546e7a;
+
+// ─── Neutral Colors ─────────────────────────────────────────────────────────
+$color-text-primary: #262626;
+$color-text-secondary: #595959;
+$color-text-muted: #8c8c8c;
+$color-text-placeholder: #bfbfbf;
+$color-text-hint: #b0b0b0;
+
+$color-border: #e4e8ec;
+$color-border-light: #edf0f4;
+$color-border-dark: #d5dde6;
+$color-border-input-hover: #7aade0;
+
+// ─── Background Colors ─────────────────────────────────────────────────────
+$bg-page: transparent;
+$bg-card: #fafbfc;
+$bg-row-stripe: #fafbfd;
+$bg-row-hover: #fef8ee;
+$bg-section: #edf2f7;
+$bg-input: #fafbfc;
+
+// ─── Spacing & Radii ───────────────────────────────────────────────────────
+$radius-sm: 6px;
+$radius-md: 8px;
+$radius-lg: 10px;
+$radius-xl: 12px;
+
+// ─── Shadows ────────────────────────────────────────────────────────────────
+$shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04);
+$shadow-hover: 0 4px 16px rgba(0, 61, 122, 0.08);
+$shadow-gold: 0 4px 12px rgba(212, 168, 67, 0.4);
+$shadow-blue: 0 2px 8px rgba(39, 94, 168, 0.3);
+$shadow-blue-hover: 0 4px 14px rgba(39, 94, 168, 0.45);

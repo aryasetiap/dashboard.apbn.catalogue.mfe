@@ -1,0 +1,36 @@
+.remote-entry {
+  padding: 2rem;
+  font-family: system-ui, sans-serif;
+}
+
+h2 {
+  color: #1976d2;
+  margin-bottom: 1rem;
+}
+
+.sub-nav {
+  display: flex;
+  gap: 1rem;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.sub-nav a {
+  text-decoration: none;
+  color: #666;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.sub-nav a:hover {
+  color: #1976d2;
+  background: #e3f2fd;
+}
+
+.sub-nav a.active {
+  color: #1976d2;
+  font-weight: 600;
+  background: #e3f2fd;
+}

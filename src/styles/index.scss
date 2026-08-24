@@ -1,0 +1,20 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// Satu APBN — Shared SCSS Design System
+// ═══════════════════════════════════════════════════════════════════════════════
+//
+// Barrel file. Import everything at once in your component SCSS:
+//   @use 'index' as *;
+//
+// Or import individual modules:
+//   @use 'tokens' as *;
+//   @use 'mixins' as *;
+//
+// Setup: angular.json → stylePreprocessorOptions.includePaths:
+//   ["src/styles"]
+//
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// Foundation (variables & helpers — no CSS output)
+@forward 'tokens';
+@forward 'animations';
+@forward 'mixins';

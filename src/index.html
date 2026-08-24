@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MFE Remote</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Load runtime environment configuration -->
+  <script src="env.js"></script>
+  <!-- Required: define ngDevMode before any Angular chunk loads to prevent
+       "ReferenceError: ngDevMode is not defined" in production with Native Federation -->
+  <script>if (typeof ngDevMode === 'undefined') { globalThis['ngDevMode'] = false; }</script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
