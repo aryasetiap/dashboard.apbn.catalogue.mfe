@@ -41,4 +41,11 @@ export const routes: Routes = [
         m => m.AgentGuideComponent,
       ),
   },
+  {
+    path: 'pkb',
+    loadComponent: () =>
+      import('./features/pkb/components/pkb-dashboard/pkb-dashboard.component').then(
+        m => m.PkbDashboardComponent,
+      ),
+  },
 ];
