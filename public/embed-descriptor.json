@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "provider": "ANGULAR_COMPONENT",
+  "exposedModule": "./WebComponent",
+  "windowConfigKey": "__dashboardApbnCatalogueConfig",
+  "navigateEventName": "remoteDashboardApbnCatalogue:navigate",
+  "defaultWindowConfig": {
+    "basePath": "/dashboard-apbn-catalogue",
+    "mfeName": "remoteDashboardApbnCatalogue"
+  },
+  "elements": [
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-element",
+      "defineExport": "defineRemoteDashboardApbnCatalogueElement",
+      "description": "Full Dashboard APBN Catalogue remote (whole page, routed)."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-pkb-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePkbElement",
+      "description": "PKB (Pajak Kendaraan Bermotor) Dashboard only (partial, no routing)."
+    }
+  ],
+  "name": "Dashboard APBN Catalogue",
+  "description": "Dashboard APBN Catalogue MFE — PKB Dashboard, Component Library Demo, and more."
+}
