@@ -11,14 +11,22 @@ import { authGuard } from './core/auth/auth.guard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'pkb',
+    redirectTo: 'potensi',
     pathMatch: 'full',
   },
   {
-    path: 'pkb',
+    path: 'kepatuhan',
     loadComponent: () =>
-      import('./features/pkb/components/pkb-dashboard/pkb-dashboard.component').then(
-        m => m.PkbDashboardComponent,
+      import('./features/catalogue/components/kepatuhan/kepatuhan.component').then(
+        m => m.KepatuhanComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'potensi',
+    loadComponent: () =>
+      import('./features/catalogue/components/potensi/potensi.component').then(
+        m => m.PotensiComponent,
       ),
     canActivate: [authGuard],
   },

@@ -8,15 +8,25 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { definePartialElement } from 'ng-weld/runtime';
 import { authInterceptor } from '../interceptors/auth.interceptor';
-import { PkbDashboardComponent } from '../../features/pkb/components/pkb-dashboard/pkb-dashboard.component';
+import { KepatuhanComponent } from '../../features/catalogue/components/kepatuhan/kepatuhan.component';
+import { PotensiComponent } from '../../features/catalogue/components/potensi/potensi.component';
 
 /**
- * PKB Dashboard partial element.
- * Renders the Potensi PKB (Pajak Kendaraan Bermotor) dashboard.
- * Can be embedded multiple times on a single dashboard tab.
+ * Kepatuhan Dashboard partial element.
+ * Renders the Tingkat Kepatuhan PKB dashboard.
  */
-export const defineRemoteDashboardApbnCataloguePkbElement = definePartialElement({
-  elementTag: 'remote-dashboard-apbn-catalogue-pkb-element',
-  component: PkbDashboardComponent,
+export const defineRemoteDashboardCatalogueKepatuhanElement = definePartialElement({
+  elementTag: 'remote-dashboard-catalogue-kepatuhan-element',
+  component: KepatuhanComponent,
+  providers: [provideHttpClient(withInterceptors([authInterceptor]))],
+});
+
+/**
+ * Potensi Dashboard partial element.
+ * Renders the Potensi PKB dashboard.
+ */
+export const defineRemoteDashboardCataloguePotensiElement = definePartialElement({
+  elementTag: 'remote-dashboard-catalogue-potensi-element',
+  component: PotensiComponent,
   providers: [provideHttpClient(withInterceptors([authInterceptor]))],
 });

@@ -2,24 +2,29 @@
   "schemaVersion": 1,
   "provider": "ANGULAR_COMPONENT",
   "exposedModule": "./WebComponent",
-  "windowConfigKey": "__dashboardApbnCatalogueConfig",
-  "navigateEventName": "remoteDashboardApbnCatalogue:navigate",
+  "windowConfigKey": "__dashboardCatalogueConfig",
+  "navigateEventName": "remoteDashboardCatalogue:navigate",
   "defaultWindowConfig": {
-    "basePath": "/dashboard-apbn-catalogue",
-    "mfeName": "remoteDashboardApbnCatalogue"
+    "basePath": "/dashboard-catalogue",
+    "mfeName": "remoteDashboardCatalogue"
   },
   "elements": [
     {
       "elementTag": "remote-dashboard-apbn-catalogue-element",
       "defineExport": "defineRemoteDashboardApbnCatalogueElement",
-      "description": "Full Dashboard APBN Catalogue remote (whole page, routed)."
+      "description": "Full Dashboard Catalogue remote (whole page, routed)."
     },
     {
-      "elementTag": "remote-dashboard-apbn-catalogue-pkb-element",
-      "defineExport": "defineRemoteDashboardApbnCataloguePkbElement",
-      "description": "PKB (Pajak Kendaraan Bermotor) Dashboard only (partial, no routing)."
+      "elementTag": "remote-dashboard-catalogue-kepatuhan-element",
+      "defineExport": "defineRemoteDashboardCatalogueKepatuhanElement",
+      "description": "Tingkat Kepatuhan PKB Dashboard (partial, no routing)."
+    },
+    {
+      "elementTag": "remote-dashboard-catalogue-potensi-element",
+      "defineExport": "defineRemoteDashboardCataloguePotensiElement",
+      "description": "Potensi PKB Dashboard (partial, no routing)."
     }
   ],
-  "name": "Dashboard APBN Catalogue",
-  "description": "Dashboard APBN Catalogue MFE — PKB Dashboard, Component Library Demo, and more."
+  "name": "Dashboard Catalogue",
+  "description": "Dashboard Catalogue MFE — Kepatuhan PKB, Potensi PKB dashboards."
 }

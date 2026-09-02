@@ -20,10 +20,10 @@ import {
   PaginatedResponse,
   GOLONGAN_LABELS,
   GolonganKendaraan,
-} from '../models/pkb.model';
+} from '../models/catalogue.model';
 
 /**
- * PKB Service - handles all API calls for Dashboard Potensi PKB
+ * Catalogue Service - handles all API calls for Dashboard Potensi PKB
  * 
  * In development mode, this service returns mock data.
  * In production, it calls the actual API endpoints.
@@ -31,7 +31,7 @@ import {
 @Injectable({
   providedIn: 'root',
 })
-export class PkbService {
+export class CatalogueService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl || '/api';
 
