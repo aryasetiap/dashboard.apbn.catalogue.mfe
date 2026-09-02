@@ -10,36 +10,8 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'setup-guide',
+    redirectTo: 'pkb',
     pathMatch: 'full',
-  },
-  {
-    path: 'setup-guide',
-    loadComponent: () =>
-      import('./features/setup-guide/setup-guide.component').then(
-        m => m.SetupGuideComponent,
-      ),
-  },
-  {
-    path: 'usage-guide',
-    loadComponent: () =>
-      import('./features/usage-guide-permission/usage-guide-permission.component').then(
-        m => m.UsageGuidePermissionComponent,
-      ),
-  },
-  {
-    path: 'component-library-demo',
-    loadComponent: () =>
-      import('./features/component-library-demo/component-library-demo.component').then(
-        m => m.ComponentLibraryDemoComponent,
-      ),
-  },
-  {
-    path: 'agent-guide',
-    loadComponent: () =>
-      import('./features/agent-guide/agent-guide.component').then(
-        m => m.AgentGuideComponent,
-      ),
   },
   {
     path: 'pkb',
