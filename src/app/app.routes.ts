@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
 
 /**
  * Remote routes — FLAT, not wrapped in RemoteEntryComponent.
@@ -19,5 +20,6 @@ export const routes: Routes = [
       import('./features/pkb/components/pkb-dashboard/pkb-dashboard.component').then(
         m => m.PkbDashboardComponent,
       ),
+    canActivate: [authGuard],
   },
 ];
