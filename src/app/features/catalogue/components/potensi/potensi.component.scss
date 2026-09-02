@@ -21,10 +21,17 @@ $spacing-md: 16px;
 $spacing-lg: 24px;
 $spacing-xl: 32px;
 
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
 .potensi-dashboard {
   padding: $spacing-lg;
   background: $bg-page;
-  min-height: 100vh;
+  min-height: 100%;
 }
 
 .page-header {

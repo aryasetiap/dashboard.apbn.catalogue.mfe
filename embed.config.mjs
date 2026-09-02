@@ -13,19 +13,15 @@ import { defineEmbed } from 'ng-weld';
 export default defineEmbed({
   provider: 'ANGULAR_COMPONENT',
   exposedModule: './WebComponent',
-  windowConfigKey: '__dashboardCatalogueConfig',
-  navigateEventName: 'remoteDashboardCatalogue:navigate',
-  name: 'Dashboard Catalogue',
-  description: 'Dashboard Catalogue MFE — Kepatuhan PKB, Potensi PKB dashboards.',
+  windowConfigKey: '__dashboardApbnCatalogueConfig',
+  navigateEventName: 'remoteDashboardApbnCatalogue:navigate',
+  name: 'Dashboard APBN Catalogue',
+  description: 'Dashboard APBN Catalogue MFE — Kepatuhan PKB, Potensi PKB dashboards.',
   defaultWindowConfig: {
-    basePath: '/dashboard-catalogue',
-    mfeName: 'remoteDashboardCatalogue',
+    basePath: '/dashboard-apbn-catalogue',
+    mfeName: 'remoteDashboardApbnCatalogue',
   },
   elements: [
-    {
-      elementTag: 'remote-dashboard-apbn-catalogue-element',
-      description: 'Full Dashboard Catalogue remote (whole page, routed).',
-    },
     {
       elementTag: 'remote-dashboard-catalogue-kepatuhan-element',
       description: 'Tingkat Kepatuhan PKB Dashboard (partial, no routing).',

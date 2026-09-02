@@ -2,18 +2,13 @@
   "schemaVersion": 1,
   "provider": "ANGULAR_COMPONENT",
   "exposedModule": "./WebComponent",
-  "windowConfigKey": "__dashboardCatalogueConfig",
-  "navigateEventName": "remoteDashboardCatalogue:navigate",
+  "windowConfigKey": "__dashboardApbnCatalogueConfig",
+  "navigateEventName": "remoteDashboardApbnCatalogue:navigate",
   "defaultWindowConfig": {
-    "basePath": "/dashboard-catalogue",
-    "mfeName": "remoteDashboardCatalogue"
+    "basePath": "/dashboard-apbn-catalogue",
+    "mfeName": "remoteDashboardApbnCatalogue"
   },
   "elements": [
-    {
-      "elementTag": "remote-dashboard-apbn-catalogue-element",
-      "defineExport": "defineRemoteDashboardApbnCatalogueElement",
-      "description": "Full Dashboard Catalogue remote (whole page, routed)."
-    },
     {
       "elementTag": "remote-dashboard-catalogue-kepatuhan-element",
       "defineExport": "defineRemoteDashboardCatalogueKepatuhanElement",
@@ -25,6 +20,6 @@
       "description": "Potensi PKB Dashboard (partial, no routing)."
     }
   ],
-  "name": "Dashboard Catalogue",
-  "description": "Dashboard Catalogue MFE — Kepatuhan PKB, Potensi PKB dashboards."
+  "name": "Dashboard APBN Catalogue",
+  "description": "Dashboard APBN Catalogue MFE — Kepatuhan PKB, Potensi PKB dashboards."
 }
