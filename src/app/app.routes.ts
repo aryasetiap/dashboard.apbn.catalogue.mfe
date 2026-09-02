@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
 
 /**
  * Remote routes — FLAT, not wrapped in RemoteEntryComponent.
@@ -10,35 +11,23 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'setup-guide',
+    redirectTo: 'potensi',
     pathMatch: 'full',
   },
   {
-    path: 'setup-guide',
+    path: 'kepatuhan',
     loadComponent: () =>
-      import('./features/setup-guide/setup-guide.component').then(
-        m => m.SetupGuideComponent,
+      import('./features/catalogue/components/kepatuhan/kepatuhan.component').then(
+        m => m.KepatuhanComponent,
       ),
+    canActivate: [authGuard],
   },
   {
-    path: 'usage-guide',
+    path: 'potensi',
     loadComponent: () =>
-      import('./features/usage-guide-permission/usage-guide-permission.component').then(
-        m => m.UsageGuidePermissionComponent,
+      import('./features/catalogue/components/potensi/potensi.component').then(
+        m => m.PotensiComponent,
       ),
-  },
-  {
-    path: 'component-library-demo',
-    loadComponent: () =>
-      import('./features/component-library-demo/component-library-demo.component').then(
-        m => m.ComponentLibraryDemoComponent,
-      ),
-  },
-  {
-    path: 'agent-guide',
-    loadComponent: () =>
-      import('./features/agent-guide/agent-guide.component').then(
-        m => m.AgentGuideComponent,
-      ),
+    canActivate: [authGuard],
   },
 ];

@@ -1,0 +1,134 @@
+<div class="kepatuhan-dashboard">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Tingkat Kepatuhan PKB</h1>
+    </div>
+  </div>
+
+  <!-- Filter Panel -->
+  <section class="filter-section card">
+    <h3 class="section-title">Filter</h3>
+    <div class="filter-grid">
+      <div class="filter-item">
+        <label class="filter-label">Tanggal Tarik</label>
+        <keu-select
+          [options]="tanggalTarikSelectOptions()"
+          [value]="filter().tanggalTarik ?? ''"
+          (valueChange)="onFilterChange('tanggalTarik', $event)"
+          placeholder="Semua">
+        </keu-select>
+      </div>
+      <div class="filter-item">
+        <label class="filter-label">Tahun Data</label>
+        <keu-select
+          [options]="tahunDataSelectOptions()"
+          [value]="filter().tahunData?.toString() ?? ''"
+          (valueChange)="onFilterChange('tahunData', $event ? +$event : null)"
+          placeholder="Semua">
+        </keu-select>
+      </div>
+      <div class="filter-item">
+        <label class="filter-label">Nama Provinsi</label>
+        <keu-select
+          [options]="provinsiSelectOptions()"
+          [value]="filter().kdProvinsi ?? ''"
+          (valueChange)="onFilterChange('kdProvinsi', $event)"
+          placeholder="SEMUA PROVINSI">
+        </keu-select>
+      </div>
+      <div class="filter-item">
+        <label class="filter-label">Pemda</label>
+        <keu-select
+          [options]="pemdaSelectOptions()"
+          [value]="filter().kdPemda ?? ''"
+          (valueChange)="onFilterChange('kdPemda', $event)"
+          placeholder="SEMUA PEMDA"
+          [disabled]="!filter().kdProvinsi">
+        </keu-select>
+      </div>
+      <div class="filter-item">
+        <label class="filter-label">Bulan</label>
+        <keu-select
+          [options]="bulanSelectOptions"
+          [value]="filter().bulan?.toString() ?? ''"
+          (valueChange)="onFilterChange('bulan', $event ? +$event : null)"
+          placeholder="Semua">
+        </keu-select>
+      </div>
+      <div class="filter-item">
+        <label class="filter-label">Tahun Awal</label>
+        <keu-select
+          [options]="tahunDataSelectOptions()"
+          [value]="filter().tahunAwal?.toString() ?? ''"
+          (valueChange)="onFilterChange('tahunAwal', $event ? +$event : null)"
+          placeholder="Pilih">
+        </keu-select>
+      </div>
+      <div class="filter-item">
+        <label class="filter-label">Tahun Akhir</label>
+        <keu-select
+          [options]="tahunDataSelectOptions()"
+          [value]="filter().tahunAkhir?.toString() ?? ''"
+          (valueChange)="onFilterChange('tahunAkhir', $event ? +$event : null)"
+          placeholder="Pilih">
+        </keu-select>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <keu-button variant="neutral-outline" (clicked)="onResetFilter()">Reset</keu-button>
+      <keu-button variant="primary" (clicked)="onApplyFilter()">Terapkan Filter</keu-button>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section class="charts-section">
+    <div class="chart-card card">
+      <h3 class="section-title">Kendaraan Aktif Riil Per Golongan</h3>
+      <div class="chart-placeholder">
+        <div class="chart-mock">
+          @for (item of kendaraanPerGolongan(); track item.golongan) {
+            <div class="bar-item">
+              <span class="bar-label">{{ getGolonganLabel(item.golongan) }}</span>
+              <div class="bar-container">
+                <div class="bar" [style.width.%]="item.persentase"></div>
+              </div>
+              <span class="bar-value">{{ formatNumber(item.jumlahKendaraan) }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card card">
+      <h3 class="section-title">Tren Bulanan per Tahun</h3>
+      <div class="chart-placeholder">
+        <p class="placeholder-text">📈 Grafik tren bulanan akan ditampilkan di sini</p>
+      </div>
+    </div>
+
+    <div class="chart-card card">
+      <h3 class="section-title">Monitoring Growth</h3>
+      <div class="chart-placeholder">
+        <p class="placeholder-text">📊 Grafik monitoring growth akan ditampilkan di sini</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tables -->
+  <section class="tables-section">
+    <div class="table-card card">
+      <h3 class="section-title">Rincian Kepatuhan</h3>
+      <div class="table-placeholder">
+        <p class="placeholder-text">📋 Tabel rincian kepatuhan akan ditampilkan di sini</p>
+      </div>
+    </div>
+
+    <div class="table-card card">
+      <h3 class="section-title">Komparasi Kepatuhan 2 Tahun</h3>
+      <div class="table-placeholder">
+        <p class="placeholder-text">📋 Tabel komparasi 2 tahun akan ditampilkan di sini</p>
+      </div>
+    </div>
+  </section>
+</div>

@@ -4,14 +4,15 @@
   "scripts": {
     "ng": "ng",
     "setup": "node generate-angular-json.js && pnpm install",
-    "start": "ng serve",
-    "build": "ng build",
-    "build:dev": "ng build --configuration development",
-    "build:prod": "ng build --configuration production",
+    "start": "ng-weld emit && ng serve",
+    "build": "ng-weld emit && ng build",
+    "build:dev": "ng-weld emit && ng build --configuration development",
+    "build:prod": "ng-weld emit && ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "naming": "node -e \"console.table(require('./remote-naming'))\"",
-    "clone": "node clone.js"
+    "clone": "node clone.js",
+    "emit:descriptor": "ng-weld emit"
   },
   "private": true,
   "packageManager": "pnpm@10.27.0",
@@ -40,6 +41,7 @@
     "@angular/compiler-cli": "^21.1.0",
     "ckeditor5": "^48.1.1",
     "jsdom": "^27.1.0",
+    "ng-weld": "^0.2.1",
     "semver": "^7.8.1",
     "typescript": "~5.9.2",
     "vitest": "^4.0.8"

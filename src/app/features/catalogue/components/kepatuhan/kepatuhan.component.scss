@@ -1,0 +1,212 @@
+@use 'sass:color';
+
+// Define local variables as fallback
+$keu-navy: #003d7a;
+$keu-blue: #275EA8;
+$keu-gold: #FCB332;
+$color-success: #2e7d32;
+$color-danger: #ff4d4f;
+$color-text-secondary: #595959;
+$color-text-muted: #8c8c8c;
+$color-border: #e4e8ec;
+$bg-page: #f5f7fa;
+$bg-card: #fafbfc;
+$radius-sm: 6px;
+$radius-md: 8px;
+$radius-lg: 10px;
+$shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04);
+$shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
+.kepatuhan-dashboard {
+  padding: $spacing-lg;
+  background: $bg-page;
+  min-height: 100%;
+}
+
+.page-header {
+  margin-bottom: $spacing-lg;
+  padding: $spacing-lg;
+  background: linear-gradient(135deg, $keu-navy 0%, color.adjust($keu-navy, $lightness: -10%) 100%);
+  border-radius: $radius-lg;
+  color: white;
+
+  .header-content {
+    max-width: 800px;
+  }
+
+  .page-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+  }
+}
+
+.card {
+  background: $bg-card;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: $keu-navy;
+  margin: 0 0 $spacing-md 0;
+}
+
+.filter-section {
+  margin-bottom: $spacing-lg;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.filter-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: $color-text-secondary;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-sm;
+  padding-top: $spacing-md;
+  border-top: 1px solid $color-border;
+}
+
+.charts-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: $spacing-lg;
+  margin-bottom: $spacing-lg;
+}
+
+.chart-card {
+  min-height: 300px;
+}
+
+.chart-placeholder {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.placeholder-text {
+  text-align: center;
+  color: $color-text-muted;
+  font-size: 1rem;
+}
+
+.chart-mock {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.bar-item {
+  display: grid;
+  grid-template-columns: 180px 1fr 100px;
+  align-items: center;
+  gap: $spacing-sm;
+
+  .bar-label {
+    font-size: 0.75rem;
+    color: $color-text-secondary;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-container {
+    height: 20px;
+    background: color.adjust($color-border, $lightness: 5%);
+    border-radius: $radius-sm;
+    overflow: hidden;
+  }
+
+  .bar {
+    height: 100%;
+    background: linear-gradient(90deg, $keu-blue, color.adjust($keu-blue, $lightness: 15%));
+    border-radius: $radius-sm;
+    transition: width 0.5s ease;
+  }
+
+  .bar-value {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $keu-navy;
+  }
+}
+
+.tables-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+  gap: $spacing-lg;
+  margin-bottom: $spacing-lg;
+}
+
+.table-card {
+  min-height: 200px;
+}
+
+.table-placeholder {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .kepatuhan-dashboard {
+    padding: $spacing-md;
+  }
+
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-section {
+    grid-template-columns: 1fr;
+  }
+
+  .tables-section {
+    grid-template-columns: 1fr;
+  }
+
+  .bar-item {
+    grid-template-columns: 1fr;
+    gap: $spacing-xs;
+
+    .bar-label {
+      text-align: left;
+    }
+  }
+}
