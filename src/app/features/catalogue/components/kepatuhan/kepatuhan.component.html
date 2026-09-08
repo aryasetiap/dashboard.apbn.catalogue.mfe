@@ -32,8 +32,8 @@
         <label class="filter-label">Nama Provinsi</label>
         <keu-select
           [options]="provinsiSelectOptions()"
-          [value]="filter().kdProvinsi ?? ''"
-          (valueChange)="onFilterChange('kdProvinsi', $event)"
+          [value]="filter().provinsi ?? ''"
+          (valueChange)="onFilterChange('provinsi', $event)"
           placeholder="SEMUA PROVINSI">
         </keu-select>
       </div>
@@ -41,18 +41,19 @@
         <label class="filter-label">Pemda</label>
         <keu-select
           [options]="pemdaSelectOptions()"
-          [value]="filter().kdPemda ?? ''"
-          (valueChange)="onFilterChange('kdPemda', $event)"
+          [value]="filter().pemda ?? ''"
+          (valueChange)="onFilterChange('pemda', $event)"
           placeholder="SEMUA PEMDA"
-          [disabled]="!filter().kdProvinsi">
+          [disabled]="!filter().provinsi">
         </keu-select>
       </div>
-      <div class="filter-item">
-        <label class="filter-label">Bulan</label>
+      <div class="filter-item filter-item-bulan">
+        <label class="filter-label">Bulan <span class="bulan-count" *ngIf="bulanModel.length > 0">({{ bulanModel.length }})</span></label>
         <keu-select
           [options]="bulanSelectOptions"
-          [value]="filter().bulan?.toString() ?? ''"
-          (valueChange)="onFilterChange('bulan', $event ? +$event : null)"
+          [multiple]="true"
+          [(ngModel)]="bulanModel"
+          (ngModelChange)="onBulanChange($event)"
           placeholder="Semua">
         </keu-select>
       </div>
@@ -84,16 +85,90 @@
   <!-- Charts -->
   <section class="charts-section">
     <div class="chart-card card">
-      <h3 class="section-title">Kendaraan Aktif Riil Per Golongan</h3>
-      <div class="chart-placeholder">
-        <div class="chart-mock">
-          @for (item of kendaraanPerGolongan(); track item.golongan) {
-            <div class="bar-item">
-              <span class="bar-label">{{ getGolonganLabel(item.golongan) }}</span>
-              <div class="bar-container">
-                <div class="bar" [style.width.%]="item.persentase"></div>
-              </div>
-              <span class="bar-value">{{ formatNumber(item.jumlahKendaraan) }}</span>
+      <div class="card-header">
+        <span class="header-icon">🚗</span>
+        <h3 class="header-title">Kendaraan Aktif Riil Per Golongan</h3>
+      </div>
+      <div class="card-body">
+        <div class="chart-content chart-content-active">
+          @if (isLoadingActiveChart()) {
+            <p class="chart-state">Memuat data kendaraan...</p>
+          } @else if (!kendaraanPerGolongan().length) {
+            <p class="chart-state">Tidak ada data kendaraan untuk filter ini.</p>
+          } @else {
+            <div class="echart-host" echarts [options]="activePieOption()"></div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card card chart-card-trend">
+      <div class="card-header">
+        <span class="header-icon">📈</span>
+        <h3 class="header-title">Tren Bulanan per Tahun</h3>
+        <div class="header-actions">
+          <span class="chart-subtitle">Jumlah kendaraan</span>
+          <button class="download-btn" title="Download">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7,10 12,15 17,10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-content chart-content-trend">
+          @if (isLoadingTrendChart()) {
+            <p class="chart-state">Memuat tren bulanan...</p>
+          } @else if (!trendChartSeries().length) {
+            <p class="chart-state">Tidak ada data tren untuk filter ini.</p>
+          } @else {
+            <div class="echart-host" echarts [options]="monthlyTrendOption()"></div>
+          }
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Secondary compliance row -->
+  <section class="secondary-section">
+    <div class="chart-card card">
+      <div class="card-header">
+        <span class="header-icon">📊</span>
+        <h3 class="header-title">Monitoring Growth</h3>
+      </div>
+      <div class="card-body">
+        <div class="table-content">
+          @if (isLoadingMonitoringGrowth()) {
+            <p class="chart-state">Memuat data monitoring growth...</p>
+          } @else if (!monitoringGrowth().length) {
+            <p class="chart-state">Tidak ada data monitoring growth untuk filter ini.</p>
+          } @else {
+            <div class="table-container">
+              <table class="data-table data-table-compact">
+                <thead>
+                  <tr>
+                    <th>Kategori</th>
+                    <th class="text-right">{{ filter().tahunAwal ?? 2025 }}</th>
+                    <th class="text-right">{{ filter().tahunAkhir ?? 2026 }}</th>
+                    <th class="text-right">Growth</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of monitoringGrowth(); track item.kategori) {
+                    <tr [class.sub-row]="isSubCategory(item.kategori)">
+                      <td [class.pl-4]="isSubCategory(item.kategori)">{{ item.kategori }}</td>
+                      <td class="text-right">{{ formatNumber(item.tahunAwal) }}</td>
+                      <td class="text-right">{{ formatNumber(item.tahunAkhir) }}</td>
+                      <td class="text-right" [class]="getGrowthClass(item.growth)">
+                        {{ formatGrowth(item.growth) }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
             </div>
           }
         </div>
@@ -101,33 +176,94 @@
     </div>
 
     <div class="chart-card card">
-      <h3 class="section-title">Tren Bulanan per Tahun</h3>
-      <div class="chart-placeholder">
-        <p class="placeholder-text">📈 Grafik tren bulanan akan ditampilkan di sini</p>
+      <div class="card-header">
+        <span class="header-icon">📋</span>
+        <h3 class="header-title">Rincian s.d. Bulan {{ getSelectedBulanLabel() }} Tahun {{ filter().tahunData ?? 2026 }}</h3>
       </div>
-    </div>
-
-    <div class="chart-card card">
-      <h3 class="section-title">Monitoring Growth</h3>
-      <div class="chart-placeholder">
-        <p class="placeholder-text">📊 Grafik monitoring growth akan ditampilkan di sini</p>
+      <div class="card-body">
+        <div class="table-content">
+          @if (isLoadingRincianKepatuhan()) {
+            <p class="chart-state">Memuat data rincian kepatuhan...</p>
+          } @else if (!rincianKepatuhan().length) {
+            <p class="chart-state">Tidak ada data rincian kepatuhan untuk filter ini.</p>
+          } @else {
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tahun</th>
+                    <th class="text-right">Lunas</th>
+                    <th class="text-right">Belum Lunas</th>
+                    <th class="text-right">% Lunas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of rincianKepatuhan(); track item.tahun) {
+                    <tr [class.total-row]="item.tahun === 'Total'">
+                      <td>{{ item.tahun }}</td>
+                      <td class="text-right">{{ formatNumber(item.lunas) }}</td>
+                      <td class="text-right">{{ formatNumber(item.belumLunas) }}</td>
+                      <td class="text-right">{{ formatPercent(item.percentLunas) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Tables -->
   <section class="tables-section">
-    <div class="table-card card">
-      <h3 class="section-title">Rincian Kepatuhan</h3>
-      <div class="table-placeholder">
-        <p class="placeholder-text">📋 Tabel rincian kepatuhan akan ditampilkan di sini</p>
+    <div class="chart-card card full-width">
+      <div class="card-header">
+        <span class="header-icon">📈</span>
+        <h3 class="header-title">Komparasi Kepatuhan 2 Tahun</h3>
       </div>
-    </div>
-
-    <div class="table-card card">
-      <h3 class="section-title">Komparasi Kepatuhan 2 Tahun</h3>
-      <div class="table-placeholder">
-        <p class="placeholder-text">📋 Tabel komparasi 2 tahun akan ditampilkan di sini</p>
+      <div class="card-body">
+        <div class="table-content">
+          @if (isLoadingKomparasiKepatuhan()) {
+            <p class="chart-state">Memuat data komparasi kepatuhan...</p>
+          } @else if (!komparasiKepatuhan().length) {
+            <p class="chart-state">Tidak ada data komparasi kepatuhan untuk filter ini.</p>
+          } @else {
+            <div class="table-container table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Golongan</th>
+                    <th rowspan="2">Tipe</th>
+                    <th colspan="3" class="text-center">{{ filter().tahunAwal ?? komparasiKepatuhan()[0]?.tahunAwal ?? 2025 }}</th>
+                    <th colspan="3" class="text-center">{{ getKomparasiTahunAkhir() }}</th>
+                  </tr>
+                  <tr>
+                    <th class="text-right">Patuh</th>
+                    <th class="text-right">Tidak Patuh</th>
+                    <th class="text-right">% Patuh</th>
+                    <th class="text-right">Patuh</th>
+                    <th class="text-right">Tidak Patuh</th>
+                    <th class="text-right">% Patuh</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of komparasiKepatuhan(); track item.golongan) {
+                    <tr [class.total-row]="item.golongan === 'Total'">
+                      <td>{{ item.golongan }}</td>
+                      <td>{{ item.tipe }}</td>
+                      <td class="text-right">{{ formatNumber(item.patuhAwal) }}</td>
+                      <td class="text-right">{{ formatNumber(item.tidakPatuhAwal) }}</td>
+                      <td class="text-right">{{ formatPercent(item.persenPatuhAwal) }}</td>
+                      <td class="text-right">{{ formatNumber(item.patuhAkhir) }}</td>
+                      <td class="text-right">{{ formatNumber(item.tidakPatuhAkhir) }}</td>
+                      <td class="text-right">{{ formatPercent(item.persenPatuhAkhir) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
       </div>
     </div>
   </section>

@@ -18,22 +18,21 @@ export interface TanggalTarikOption {
 }
 
 export interface ProvinsiOption {
-  kdProvinsi: string;
-  namaProvinsi: string;
+  value: string;
+  label: string;
 }
 
 export interface PemdaOption {
-  kdPemda: string;
-  namaPemda: string;
-  kdProvinsi: string;
+  value: string;
+  label: string;
 }
 
 export interface PkbFilterState {
   tanggalTarik: string | null;
   tahunData: number | null;
-  kdProvinsi: string | null;
-  kdPemda: string | null;
-  bulan: number | null;
+  provinsi: string | null;
+  pemda: string | null;
+  bulan: number[] | null;  // Changed to array for multi-select
   tahunAwal: number | null;
   tahunAkhir: number | null;
   levelWilayah: 'provinsi' | 'kabkota' | null;
@@ -83,6 +82,7 @@ export interface PkbStats {
 
 export interface KendaraanAktifPerGolongan {
   golongan: GolonganKendaraan;
+  label: string;
   jumlahKendaraan: number;
   persentase: number;
 }
@@ -106,20 +106,53 @@ export interface TrenBulanan {
   label: string;
 }
 
+export interface TrenBulananSeries {
+  name: string;
+  stack: string;
+  data: number[];
+  type?: string;
+}
+
+export interface TrenBulananChart {
+  series: TrenBulananSeries[];
+  xAxis?: { type?: string; data?: string[] };
+  yAxis?: { type?: string };
+}
+
+// V2 format from backend
+export interface TrenBulananChartV2 {
+  tahunAwal: number;
+  tahunAkhir: number;
+  lunas: Record<string, number[]>;
+  belumLunas: Record<string, number[]>;
+  kendaraanBaru: Record<string, number[]>;
+  belumJatuhTempo?: Record<string, number[]>;
+}
+
 export interface MonitoringGrowth {
-  periode: string;
-  nilaiSekarang: number;
-  nilaiSebelumnya: number;
-  growth: number; // Percentage
+  kategori: string;
+  tahunAwal: number | null;
+  tahunAkhir: number | null;
+  growth: number | null;
 }
 
 export interface KomparasiKepatuhan {
-  daerah: string;
-  tahun1: number;
-  nilai1: number;
-  tahun2: number;
-  nilai2: number;
-  selisih: number;
+  golongan: string;
+  tipe: string;
+  tahunAwal: number;
+  patuhAwal: number | null;
+  tidakPatuhAwal: number | null;
+  persenPatuhAwal: number | null;
+  patuhAkhir: number | null;
+  tidakPatuhAkhir: number | null;
+  persenPatuhAkhir: number | null;
+}
+
+export interface RincianKepatuhan {
+  tahun: string;
+  lunas: number;
+  belumLunas: number;
+  percentLunas: number;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
