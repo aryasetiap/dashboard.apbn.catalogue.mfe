@@ -29,6 +29,32 @@ $spacing-xl: 32px;
   overflow: auto;
 }
 
+// Global fix for keu-select dropdown positioning
+:host ::ng-deep {
+  .keu-select-popover,
+  .keu-select-dropdown {
+    z-index: 9999 !important;
+  }
+}
+
+// Bulan multi-select styling
+.filter-item-bulan {
+  .bulan-count {
+    color: $keu-blue;
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  // Allow 2 rows of chips then scroll
+  keu-select ::ng-deep {
+    .keu-select__field {
+      max-height: 72px; // ~2 rows of chips (36px per row)
+      overflow-y: auto;
+      align-content: flex-start;
+    }
+  }
+}
+
 .kepatuhan-dashboard {
   padding: $spacing-lg;
   background: $bg-page;
@@ -55,11 +81,75 @@ $spacing-xl: 32px;
 }
 
 .card {
-  background: $bg-card;
+  background: #ffffff;
   border: 1px solid $color-border;
   border-radius: $radius-md;
-  padding: $spacing-lg;
   box-shadow: $shadow-card;
+  padding: $spacing-lg; // Default padding for cards
+
+  &.chart-card {
+    padding: 0; // Remove padding for chart cards (they use card-header + card-body)
+    overflow: hidden; // Only chart cards need overflow hidden for rounded corners
+  }
+}
+
+// Filter section needs visible overflow for dropdowns
+.filter-section {
+  overflow: visible;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-lg;
+  background: linear-gradient(135deg, #4da6ff 0%, #3399ff 100%);
+  color: white;
+
+  .header-icon {
+    font-size: 1rem;
+  }
+
+  .header-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0;
+    flex: 1;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    margin-left: auto;
+  }
+
+  .chart-subtitle {
+    font-size: 0.8rem;
+    font-weight: 400;
+    opacity: 0.9;
+  }
+
+  .download-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: $spacing-xs;
+    border-radius: $radius-sm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  }
+}
+
+.card-body {
+  padding: $spacing-md $spacing-lg;
 }
 
 .section-title {
@@ -75,9 +165,10 @@ $spacing-xl: 32px;
 
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: 1fr 1fr 1.5fr 2fr 1.5fr 1fr 1fr;
   gap: $spacing-md;
   margin-bottom: $spacing-md;
+  align-items: start;
 }
 
 .filter-item {
@@ -90,6 +181,7 @@ $spacing-xl: 32px;
   font-size: 0.875rem;
   font-weight: 500;
   color: $color-text-secondary;
+  min-height: 20px; // Ensure consistent label height
 }
 
 .filter-actions {
@@ -102,20 +194,198 @@ $spacing-xl: 32px;
 
 .charts-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: 1fr 2fr; // Pie chart narrower, bar chart wider
   gap: $spacing-lg;
   margin-bottom: $spacing-lg;
 }
 
-.chart-card {
+.secondary-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-lg;
+  margin-bottom: $spacing-lg;
+}
+
+.chart-card,
+.table-card {
   min-height: 300px;
 }
 
-.chart-placeholder {
-  min-height: 250px;
+.echart-host {
+  width: 100%;
+  height: 400px;
+}
+
+.chart-content-active {
+  .echart-host {
+    height: 420px;
+  }
+}
+
+.chart-content-trend {
+  .echart-host {
+    height: 380px;
+  }
+}
+
+.chart-placeholder,
+.chart-content {
+  min-height: 200px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.chart-state {
+  text-align: center;
+  color: $color-text-muted;
+  margin: 0;
+}
+
+.chart-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: $spacing-md;
+}
+
+.chart-subtitle {
+  color: $color-text-muted;
+  font-size: 0.75rem;
+}
+
+.active-pie-chart,
+.trend-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pie-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(220px, 1fr);
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.pie-slice {
+  stroke: #fff;
+  stroke-width: 2;
+  transition: opacity 0.2s ease;
+}
+
+.pie-slice:hover {
+  opacity: 0.8;
+}
+
+.pie-hole {
+  fill: $bg-card;
+}
+
+.pie-total-label {
+  fill: $color-text-muted;
+  font-size: 11px;
+}
+
+.pie-total-value {
+  fill: $keu-navy;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pie-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pie-legend-item {
+  display: grid;
+  grid-template-columns: 10px 1fr auto auto;
+  align-items: center;
+  gap: 7px;
+  color: $color-text-secondary;
+  font-size: 0.75rem;
+}
+
+.pie-legend-item i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.pie-legend-item strong {
+  color: $keu-navy;
+}
+
+.pie-legend-item small {
+  color: $color-text-muted;
+  min-width: 42px;
+  text-align: right;
+}
+
+.stack-bar {
+  stroke: #fff;
+  stroke-width: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.stack-bar:hover {
+  opacity: 0.78;
+}
+
+.legend-year {
+  font-weight: 700;
+  color: $keu-navy;
+  margin-left: 8px;
+}
+
+.chart-axis {
+  stroke: #aeb8c4;
+  stroke-width: 1;
+}
+
+.chart-grid {
+  stroke: #e4e8ec;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.active-label,
+.active-value,
+.trend-label {
+  fill: $color-text-secondary;
+  font-size: 11px;
+}
+
+.active-value {
+  fill: $keu-navy;
+  font-weight: 600;
+}
+
+
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $spacing-sm $spacing-md;
+  margin-top: $spacing-sm;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $color-text-secondary;
+  font-size: 0.72rem;
+}
+
+.legend-item i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
 }
 
 .placeholder-text {
@@ -175,6 +445,14 @@ $spacing-xl: 32px;
 
 .table-card {
   min-height: 200px;
+
+  &.full-width {
+    grid-column: 1 / -1;
+  }
+}
+
+.table-content {
+  min-height: 150px;
 }
 
 .table-placeholder {
@@ -182,6 +460,110 @@ $spacing-xl: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.table-container {
+  overflow-x: auto;
+  
+  &.table-scroll {
+    max-height: 400px;
+    overflow-y: auto;
+  }
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  border-radius: $radius-md;
+  overflow: hidden;
+
+  &.data-table-compact {
+    font-size: 0.8125rem;
+  }
+
+  th, td {
+    padding: $spacing-sm $spacing-md;
+    text-align: left;
+  }
+
+  thead {
+    th {
+      background: linear-gradient(135deg, #4da6ff 0%, #3399ff 100%);
+      font-weight: 600;
+      color: #ffffff;
+      border: none;
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+
+      &:last-child {
+        border-right: none;
+      }
+    }
+  }
+
+  tbody {
+    tr {
+      &:nth-child(odd) {
+        background: #f0f7ff; // Light blue for odd rows
+      }
+      
+      &:nth-child(even) {
+        background: #ffffff; // White for even rows
+      }
+
+      &:hover {
+        background: #e3f0ff;
+      }
+    }
+
+    td {
+      border-bottom: 1px solid #e8f4ff;
+      color: $color-text-secondary;
+    }
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .text-success {
+    color: $color-success;
+    font-weight: 500;
+  }
+
+  .text-danger {
+    color: $color-danger;
+    font-weight: 500;
+  }
+
+  .sub-row {
+    td {
+      font-size: 0.75rem;
+      color: $color-text-secondary;
+    }
+  }
+
+  .total-row {
+    font-weight: 600;
+    
+    td {
+      background: linear-gradient(135deg, #4da6ff 0%, #3399ff 100%);
+      color: #ffffff;
+      border-bottom: none;
+    }
+
+    &:hover td {
+      background: linear-gradient(135deg, #3d96ef 0%, #2389ef 100%);
+    }
+  }
+
+  .pl-4 {
+    padding-left: $spacing-lg;
+  }
 }
 
 @media (max-width: 768px) {
@@ -193,11 +575,16 @@ $spacing-xl: 32px;
     grid-template-columns: 1fr;
   }
 
-  .charts-section {
+  .charts-section,
+  .secondary-section {
     grid-template-columns: 1fr;
   }
 
   .tables-section {
+    grid-template-columns: 1fr;
+  }
+
+  .pie-layout {
     grid-template-columns: 1fr;
   }
 

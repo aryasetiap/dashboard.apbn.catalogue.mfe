@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of, delay, map } from 'rxjs';
+import { Observable, finalize, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   PkbFilterState,
@@ -8,385 +8,384 @@ import {
   KendaraanAktifPerGolongan,
   RevenuePkbPerDaerah,
   RevenuePerGolongan,
-  UnitRevenue,
-  RasioPajak,
-  CreateUnitRevenue,
-  CreateRasioPajak,
   ProvinsiOption,
   PemdaOption,
   TanggalTarikOption,
   TrenBulanan,
+  TrenBulananChart,
+  TrenBulananChartV2,
   KepatuhanData,
   PaginatedResponse,
-  GOLONGAN_LABELS,
   GolonganKendaraan,
+  GOLONGAN_LABELS,
+  MonitoringGrowth,
+  KomparasiKepatuhan,
+  RincianKepatuhan,
 } from '../models/catalogue.model';
 
-/**
- * Catalogue Service - handles all API calls for Dashboard Potensi PKB
- * 
- * In development mode, this service returns mock data.
- * In production, it calls the actual API endpoints.
- */
-@Injectable({
-  providedIn: 'root',
-})
+interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T | null;
+  errors?: unknown;
+}
+
+interface RevenueClassRow {
+  jenisKendaraan: string;
+  realisasiPkb: number | null;
+  realisasiOpsenPkb: number | null;
+  potensiPkb: number | null;
+  potensiOpsenPkb: number | null;
+  taxGapPkbOpsen: number | null;
+  taxEffort: number | null;
+}
+
+interface RevenueClassResponse {
+  table: RevenueClassRow[];
+  potensiPkb: number | null;
+  realisasiPkb: number | null;
+  taxGap: number | null;
+  taxEffort: number | null;
+}
+
+interface RevenueAreaRow {
+  levelWilayah: 'Provinsi' | 'Kota/Kabupaten';
+  daerah: string;
+  realisasiPkb: number | null;
+  realisasiOpsenPkb: number | null;
+  potensiPkb: number | null;
+  potensiOpsenPkb: number | null;
+  taxGapPkbOpsen: number | null;
+  taxEffort: number | null;
+}
+
+interface RevenueAreaResponse {
+  provinsi: RevenueAreaRow[];
+  kabupatenKota: RevenueAreaRow[];
+}
+
+interface VehicleChartResponse {
+  series?: { name?: string; value?: number; Name?: string; Value?: number }[];
+  Series?: { name?: string; value?: number; Name?: string; Value?: number }[];
+}
+
+type VehicleChartPayload = VehicleChartResponse | { data?: VehicleChartResponse } | { Data?: VehicleChartResponse } | { name?: string; value?: number }[];
+
+type MonthlyChartResponse = TrenBulananChart;
+
+interface ComplianceRow {
+  tahun: string;
+  lunas: number | null;
+  belumLunas: number | null;
+  percentLunas: number | null;
+}
+
+interface GrowthRow {
+  kategori: string;
+  tahunAwal: number | null;
+  tahunAkhir: number | null;
+  growth: number | null;
+}
+
+interface ComparisonRow {
+  golongan: string;
+  tipe: string;
+  tahunAwal: number;
+  patuhAwal: number | null;
+  tidakPatuhAwal: number | null;
+  persenPatuhAwal: number | null;
+  patuhAkhir: number | null;
+  tidakPatuhAkhir: number | null;
+  persenPatuhAkhir: number | null;
+}
+
+/** Calls and adapts the dashboard catalogue API. */
+@Injectable({ providedIn: 'root' })
 export class CatalogueService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = environment.apiUrl || '/api';
+  private readonly apiUrl = (environment.apiUrl || '/api').replace(/\/+$/, '');
 
-  // Loading states as signals
   readonly isLoading = signal(false);
   readonly isLoadingStats = signal(false);
   readonly isLoadingRevenue = signal(false);
 
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // FILTER OPTIONS
-  // ═══════════════════════════════════════════════════════════════════════════════
+  private unwrap<T>(response: ApiResponse<T> | T): T {
+    if (response && typeof response === 'object' && 'success' in response && 'data' in response) {
+      const wrapped = response as ApiResponse<T>;
+      if (!wrapped.success) {
+        throw new Error(wrapped.message || 'Backend API request failed');
+      }
+      if (wrapped.data === null || wrapped.data === undefined) {
+        throw new Error(wrapped.message || 'Backend API returned no data');
+      }
+      return wrapped.data;
+    }
+    return response as T;
+  }
+
+  private data<T>(request: Observable<ApiResponse<T> | T>): Observable<T> {
+    return request.pipe(map(response => this.unwrap(response)));
+  }
+
+  private params(filter: Partial<PkbFilterState>, includeYears = true): HttpParams {
+    let params = new HttpParams();
+    const append = (key: string, value: string | number | null | undefined) => {
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, String(value));
+      }
+    };
+
+    append('tanggalTarik', filter.tanggalTarik);
+    append('tahunData', filter.tahunData);
+    append('provinsi', filter.provinsi);
+    append('pemda', filter.pemda);
+    if (includeYears) {
+      append('tahunAwal', filter.tahunAwal);
+      append('tahunAkhir', filter.tahunAkhir);
+    }
+    if (filter.bulan !== null && filter.bulan !== undefined) {
+      params = params.append('bulan', String(filter.bulan));
+    }
+    return params;
+  }
 
   getTanggalTarikOptions(): Observable<TanggalTarikOption[]> {
-    // Mock data - replace with actual API call
-    const mockData: TanggalTarikOption[] = [
-      { value: '2026-07-31', label: '2026-07-31' },
-      { value: '2026-06-30', label: '2026-06-30' },
-      { value: '2026-05-31', label: '2026-05-31' },
-      { value: '2026-04-30', label: '2026-04-30' },
-      { value: '2026-03-31', label: '2026-03-31' },
-      { value: '2025-05-31', label: '2025-05-31' },
-      { value: '2025-04-30', label: '2025-04-30' },
-      { value: '2025-03-31', label: '2025-03-31' },
-    ];
-    return of(mockData).pipe(delay(300));
+    return this.data(this.http.get<string[] | ApiResponse<string[]>>(`${this.apiUrl}/master/get-tanggal-tarik`)).pipe(
+      map(values => values.map(value => ({ value, label: value }))),
+    );
   }
 
   getTahunDataOptions(): Observable<number[]> {
-    const currentYear = new Date().getFullYear();
-    return of([currentYear, currentYear - 1]).pipe(delay(100));
+    return this.data(this.http.get<number[] | ApiResponse<number[]>>(`${this.apiUrl}/master/get-tahun-data`));
   }
 
   getProvinsiOptions(): Observable<ProvinsiOption[]> {
-    // Mock data - replace with actual API call
-    const mockData: ProvinsiOption[] = [
-      { kdProvinsi: '11', namaProvinsi: 'ACEH' },
-      { kdProvinsi: '12', namaProvinsi: 'SUMATERA UTARA' },
-      { kdProvinsi: '13', namaProvinsi: 'SUMATERA BARAT' },
-      { kdProvinsi: '14', namaProvinsi: 'RIAU' },
-      { kdProvinsi: '15', namaProvinsi: 'JAMBI' },
-      { kdProvinsi: '16', namaProvinsi: 'SUMATERA SELATAN' },
-      { kdProvinsi: '17', namaProvinsi: 'BENGKULU' },
-      { kdProvinsi: '18', namaProvinsi: 'LAMPUNG' },
-      { kdProvinsi: '19', namaProvinsi: 'KEP. BANGKA BELITUNG' },
-      { kdProvinsi: '21', namaProvinsi: 'KEP. RIAU' },
-      { kdProvinsi: '31', namaProvinsi: 'DKI JAKARTA' },
-      { kdProvinsi: '32', namaProvinsi: 'JAWA BARAT' },
-      { kdProvinsi: '33', namaProvinsi: 'JAWA TENGAH' },
-      { kdProvinsi: '34', namaProvinsi: 'D.I. YOGYAKARTA' },
-      { kdProvinsi: '35', namaProvinsi: 'JAWA TIMUR' },
-      { kdProvinsi: '36', namaProvinsi: 'BANTEN' },
-      { kdProvinsi: '51', namaProvinsi: 'BALI' },
-      { kdProvinsi: '52', namaProvinsi: 'NUSA TENGGARA BARAT' },
-      { kdProvinsi: '53', namaProvinsi: 'NUSA TENGGARA TIMUR' },
-      { kdProvinsi: '61', namaProvinsi: 'KALIMANTAN BARAT' },
-      { kdProvinsi: '62', namaProvinsi: 'KALIMANTAN TENGAH' },
-      { kdProvinsi: '63', namaProvinsi: 'KALIMANTAN SELATAN' },
-      { kdProvinsi: '64', namaProvinsi: 'KALIMANTAN TIMUR' },
-      { kdProvinsi: '65', namaProvinsi: 'KALIMANTAN UTARA' },
-      { kdProvinsi: '71', namaProvinsi: 'SULAWESI UTARA' },
-      { kdProvinsi: '72', namaProvinsi: 'SULAWESI TENGAH' },
-      { kdProvinsi: '73', namaProvinsi: 'SULAWESI SELATAN' },
-      { kdProvinsi: '74', namaProvinsi: 'SULAWESI TENGGARA' },
-      { kdProvinsi: '75', namaProvinsi: 'GORONTALO' },
-      { kdProvinsi: '76', namaProvinsi: 'SULAWESI BARAT' },
-      { kdProvinsi: '81', namaProvinsi: 'MALUKU' },
-      { kdProvinsi: '82', namaProvinsi: 'MALUKU UTARA' },
-      { kdProvinsi: '91', namaProvinsi: 'PAPUA' },
-      { kdProvinsi: '92', namaProvinsi: 'PAPUA BARAT' },
-    ];
-    return of(mockData).pipe(delay(300));
+    return this.data(this.http.get<ApiResponse<string[]>>(`${this.apiUrl}/master/provinsi`)).pipe(
+      map(values => values.map(value => ({ value, label: value }))),
+    );
   }
 
-  getPemdaOptions(kdProvinsi?: string): Observable<PemdaOption[]> {
-    // Mock data - filter by provinsi if provided
-    const allPemda: PemdaOption[] = [
-      { kdPemda: '3201', namaPemda: 'KAB. BOGOR', kdProvinsi: '32' },
-      { kdPemda: '3202', namaPemda: 'KAB. SUKABUMI', kdProvinsi: '32' },
-      { kdPemda: '3203', namaPemda: 'KAB. CIANJUR', kdProvinsi: '32' },
-      { kdPemda: '3204', namaPemda: 'KAB. BANDUNG', kdProvinsi: '32' },
-      { kdPemda: '3205', namaPemda: 'KAB. GARUT', kdProvinsi: '32' },
-      { kdPemda: '3271', namaPemda: 'KOTA BOGOR', kdProvinsi: '32' },
-      { kdPemda: '3273', namaPemda: 'KOTA BANDUNG', kdProvinsi: '32' },
-      { kdPemda: '3275', namaPemda: 'KOTA BEKASI', kdProvinsi: '32' },
-      { kdPemda: '3276', namaPemda: 'KOTA DEPOK', kdProvinsi: '32' },
-      { kdPemda: '3301', namaPemda: 'KAB. CILACAP', kdProvinsi: '33' },
-      { kdPemda: '3302', namaPemda: 'KAB. BANYUMAS', kdProvinsi: '33' },
-      { kdPemda: '3374', namaPemda: 'KOTA SEMARANG', kdProvinsi: '33' },
-      { kdPemda: '3501', namaPemda: 'KAB. PACITAN', kdProvinsi: '35' },
-      { kdPemda: '3502', namaPemda: 'KAB. PONOROGO', kdProvinsi: '35' },
-      { kdPemda: '3578', namaPemda: 'KOTA SURABAYA', kdProvinsi: '35' },
-      { kdPemda: '3171', namaPemda: 'KOTA ADM. JAKARTA PUSAT', kdProvinsi: '31' },
-      { kdPemda: '3172', namaPemda: 'KOTA ADM. JAKARTA UTARA', kdProvinsi: '31' },
-      { kdPemda: '3173', namaPemda: 'KOTA ADM. JAKARTA BARAT', kdProvinsi: '31' },
-      { kdPemda: '3174', namaPemda: 'KOTA ADM. JAKARTA SELATAN', kdProvinsi: '31' },
-      { kdPemda: '3175', namaPemda: 'KOTA ADM. JAKARTA TIMUR', kdProvinsi: '31' },
-    ];
-
-    const filtered = kdProvinsi
-      ? allPemda.filter((p) => p.kdProvinsi === kdProvinsi)
-      : allPemda;
-
-    return of(filtered).pipe(delay(200));
+  getPemdaOptions(provinsi?: string): Observable<PemdaOption[]> {
+    if (!provinsi) return new Observable(subscriber => subscriber.next([]));
+    return this.data(this.http.get<ApiResponse<string[]>>(
+      `${this.apiUrl}/master/kabupaten/${encodeURIComponent(provinsi)}`,
+    )).pipe(map(values => values.map(value => ({ value, label: value }))));
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // DASHBOARD DATA
-  // ═══════════════════════════════════════════════════════════════════════════════
 
   getStats(filter: Partial<PkbFilterState>): Observable<PkbStats> {
     this.isLoadingStats.set(true);
-
-    // Mock data
-    const mockStats: PkbStats = {
-      potensiPkb: 125_450_000_000_000,
-      realisasiPkb: 98_750_000_000_000,
-      taxGap: 26_700_000_000_000,
-      taxEffort: 78.72,
-    };
-
-    return of(mockStats).pipe(
-      delay(500),
-      map((data) => {
-        this.isLoadingStats.set(false);
-        return data;
-      })
+    return this.data(this.http.get<ApiResponse<RevenueClassResponse>>(
+      `${this.apiUrl}/potensi/revenue-potensi-pkb-per-golongan/table`,
+      { params: this.params(filter, false) },
+    )).pipe(
+      map(result => ({
+        potensiPkb: result.potensiPkb ?? 0,
+        realisasiPkb: result.realisasiPkb ?? 0,
+        taxGap: result.taxGap ?? 0,
+        taxEffort: result.taxEffort ?? 0,
+      })),
+      finalize(() => this.isLoadingStats.set(false)),
     );
   }
 
   getKendaraanPerGolongan(filter: Partial<PkbFilterState>): Observable<KendaraanAktifPerGolongan[]> {
-    // Mock data
-    const mockData: KendaraanAktifPerGolongan[] = [
-      { golongan: 'C1', jumlahKendaraan: 85_000_000, persentase: 65.5 },
-      { golongan: 'DP', jumlahKendaraan: 25_000_000, persentase: 19.2 },
-      { golongan: 'F', jumlahKendaraan: 12_000_000, persentase: 9.2 },
-      { golongan: 'C2', jumlahKendaraan: 4_500_000, persentase: 3.5 },
-      { golongan: 'DU', jumlahKendaraan: 1_800_000, persentase: 1.4 },
-      { golongan: 'EP', jumlahKendaraan: 800_000, persentase: 0.6 },
-      { golongan: 'EU', jumlahKendaraan: 500_000, persentase: 0.4 },
-      { golongan: 'B', jumlahKendaraan: 200_000, persentase: 0.15 },
-      { golongan: 'A', jumlahKendaraan: 50_000, persentase: 0.05 },
-    ];
-
-    return of(mockData).pipe(delay(400));
+    return this.http.get<ApiResponse<VehicleChartPayload> | VehicleChartPayload>(
+      `${this.apiUrl}/kepatuhan/kendaraan-aktif/chart`,
+      { params: this.params(filter, false) },
+    ).pipe(
+      map(response => this.unwrap(response)),
+      map(payload => {
+        const raw = payload as any;
+        const source: any = Array.isArray(raw)
+          ? raw
+          : (raw?.data && typeof raw.data === 'object' ? raw.data : (raw?.Data && typeof raw.Data === 'object' ? raw.Data : raw));
+        const rows: any[] = Array.isArray(source)
+          ? source
+          : (source?.Series ?? source?.series ?? []);
+        const normalized: Array<{ golongan: GolonganKendaraan; label: string; jumlahKendaraan: number }> = rows.map((item: any) => {
+          const label = String(item.name ?? item.Name ?? '').trim();
+          const value = Number(item.value ?? item.Value ?? 0);
+          const golongan = label.split(' - ', 1)[0].trim() as GolonganKendaraan;
+          return { golongan, label: label || GOLONGAN_LABELS[golongan] || golongan, jumlahKendaraan: Number.isFinite(value) ? Math.max(0, value) : 0 };
+        }).filter((item: { label: string; golongan: GolonganKendaraan }) => item.label && item.golongan);
+        const order: GolonganKendaraan[] = ['A', 'B', 'C1', 'C2', 'DP', 'DU', 'EP', 'EU', 'F'];
+        normalized.sort((a: { golongan: GolonganKendaraan }, b: { golongan: GolonganKendaraan }) => order.indexOf(a.golongan) - order.indexOf(b.golongan));
+        const total = normalized.reduce((sum: number, item: { jumlahKendaraan: number }) => sum + item.jumlahKendaraan, 0);
+        return normalized.map((item: { golongan: GolonganKendaraan; label: string; jumlahKendaraan: number }) => ({ ...item, persentase: total ? (item.jumlahKendaraan / total) * 100 : 0 }));
+      }),
+    );
   }
 
   getRevenuePerGolongan(filter: Partial<PkbFilterState>): Observable<RevenuePerGolongan[]> {
-    const golongans: GolonganKendaraan[] = ['A', 'B', 'C1', 'C2', 'DP', 'DU', 'EP', 'EU', 'F'];
-    
-    const mockData: RevenuePerGolongan[] = golongans.map((g) => ({
-      golongan: g,
-      golonganLabel: GOLONGAN_LABELS[g],
-      potensiPkb: Math.random() * 20_000_000_000_000,
-      realisasiPkb: Math.random() * 15_000_000_000_000,
-      taxGap: Math.random() * 5_000_000_000_000,
-      taxEffort: 60 + Math.random() * 35,
-    }));
-
-    return of(mockData).pipe(delay(400));
+    return this.data(this.http.get<ApiResponse<RevenueClassResponse>>(
+      `${this.apiUrl}/potensi/revenue-potensi-pkb-per-golongan/table`,
+      { params: this.params(filter, false) },
+    )).pipe(
+      map(result => result.table
+        .filter(row => row.jenisKendaraan !== 'Total')
+        .map(row => ({
+          golongan: row.jenisKendaraan as GolonganKendaraan,
+          golonganLabel: GOLONGAN_LABELS[row.jenisKendaraan as GolonganKendaraan] || row.jenisKendaraan,
+          potensiPkb: (row.potensiPkb ?? 0) + (row.potensiOpsenPkb ?? 0),
+          realisasiPkb: (row.realisasiPkb ?? 0) + (row.realisasiOpsenPkb ?? 0),
+          taxGap: row.taxGapPkbOpsen ?? 0,
+          taxEffort: row.taxEffort ?? 0,
+        }))),
+    );
   }
 
   getRevenuePerDaerah(
     filter: Partial<PkbFilterState>,
     page = 1,
-    pageSize = 10
+    pageSize = 10,
   ): Observable<PaginatedResponse<RevenuePkbPerDaerah>> {
     this.isLoadingRevenue.set(true);
-
-    // Mock data
-    const allData: RevenuePkbPerDaerah[] = [
-      {
-        levelWilayah: 'Provinsi',
-        kdDaerah: '32',
-        namaDaerah: 'JAWA BARAT',
-        realisasiPkb: 12_500_000_000_000,
-        realisasiOpsenPkb: 8_125_000_000_000,
-        potensiPkb: 15_000_000_000_000,
-        potensiOpsenPkb: 9_750_000_000_000,
-        taxGapPkbOpsen: 4_125_000_000_000,
-        taxEffort: 83.33,
-      },
-      {
-        levelWilayah: 'Provinsi',
-        kdDaerah: '33',
-        namaDaerah: 'JAWA TENGAH',
-        realisasiPkb: 8_750_000_000_000,
-        realisasiOpsenPkb: 5_687_500_000_000,
-        potensiPkb: 11_000_000_000_000,
-        potensiOpsenPkb: 7_150_000_000_000,
-        taxGapPkbOpsen: 3_712_500_000_000,
-        taxEffort: 79.55,
-      },
-      {
-        levelWilayah: 'Provinsi',
-        kdDaerah: '35',
-        namaDaerah: 'JAWA TIMUR',
-        realisasiPkb: 10_200_000_000_000,
-        realisasiOpsenPkb: 6_630_000_000_000,
-        potensiPkb: 13_500_000_000_000,
-        potensiOpsenPkb: 8_775_000_000_000,
-        taxGapPkbOpsen: 5_445_000_000_000,
-        taxEffort: 75.56,
-      },
-      {
-        levelWilayah: 'Provinsi',
-        kdDaerah: '31',
-        namaDaerah: 'DKI JAKARTA',
-        realisasiPkb: 15_800_000_000_000,
-        realisasiOpsenPkb: 10_270_000_000_000,
-        potensiPkb: 18_000_000_000_000,
-        potensiOpsenPkb: 11_700_000_000_000,
-        taxGapPkbOpsen: 3_630_000_000_000,
-        taxEffort: 87.78,
-      },
-      {
-        levelWilayah: 'Provinsi',
-        kdDaerah: '36',
-        namaDaerah: 'BANTEN',
-        realisasiPkb: 5_600_000_000_000,
-        realisasiOpsenPkb: 3_640_000_000_000,
-        potensiPkb: 7_200_000_000_000,
-        potensiOpsenPkb: 4_680_000_000_000,
-        taxGapPkbOpsen: 2_640_000_000_000,
-        taxEffort: 77.78,
-      },
-    ];
-
-    const total = allData.length;
-    const startIndex = (page - 1) * pageSize;
-    const data = allData.slice(startIndex, startIndex + pageSize);
-
-    return of({
-      data,
-      total,
-      page,
-      pageSize,
-      totalPages: Math.ceil(total / pageSize),
-    }).pipe(
-      delay(600),
-      map((response) => {
-        this.isLoadingRevenue.set(false);
-        return response;
-      })
+    return this.data(this.http.get<ApiResponse<RevenueAreaResponse>>(
+      `${this.apiUrl}/potensi/revenue-potensi-pkb-per-daerah/table`,
+      { params: this.params(filter, false) },
+    )).pipe(
+      map(result => {
+        const allRows = [...result.provinsi, ...result.kabupatenKota]
+          .filter(row => !filter.levelWilayah || row.levelWilayah.toLowerCase().startsWith(filter.levelWilayah === 'provinsi' ? 'prov' : 'kota'))
+          .map(row => ({
+            levelWilayah: row.levelWilayah,
+            kdDaerah: `${row.levelWilayah}:${row.daerah}`,
+            namaDaerah: row.daerah,
+            realisasiPkb: row.realisasiPkb ?? 0,
+            realisasiOpsenPkb: row.realisasiOpsenPkb ?? 0,
+            potensiPkb: row.potensiPkb ?? 0,
+            potensiOpsenPkb: row.potensiOpsenPkb ?? 0,
+            taxGapPkbOpsen: row.taxGapPkbOpsen ?? 0,
+            taxEffort: row.taxEffort ?? 0,
+          }));
+        const start = (page - 1) * pageSize;
+        const data = allRows.slice(start, start + pageSize);
+        return { data, total: allRows.length, page, pageSize, totalPages: Math.ceil(allRows.length / pageSize) };
+      }),
+      finalize(() => this.isLoadingRevenue.set(false)),
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // KEPATUHAN DATA
-  // ═══════════════════════════════════════════════════════════════════════════════
-
   getKepatuhanData(filter: Partial<PkbFilterState>): Observable<KepatuhanData[]> {
-    const mockData: KepatuhanData[] = [
-      { periode: '2026-01', jumlahWajibPajak: 100000, jumlahPatuh: 75000, jumlahTidakPatuh: 25000, tingkatKepatuhan: 75 },
-      { periode: '2026-02', jumlahWajibPajak: 102000, jumlahPatuh: 78000, jumlahTidakPatuh: 24000, tingkatKepatuhan: 76.47 },
-      { periode: '2026-03', jumlahWajibPajak: 105000, jumlahPatuh: 82000, jumlahTidakPatuh: 23000, tingkatKepatuhan: 78.1 },
-    ];
-    return of(mockData).pipe(delay(400));
+    return this.data(this.http.get<ApiResponse<ComplianceRow[]>>(
+      `${this.apiUrl}/kepatuhan/rincian-kepatuhan/chart`,
+      { params: this.params(filter) },
+    )).pipe(map(rows => rows.map(row => ({
+      periode: row.tahun,
+      jumlahWajibPajak: (row.lunas ?? 0) + (row.belumLunas ?? 0),
+      jumlahPatuh: row.lunas ?? 0,
+      jumlahTidakPatuh: row.belumLunas ?? 0,
+      tingkatKepatuhan: row.percentLunas ?? 0,
+    }))));
+  }
+
+  getTrenBulananChart(filter: Partial<PkbFilterState>): Observable<TrenBulananChart> {
+    return this.http.get<TrenBulananChartV2>(
+      `${this.apiUrl}/kepatuhan/tren-bulanan-per-tahun-v2/chart`,
+      { params: this.params(filter) },
+    ).pipe(
+      map(v2Data => this.transformV2ToChart(v2Data))
+    );
+  }
+
+  private transformV2ToChart(v2: TrenBulananChartV2): TrenBulananChart {
+    const series: TrenBulananChart['series'] = [];
+    const years = Object.keys(v2.lunas || {}).sort();
+
+    // For each year, create series for each category
+    // Order: Lunas (bottom), Belum Lunas, Kendaraan Baru (top) - to match reference
+    years.forEach(year => {
+      if (v2.lunas?.[year]) {
+        series.push({
+          name: 'Lunas',
+          stack: year,
+          data: v2.lunas[year],
+          type: 'bar',
+        });
+      }
+      if (v2.belumLunas?.[year]) {
+        series.push({
+          name: 'Belum Lunas',
+          stack: year,
+          data: v2.belumLunas[year],
+          type: 'bar',
+        });
+      }
+      if (v2.kendaraanBaru?.[year]) {
+        series.push({
+          name: 'Kendaraan Baru',
+          stack: year,
+          data: v2.kendaraanBaru[year],
+          type: 'bar',
+        });
+      }
+    });
+
+    return { series };
   }
 
   getTrenBulanan(filter: Partial<PkbFilterState>): Observable<TrenBulanan[]> {
-    const mockData: TrenBulanan[] = [];
-    const tahun = filter.tahunData || 2026;
-    
-    for (let bulan = 1; bulan <= 12; bulan++) {
-      mockData.push({
-        bulan,
-        tahun,
-        nilai: 5_000_000_000_000 + Math.random() * 3_000_000_000_000,
-        label: `${tahun}-${bulan.toString().padStart(2, '0')}`,
-      });
-    }
-    return of(mockData).pipe(delay(400));
+    return this.getTrenBulananChart(filter).pipe(
+      map(result => result.series.flatMap(series => series.data.map((nilai, index) => ({
+        bulan: index + 1,
+        tahun: Number(series.stack),
+        nilai,
+        label: `${series.stack}-${String(index + 1).padStart(2, '0')}`,
+      })))),
+    );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // REFERENCE DATA - UNIT REVENUE
-  // ═══════════════════════════════════════════════════════════════════════════════
-
-  getUnitRevenueList(): Observable<UnitRevenue[]> {
-    const mockData: UnitRevenue[] = [
-      { id: '1', golongan: 'C1', tipe: 'Default', tahun: 2026, unitRevenue: 150000, isAktif: true },
-      { id: '2', golongan: 'C1', tipe: 'Default', tahun: 2025, unitRevenue: 145000, isAktif: false },
-      { id: '3', golongan: 'DP', tipe: 'Default', tahun: 2026, unitRevenue: 2500000, isAktif: true },
-      { id: '4', golongan: 'F', tipe: 'Default', tahun: 2026, unitRevenue: 1800000, isAktif: true },
-    ];
-    return of(mockData).pipe(delay(300));
+  getMonitoringGrowth(filter: Partial<PkbFilterState>): Observable<MonitoringGrowth[]> {
+    return this.data(this.http.get<ApiResponse<MonitoringGrowth[]>>(
+      `${this.apiUrl}/kepatuhan/monitoring-growth-riil/table`,
+      { params: this.params(filter) },
+    ));
   }
 
-  createUnitRevenue(data: CreateUnitRevenue): Observable<UnitRevenue> {
-    const newItem: UnitRevenue = {
-      id: Date.now().toString(),
-      golongan: data.golongan,
-      tipe: 'Default',
-      tahun: data.tahun,
-      unitRevenue: data.unitRevenue,
-      isAktif: data.isAktif,
-      createdAt: new Date().toISOString(),
-    };
-    return of(newItem).pipe(delay(500));
+  getKomparasiKepatuhan(filter: Partial<PkbFilterState>): Observable<KomparasiKepatuhan[]> {
+    return this.data(this.http.get<ApiResponse<KomparasiKepatuhan[]>>(
+      `${this.apiUrl}/kepatuhan/komparasi-kepatuhan-2-tahun/table`,
+      { params: this.params(filter) },
+    ));
   }
 
-  updateUnitRevenue(id: string, data: Partial<CreateUnitRevenue>): Observable<UnitRevenue> {
-    const updated: UnitRevenue = {
-      id,
-      golongan: data.golongan || 'C1',
-      tipe: 'Default',
-      tahun: data.tahun || 2026,
-      unitRevenue: data.unitRevenue || 0,
-      isAktif: data.isAktif ?? false,
-      updatedAt: new Date().toISOString(),
-    };
-    return of(updated).pipe(delay(500));
+  getRincianKepatuhan(filter: Partial<PkbFilterState>): Observable<RincianKepatuhan[]> {
+    return this.data(this.http.get<ApiResponse<RincianKepatuhan[]>>(
+      `${this.apiUrl}/kepatuhan/rincian-kepatuhan/chart`,
+      { params: this.params(filter) },
+    ));
   }
 
-  deleteUnitRevenue(id: string): Observable<void> {
-    return of(undefined).pipe(delay(300));
+  // Reference CRUD is intentionally unavailable until the backend exposes these endpoints.
+  getUnitRevenueList(): Observable<never[]> {
+    return new Observable(subscriber => subscriber.error(new Error('Unit Revenue API is not available in the backend')));
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════════
-  // REFERENCE DATA - RASIO PAJAK
-  // ═══════════════════════════════════════════════════════════════════════════════
-
-  getRasioPajakList(): Observable<RasioPajak[]> {
-    const mockData: RasioPajak[] = [
-      { id: '1', tahun: 2026, porsiPkb: 66, porsiOpsen: 34, isAktif: true },
-      { id: '2', tahun: 2025, porsiPkb: 70, porsiOpsen: 30, isAktif: false },
-    ];
-    return of(mockData).pipe(delay(300));
+  createUnitRevenue(_data?: unknown): Observable<never> {
+    return new Observable(subscriber => subscriber.error(new Error('Unit Revenue API is not available in the backend')));
   }
 
-  createRasioPajak(data: CreateRasioPajak): Observable<RasioPajak> {
-    const newItem: RasioPajak = {
-      id: Date.now().toString(),
-      tahun: data.tahun,
-      porsiPkb: data.porsiPkb,
-      porsiOpsen: data.porsiOpsen,
-      isAktif: data.isAktif,
-      createdAt: new Date().toISOString(),
-    };
-    return of(newItem).pipe(delay(500));
+  updateUnitRevenue(_id?: string, _data?: unknown): Observable<never> {
+    return new Observable(subscriber => subscriber.error(new Error('Unit Revenue API is not available in the backend')));
   }
 
-  updateRasioPajak(id: string, data: Partial<CreateRasioPajak>): Observable<RasioPajak> {
-    const updated: RasioPajak = {
-      id,
-      tahun: data.tahun || 2026,
-      porsiPkb: data.porsiPkb || 0,
-      porsiOpsen: data.porsiOpsen || 0,
-      isAktif: data.isAktif ?? false,
-      updatedAt: new Date().toISOString(),
-    };
-    return of(updated).pipe(delay(500));
+  deleteUnitRevenue(_id?: string): Observable<never> {
+    return new Observable(subscriber => subscriber.error(new Error('Unit Revenue API is not available in the backend')));
   }
 
-  deleteRasioPajak(id: string): Observable<void> {
-    return of(undefined).pipe(delay(300));
+  getRasioPajakList(): Observable<never[]> {
+    return new Observable(subscriber => subscriber.error(new Error('Rasio Pajak API is not available in the backend')));
+  }
+
+  createRasioPajak(_data?: unknown): Observable<never> {
+    return new Observable(subscriber => subscriber.error(new Error('Rasio Pajak API is not available in the backend')));
+  }
+
+  updateRasioPajak(_id?: string, _data?: unknown): Observable<never> {
+    return new Observable(subscriber => subscriber.error(new Error('Rasio Pajak API is not available in the backend')));
+  }
+
+  deleteRasioPajak(_id?: string): Observable<never> {
+    return new Observable(subscriber => subscriber.error(new Error('Rasio Pajak API is not available in the backend')));
   }
 }

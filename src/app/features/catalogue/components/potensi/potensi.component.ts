@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import {
   KeuTabsComponent,
   KeuButtonComponent,
@@ -60,8 +61,8 @@ export class PotensiComponent implements OnInit {
   readonly filter = signal<PkbFilterState>({
     tanggalTarik: null,
     tahunData: null,
-    kdProvinsi: null,
-    kdPemda: null,
+    provinsi: null,
+    pemda: null,
     bulan: null,
     tahunAwal: null,
     tahunAkhir: null,
@@ -104,11 +105,11 @@ export class PotensiComponent implements OnInit {
   );
 
   provinsiSelectOptions = computed(() => 
-    this.provinsiOptions().map(p => ({ value: p.kdProvinsi, label: p.namaProvinsi }))
+    this.provinsiOptions().map(p => ({ value: p.value, label: p.label }))
   );
 
   pemdaSelectOptions = computed(() => 
-    this.pemdaOptions().map(p => ({ value: p.kdPemda, label: p.namaPemda }))
+    this.pemdaOptions().map(p => ({ value: p.value, label: p.label }))
   );
 
   readonly bulanSelectOptions = this.bulanOptions.map(b => ({ value: b.value, label: b.label }));
@@ -171,26 +172,39 @@ export class PotensiComponent implements OnInit {
   // ═══════════════════════════════════════════════════════════════════════════════
 
   ngOnInit(): void {
-    this.loadFilterOptions();
-    this.loadDashboardData();
-    this.loadReferenceData();
+    this.loadFilterOptionsAndData();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // DATA LOADING
   // ═══════════════════════════════════════════════════════════════════════════════
 
-  private loadFilterOptions(): void {
-    this.catalogueService.getTanggalTarikOptions().subscribe((data) => {
-      this.tanggalTarikOptions.set(data);
-    });
-
-    this.catalogueService.getTahunDataOptions().subscribe((data) => {
-      this.tahunDataOptions.set(data);
-    });
-
+  private loadFilterOptionsAndData(): void {
+    // Load provinsi options (independent, no need to wait)
     this.catalogueService.getProvinsiOptions().subscribe((data) => {
       this.provinsiOptions.set(data);
+    });
+
+    // Load tanggalTarik and tahunData options, then set defaults and load data
+    forkJoin({
+      tanggalTarik: this.catalogueService.getTanggalTarikOptions(),
+      tahunData: this.catalogueService.getTahunDataOptions(),
+    }).subscribe(({ tanggalTarik, tahunData }) => {
+      this.tanggalTarikOptions.set(tanggalTarik);
+      this.tahunDataOptions.set(tahunData);
+
+      // Set default filter values (latest/first available)
+      const defaultTanggalTarik = tanggalTarik.length > 0 ? tanggalTarik[0].value : null;
+      const defaultTahunData = tahunData.length > 0 ? tahunData[0] : null;
+
+      this.filter.update((current) => ({
+        ...current,
+        tanggalTarik: defaultTanggalTarik,
+        tahunData: defaultTahunData,
+      }));
+
+      // Now load dashboard data with filter params
+      this.loadDashboardData();
     });
   }
 
@@ -233,10 +247,10 @@ export class PotensiComponent implements OnInit {
       [field]: value,
     }));
 
-    if (field === 'kdProvinsi' && value) {
+    if (field === 'provinsi' && value) {
       this.catalogueService.getPemdaOptions(value).subscribe((data) => {
         this.pemdaOptions.set(data);
-        this.filter.update((current) => ({ ...current, kdPemda: null }));
+        this.filter.update((current) => ({ ...current, pemda: null }));
       });
     }
   }
@@ -250,8 +264,8 @@ export class PotensiComponent implements OnInit {
     this.filter.set({
       tanggalTarik: null,
       tahunData: null,
-      kdProvinsi: null,
-      kdPemda: null,
+    provinsi: null,
+    pemda: null,
       bulan: null,
       tahunAwal: null,
       tahunAkhir: null,
