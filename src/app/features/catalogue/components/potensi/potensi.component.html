@@ -32,8 +32,8 @@
         <label class="filter-label">Nama Provinsi</label>
         <keu-select
           [options]="provinsiSelectOptions()"
-          [value]="filter().kdProvinsi ?? ''"
-          (valueChange)="onFilterChange('kdProvinsi', $event)"
+          [value]="filter().provinsi ?? ''"
+          (valueChange)="onFilterChange('provinsi', $event)"
           placeholder="SEMUA PROVINSI">
         </keu-select>
       </div>
@@ -41,10 +41,10 @@
         <label class="filter-label">Pemda</label>
         <keu-select
           [options]="pemdaSelectOptions()"
-          [value]="filter().kdPemda ?? ''"
-          (valueChange)="onFilterChange('kdPemda', $event)"
+          [value]="filter().pemda ?? ''"
+          (valueChange)="onFilterChange('pemda', $event)"
           placeholder="SEMUA PEMDA"
-          [disabled]="!filter().kdProvinsi">
+          [disabled]="!filter().provinsi">
         </keu-select>
       </div>
       <div class="filter-item">
