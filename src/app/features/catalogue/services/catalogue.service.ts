@@ -144,7 +144,10 @@ export class CatalogueService {
       append('tahunAkhir', filter.tahunAkhir);
     }
     if (filter.bulan !== null && filter.bulan !== undefined) {
-      params = params.append('bulan', String(filter.bulan));
+      const bulanArray = Array.isArray(filter.bulan) ? filter.bulan : [filter.bulan];
+      for (const b of bulanArray) {
+        params = params.append('bulan', String(b));
+      }
     }
     return params;
   }
