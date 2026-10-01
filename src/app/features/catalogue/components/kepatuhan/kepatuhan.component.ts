@@ -1,7 +1,8 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgxEchartsDirective } from 'ngx-echarts';
+import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
+import * as echarts from 'echarts';
 import type { EChartsOption } from 'echarts';
 import {
   KeuButtonComponent,
@@ -35,6 +36,7 @@ import {
     KeuSelectComponent,
     NgxEchartsDirective,
   ],
+  providers: [provideEchartsCore({ echarts })],
   templateUrl: './kepatuhan.component.html',
   styleUrls: ['./kepatuhan.component.scss'],
 })
