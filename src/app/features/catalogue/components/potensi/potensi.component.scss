@@ -28,6 +28,14 @@ $spacing-xl: 32px;
   overflow: auto;
 }
 
+// Global fix for keu-select dropdown positioning
+:host ::ng-deep {
+  .keu-select-popover,
+  .keu-select-dropdown {
+    z-index: 9999 !important;
+  }
+}
+
 .potensi-dashboard {
   padding: $spacing-lg;
   background: $bg-page;

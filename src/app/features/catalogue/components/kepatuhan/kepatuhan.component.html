@@ -14,8 +14,8 @@
         <label class="filter-label">Tanggal Tarik</label>
         <keu-select
           [options]="tanggalTarikSelectOptions()"
-          [value]="filter().tanggalTarik ?? ''"
-          (valueChange)="onFilterChange('tanggalTarik', $event)"
+          [ngModel]="filter().tanggalTarik ?? ''"
+          (ngModelChange)="onFilterChange('tanggalTarik', $event)"
           placeholder="Semua">
         </keu-select>
       </div>
@@ -23,8 +23,8 @@
         <label class="filter-label">Tahun Data</label>
         <keu-select
           [options]="tahunDataSelectOptions()"
-          [value]="filter().tahunData?.toString() ?? ''"
-          (valueChange)="onFilterChange('tahunData', $event ? +$event : null)"
+          [ngModel]="filter().tahunData?.toString() ?? ''"
+          (ngModelChange)="onFilterChange('tahunData', $event ? +$event : null)"
           placeholder="Semua">
         </keu-select>
       </div>
@@ -32,8 +32,8 @@
         <label class="filter-label">Nama Provinsi</label>
         <keu-select
           [options]="provinsiSelectOptions()"
-          [value]="filter().provinsi ?? ''"
-          (valueChange)="onFilterChange('provinsi', $event)"
+          [ngModel]="filter().provinsi ?? ''"
+          (ngModelChange)="onFilterChange('provinsi', $event)"
           placeholder="SEMUA PROVINSI">
         </keu-select>
       </div>
@@ -41,8 +41,8 @@
         <label class="filter-label">Pemda</label>
         <keu-select
           [options]="pemdaSelectOptions()"
-          [value]="filter().pemda ?? ''"
-          (valueChange)="onFilterChange('pemda', $event)"
+          [ngModel]="filter().pemda ?? ''"
+          (ngModelChange)="onFilterChange('pemda', $event)"
           placeholder="SEMUA PEMDA"
           [disabled]="!filter().provinsi">
         </keu-select>
@@ -61,8 +61,8 @@
         <label class="filter-label">Tahun Awal</label>
         <keu-select
           [options]="tahunDataSelectOptions()"
-          [value]="filter().tahunAwal?.toString() ?? ''"
-          (valueChange)="onFilterChange('tahunAwal', $event ? +$event : null)"
+          [ngModel]="filter().tahunAwal?.toString() ?? ''"
+          (ngModelChange)="onFilterChange('tahunAwal', $event ? +$event : null)"
           placeholder="Pilih">
         </keu-select>
       </div>
@@ -70,8 +70,8 @@
         <label class="filter-label">Tahun Akhir</label>
         <keu-select
           [options]="tahunDataSelectOptions()"
-          [value]="filter().tahunAkhir?.toString() ?? ''"
-          (valueChange)="onFilterChange('tahunAkhir', $event ? +$event : null)"
+          [ngModel]="filter().tahunAkhir?.toString() ?? ''"
+          (ngModelChange)="onFilterChange('tahunAkhir', $event ? +$event : null)"
           placeholder="Pilih">
         </keu-select>
       </div>

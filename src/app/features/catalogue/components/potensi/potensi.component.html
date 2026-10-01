@@ -14,8 +14,8 @@
         <label class="filter-label">Tanggal Tarik</label>
         <keu-select
           [options]="tanggalTarikSelectOptions()"
-          [value]="filter().tanggalTarik ?? ''"
-          (valueChange)="onFilterChange('tanggalTarik', $event)"
+          [ngModel]="filter().tanggalTarik ?? ''"
+          (ngModelChange)="onFilterChange('tanggalTarik', $event)"
           placeholder="Semua">
         </keu-select>
       </div>
@@ -23,8 +23,8 @@
         <label class="filter-label">Tahun Data</label>
         <keu-select
           [options]="tahunDataSelectOptions()"
-          [value]="filter().tahunData?.toString() ?? ''"
-          (valueChange)="onFilterChange('tahunData', $event ? +$event : null)"
+          [ngModel]="filter().tahunData?.toString() ?? ''"
+          (ngModelChange)="onFilterChange('tahunData', $event ? +$event : null)"
           placeholder="Semua">
         </keu-select>
       </div>
@@ -32,8 +32,8 @@
         <label class="filter-label">Nama Provinsi</label>
         <keu-select
           [options]="provinsiSelectOptions()"
-          [value]="filter().provinsi ?? ''"
-          (valueChange)="onFilterChange('provinsi', $event)"
+          [ngModel]="filter().provinsi ?? ''"
+          (ngModelChange)="onFilterChange('provinsi', $event)"
           placeholder="SEMUA PROVINSI">
         </keu-select>
       </div>
@@ -41,8 +41,8 @@
         <label class="filter-label">Pemda</label>
         <keu-select
           [options]="pemdaSelectOptions()"
-          [value]="filter().pemda ?? ''"
-          (valueChange)="onFilterChange('pemda', $event)"
+          [ngModel]="filter().pemda ?? ''"
+          (ngModelChange)="onFilterChange('pemda', $event)"
           placeholder="SEMUA PEMDA"
           [disabled]="!filter().provinsi">
         </keu-select>
@@ -51,8 +51,8 @@
         <label class="filter-label">Bulan</label>
         <keu-select
           [options]="bulanSelectOptions"
-          [value]="filter().bulan?.toString() ?? ''"
-          (valueChange)="onFilterChange('bulan', $event ? +$event : null)"
+          [ngModel]="filter().bulan?.toString() ?? ''"
+          (ngModelChange)="onFilterChange('bulan', $event ? +$event : null)"
           placeholder="Semua">
         </keu-select>
       </div>
@@ -118,8 +118,8 @@
         <label class="filter-label">Level Wilayah</label>
         <keu-select
           [options]="levelWilayahSelectOptions"
-          [value]="filter().levelWilayah ?? ''"
-          (valueChange)="onFilterChange('levelWilayah', $event)"
+          [ngModel]="filter().levelWilayah ?? ''"
+          (ngModelChange)="onFilterChange('levelWilayah', $event)"
           placeholder="Semua">
         </keu-select>
       </div>
@@ -178,229 +178,4 @@
     }
   </section>
 
-  <keu-divider padding="32"></keu-divider>
-
-  <!-- REFERENCE DATA SECTION -->
-  <section class="reference-section">
-    <h2 class="section-header">Referensi Unit Revenue & Rasio Pajak</h2>
-    
-    <div class="ref-tabs-container">
-      <keu-tabs 
-        [tabs]="refTabs" 
-        [activeTab]="activeRefTab()" 
-        (tabChange)="onRefTabChange($event)">
-      </keu-tabs>
-    </div>
-
-    <!-- Unit Revenue Tab -->
-    @if (activeRefTab() === 'unit-revenue') {
-      <div class="ref-tab-content card">
-        <keu-alert variant="warning">
-          <strong>⚠️ Perhatian:</strong> Hanya satu data yang boleh Aktif per Golongan.
-        </keu-alert>
-
-        <div class="ref-table-header">
-          <h3>Referensi Unit Revenue</h3>
-          <keu-button variant="primary" size="sm" (clicked)="openAddUnitRevenueModal()">
-            + Tambah Data
-          </keu-button>
-        </div>
-
-        <div class="table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Golongan</th>
-                <th>Tipe</th>
-                <th>Tahun</th>
-                <th class="text-right">Unit Revenue</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of unitRevenueList(); track item.id) {
-                <tr>
-                  <td>{{ getGolonganLabel(item.golongan) }}</td>
-                  <td>{{ item.tipe }}</td>
-                  <td>{{ item.tahun }}</td>
-                  <td class="text-right">{{ formatCurrency(item.unitRevenue) }}</td>
-                  <td>
-                    <keu-chip 
-                      [variant]="item.isAktif ? 'success' : 'default'" 
-                      size="sm">
-                      {{ item.isAktif ? 'Aktif' : 'Tidak Aktif' }}
-                    </keu-chip>
-                  </td>
-                  <td class="actions">
-                    <keu-button variant="neutral-outline" size="sm" (clicked)="openEditUnitRevenueModal(item)">
-                      Edit
-                    </keu-button>
-                    <keu-button variant="danger" size="sm" (clicked)="deleteUnitRevenue(item)">
-                      Hapus
-                    </keu-button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="6" class="empty-state">Tidak ada data</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    }
-
-    <!-- Rasio Pajak Tab -->
-    @if (activeRefTab() === 'rasio-pajak') {
-      <div class="ref-tab-content card">
-        <keu-alert variant="warning">
-          <strong>⚠️ Perhatian:</strong> Hanya satu data yang boleh Aktif.
-        </keu-alert>
-
-        <div class="ref-table-header">
-          <h3>Referensi Rasio Pajak</h3>
-          <keu-button variant="primary" size="sm" (clicked)="openAddRasioPajakModal()">
-            + Tambah Data
-          </keu-button>
-        </div>
-
-        <div class="table-container">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Tahun</th>
-                <th class="text-right">Porsi PKB</th>
-                <th class="text-right">Porsi Opsen</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of rasioPajakList(); track item.id) {
-                <tr>
-                  <td>{{ item.tahun }}</td>
-                  <td class="text-right">{{ formatPercent(item.porsiPkb) }}</td>
-                  <td class="text-right">{{ formatPercent(item.porsiOpsen) }}</td>
-                  <td>
-                    <keu-chip 
-                      [variant]="item.isAktif ? 'success' : 'default'" 
-                      size="sm">
-                      {{ item.isAktif ? 'Aktif' : 'Tidak Aktif' }}
-                    </keu-chip>
-                  </td>
-                  <td class="actions">
-                    <keu-button variant="neutral-outline" size="sm" (clicked)="openEditRasioPajakModal(item)">
-                      Edit
-                    </keu-button>
-                    <keu-button variant="danger" size="sm" (clicked)="deleteRasioPajak(item)">
-                      Hapus
-                    </keu-button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="5" class="empty-state">Tidak ada data</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    }
-  </section>
-
-  <!-- MODALS -->
-  <keu-modal 
-    [(visible)]="isUnitRevenueModalOpen"
-    [title]="editingUnitRevenue() ? 'Edit Unit Revenue' : 'Tambah Unit Revenue'"
-    variant="dialog"
-    [showActions]="true"
-    (confirm)="saveUnitRevenue()"
-    (cancel)="isUnitRevenueModalOpen.set(false)"
-    confirmText="Simpan"
-    cancelText="Batal">
-    <div class="modal-form">
-      <div class="form-group">
-        <label class="form-label">Golongan</label>
-        <select 
-          class="form-input"
-          [value]="unitRevenueForm().golongan"
-          (change)="onUnitRevenueGolonganChange($event)">
-          <option value="">Pilih Golongan</option>
-          @for (opt of golonganSelectOptions; track opt.value) {
-            <option [value]="opt.value">{{ opt.label }}</option>
-          }
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Tahun</label>
-        <input 
-          type="number" 
-          class="form-input"
-          [value]="unitRevenueForm().tahun"
-          (input)="onUnitRevenueTahunChange($event)">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Unit Revenue (Rp)</label>
-        <input 
-          type="number" 
-          class="form-input"
-          [value]="unitRevenueForm().unitRevenue"
-          (input)="onUnitRevenueValueChange($event)">
-      </div>
-      <div class="form-group">
-        <keu-toggle
-          [checked]="unitRevenueForm().isAktif"
-          (changed)="onUnitRevenueAktifChange($event)"
-          label="Aktif">
-        </keu-toggle>
-      </div>
-    </div>
-  </keu-modal>
-
-  <keu-modal 
-    [(visible)]="isRasioPajakModalOpen"
-    [title]="editingRasioPajak() ? 'Edit Rasio Pajak' : 'Tambah Rasio Pajak'"
-    variant="dialog"
-    [showActions]="true"
-    (confirm)="saveRasioPajak()"
-    (cancel)="isRasioPajakModalOpen.set(false)"
-    confirmText="Simpan"
-    cancelText="Batal">
-    <div class="modal-form">
-      <div class="form-group">
-        <label class="form-label">Tahun</label>
-        <input 
-          type="number" 
-          class="form-input"
-          [value]="rasioPajakForm().tahun"
-          (input)="onRasioPajakTahunChange($event)">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Porsi PKB (%)</label>
-        <input 
-          type="number" 
-          class="form-input"
-          [value]="rasioPajakForm().porsiPkb"
-          (input)="onRasioPajakPorsiPkbChange($event)">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Porsi Opsen (%)</label>
-        <input 
-          type="number" 
-          class="form-input"
-          [value]="rasioPajakForm().porsiOpsen"
-          (input)="onRasioPajakPorsiOpsenChange($event)">
-      </div>
-      <div class="form-group">
-        <keu-toggle
-          [checked]="rasioPajakForm().isAktif"
-          (changed)="onRasioPajakAktifChange($event)"
-          label="Aktif">
-        </keu-toggle>
-      </div>
-    </div>
-  </keu-modal>
 </div>
