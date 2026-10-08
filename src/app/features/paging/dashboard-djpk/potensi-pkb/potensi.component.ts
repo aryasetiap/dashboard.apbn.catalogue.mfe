@@ -9,7 +9,7 @@ import {
   KeuProgressBarComponent,
 } from '@danarakca/keu-ui';
 
-import { CatalogueService } from '../../services/catalogue.service';
+import { CatalogueService } from '../services/catalogue.service';
 import {
   PkbFilterState,
   PkbStats,
@@ -18,7 +18,7 @@ import {
   PemdaOption,
   TanggalTarikOption,
   FilterOption,
-} from '../../models/catalogue.model';
+} from '../models/catalogue.model';
 
 @Component({
   selector: 'app-potensi',
