@@ -10,26 +10,26 @@
   },
   "elements": [
     {
-      "elementTag": "remote-dashboard-apbn-catalogue-potensi-pkb-element",
-      "defineExport": "defineRemoteDashboardApbnCataloguePotensiPkbElement",
+      "elementTag": "remote-dashboard-apbn-catalogue-paging-potensi-pkb-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePagingPotensiPkbElement",
       "description": "Potensi PKB Dashboard page."
     },
     {
-      "elementTag": "remote-dashboard-apbn-catalogue-kepatuhan-pkb-element",
-      "defineExport": "defineRemoteDashboardApbnCatalogueKepatuhanPkbElement",
+      "elementTag": "remote-dashboard-apbn-catalogue-paging-kepatuhan-pkb-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePagingKepatuhanPkbElement",
       "description": "Tingkat Kepatuhan PKB Dashboard page."
     },
     {
-      "elementTag": "remote-dashboard-apbn-catalogue-potensi-pkb-partial-element",
-      "defineExport": "defineRemoteDashboardApbnCataloguePotensiPkbPartialElement",
-      "description": "Potensi PKB Dashboard widget (partial, no routing)."
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-postur-apbn-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialPosturApbnElement",
+      "description": "Postur APBN table widget."
     },
     {
-      "elementTag": "remote-dashboard-apbn-catalogue-kepatuhan-pkb-partial-element",
-      "defineExport": "defineRemoteDashboardApbnCatalogueKepatuhanPkbPartialElement",
-      "description": "Tingkat Kepatuhan PKB Dashboard widget (partial, no routing)."
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-asumsi-apbn-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialAsumsiApbnElement",
+      "description": "Asumsi APBN table widget."
     }
   ],
   "name": "Dashboard APBN Catalogue",
-  "description": "Dashboard APBN Catalogue MFE — Potensi PKB, Kepatuhan PKB dashboards."
+  "description": "Dashboard APBN Catalogue MFE — Potensi PKB, Kepatuhan PKB, Postur APBN, Asumsi APBN."
 }

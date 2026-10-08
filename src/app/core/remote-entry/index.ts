@@ -4,12 +4,12 @@ export { defineRemoteDashboardApbnCatalogueElement } from './remote-entry.elemen
 
 // Paging elements (full pages)
 export {
-  defineRemoteDashboardApbnCataloguePotensiPkbElement,
-  defineRemoteDashboardApbnCatalogueKepatuhanPkbElement,
+  defineRemoteDashboardApbnCataloguePagingPotensiPkbElement,
+  defineRemoteDashboardApbnCataloguePagingKepatuhanPkbElement,
 } from './paging-elements';
 
 // Partial elements (embeddable widgets)
 export {
-  defineRemoteDashboardApbnCataloguePotensiPkbPartialElement,
-  defineRemoteDashboardApbnCatalogueKepatuhanPkbPartialElement,
+  defineRemoteDashboardApbnCataloguePartialPosturApbnElement,
+  defineRemoteDashboardApbnCataloguePartialAsumsiApbnElement,
 } from './partial-elements';

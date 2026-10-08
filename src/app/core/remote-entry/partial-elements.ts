@@ -6,6 +6,8 @@
  *
  * Use for: widgets, cards, small embeddable components.
  * NOT for: full pages with navigation.
+ *
+ * Convention: remote-dashboard-apbn-catalogue-partial-{name}-element
  */
 import { createCustomElement } from '@angular/elements';
 import { createApplication } from '@angular/platform-browser';
@@ -14,8 +16,8 @@ import { provideZonelessChangeDetection, NgZone } from '@angular/core';
 import { authInterceptor } from '../interceptors/auth.interceptor';
 
 // Import partial components
-import { KepatuhanComponent } from '../../features/paging/dashboard-djpk/kepatuhan-pkb/kepatuhan.component';
-import { PotensiComponent } from '../../features/paging/dashboard-djpk/potensi-pkb/potensi.component';
+import { PosturApbnWidgetComponent } from '../../features/partial/postur-apbn/postur-apbn-widget.component';
+import { AsumsiApbnWidgetComponent } from '../../features/partial/asumsi-apbn/asumsi-apbn-widget.component';
 
 /**
  * Inject remote styles into the document head if not already present.
@@ -100,23 +102,23 @@ function createPartialElement(config: {
 // ============================================================================
 
 /**
- * Kepatuhan PKB Dashboard partial element.
- * Renders the Tingkat Kepatuhan PKB dashboard as an embeddable widget.
+ * Postur APBN Widget partial element.
+ * Renders the Postur APBN table as an embeddable widget.
  */
-export const defineRemoteDashboardApbnCatalogueKepatuhanPkbPartialElement = createPartialElement({
-  elementTag: 'remote-dashboard-apbn-catalogue-kepatuhan-pkb-partial-element',
-  component: KepatuhanComponent,
+export const defineRemoteDashboardApbnCataloguePartialPosturApbnElement = createPartialElement({
+  elementTag: 'remote-dashboard-apbn-catalogue-partial-postur-apbn-element',
+  component: PosturApbnWidgetComponent,
   providers: [provideHttpClient(withInterceptors([authInterceptor]))],
   onFirstMount: loadRemoteStyles,
 });
 
 /**
- * Potensi PKB Dashboard partial element.
- * Renders the Potensi PKB dashboard as an embeddable widget.
+ * Asumsi APBN Widget partial element.
+ * Renders the Asumsi APBN table as an embeddable widget.
  */
-export const defineRemoteDashboardApbnCataloguePotensiPkbPartialElement = createPartialElement({
-  elementTag: 'remote-dashboard-apbn-catalogue-potensi-pkb-partial-element',
-  component: PotensiComponent,
+export const defineRemoteDashboardApbnCataloguePartialAsumsiApbnElement = createPartialElement({
+  elementTag: 'remote-dashboard-apbn-catalogue-partial-asumsi-apbn-element',
+  component: AsumsiApbnWidgetComponent,
   providers: [provideHttpClient(withInterceptors([authInterceptor]))],
   onFirstMount: loadRemoteStyles,
 });

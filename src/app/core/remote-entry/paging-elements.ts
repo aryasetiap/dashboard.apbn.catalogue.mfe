@@ -5,7 +5,7 @@
  * This allows the shell to pick a specific page via elementTag, without needing
  * to send navigation events or use acceptsRoutes.
  *
- * Convention: remote-dashboard-apbn-catalogue-{route}-element / defineRemoteDashboardApbnCatalogue{Route}Element
+ * Convention: remote-dashboard-apbn-catalogue-paging-{route}-element
  */
 import { createCustomElement } from '@angular/elements';
 import { createApplication } from '@angular/platform-browser';
@@ -131,14 +131,14 @@ async function registerPagingElement(elementTag: string, wrapperComponent: any):
  * Potensi PKB Dashboard page element.
  * Renders the Potensi PKB dashboard as a standalone custom element.
  */
-export async function defineRemoteDashboardApbnCataloguePotensiPkbElement(): Promise<void> {
-  await registerPagingElement('remote-dashboard-apbn-catalogue-potensi-pkb-element', PotensiPkbWrapperComponent);
+export async function defineRemoteDashboardApbnCataloguePagingPotensiPkbElement(): Promise<void> {
+  await registerPagingElement('remote-dashboard-apbn-catalogue-paging-potensi-pkb-element', PotensiPkbWrapperComponent);
 }
 
 /**
  * Kepatuhan PKB Dashboard page element.
  * Renders the Tingkat Kepatuhan PKB dashboard as a standalone custom element.
  */
-export async function defineRemoteDashboardApbnCatalogueKepatuhanPkbElement(): Promise<void> {
-  await registerPagingElement('remote-dashboard-apbn-catalogue-kepatuhan-pkb-element', KepatuhanPkbWrapperComponent);
+export async function defineRemoteDashboardApbnCataloguePagingKepatuhanPkbElement(): Promise<void> {
+  await registerPagingElement('remote-dashboard-apbn-catalogue-paging-kepatuhan-pkb-element', KepatuhanPkbWrapperComponent);
 }
