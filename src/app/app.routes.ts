@@ -9,29 +9,29 @@ import { permissionGuard } from './core/permissions/permission.guard';
  * so these routes render INSIDE it. No need to load it again via routing.
  *
  * Permissions required:
- * - /potensi   → dashboard-apbn-catalogue:potensi:view
- * - /kepatuhan → dashboard-apbn-catalogue:kepatuhan:view
+ * - /potensi-pkb   → dashboard-apbn-catalogue:potensi:view
+ * - /kepatuhan-pkb → dashboard-apbn-catalogue:kepatuhan:view
  */
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'potensi',
+    redirectTo: 'potensi-pkb',
     pathMatch: 'full',
   },
   {
-    path: 'kepatuhan',
+    path: 'potensi-pkb',
     loadComponent: () =>
-      import('./features/catalogue/components/kepatuhan/kepatuhan.component').then(
-        m => m.KepatuhanComponent,
-      ),
-    canActivate: [permissionGuard('dashboard-apbn-catalogue:kepatuhan:view')],
-  },
-  {
-    path: 'potensi',
-    loadComponent: () =>
-      import('./features/catalogue/components/potensi/potensi.component').then(
+      import('./features/paging/dashboard-djpk/potensi-pkb/potensi.component').then(
         m => m.PotensiComponent,
       ),
     canActivate: [permissionGuard('dashboard-apbn-catalogue:potensi:view')],
+  },
+  {
+    path: 'kepatuhan-pkb',
+    loadComponent: () =>
+      import('./features/paging/dashboard-djpk/kepatuhan-pkb/kepatuhan.component').then(
+        m => m.KepatuhanComponent,
+      ),
+    canActivate: [permissionGuard('dashboard-apbn-catalogue:kepatuhan:view')],
   },
 ];

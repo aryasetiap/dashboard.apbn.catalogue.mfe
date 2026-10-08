@@ -10,16 +10,26 @@
   },
   "elements": [
     {
-      "elementTag": "remote-dashboard-catalogue-kepatuhan-element",
-      "defineExport": "defineRemoteDashboardCatalogueKepatuhanElement",
-      "description": "Tingkat Kepatuhan PKB Dashboard (partial, no routing)."
+      "elementTag": "remote-dashboard-apbn-catalogue-potensi-pkb-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePotensiPkbElement",
+      "description": "Potensi PKB Dashboard page."
     },
     {
-      "elementTag": "remote-dashboard-catalogue-potensi-element",
-      "defineExport": "defineRemoteDashboardCataloguePotensiElement",
-      "description": "Potensi PKB Dashboard (partial, no routing)."
+      "elementTag": "remote-dashboard-apbn-catalogue-kepatuhan-pkb-element",
+      "defineExport": "defineRemoteDashboardApbnCatalogueKepatuhanPkbElement",
+      "description": "Tingkat Kepatuhan PKB Dashboard page."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-potensi-pkb-partial-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePotensiPkbPartialElement",
+      "description": "Potensi PKB Dashboard widget (partial, no routing)."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-kepatuhan-pkb-partial-element",
+      "defineExport": "defineRemoteDashboardApbnCatalogueKepatuhanPkbPartialElement",
+      "description": "Tingkat Kepatuhan PKB Dashboard widget (partial, no routing)."
     }
   ],
   "name": "Dashboard APBN Catalogue",
-  "description": "Dashboard APBN Catalogue MFE — Kepatuhan PKB, Potensi PKB dashboards."
+  "description": "Dashboard APBN Catalogue MFE — Potensi PKB, Kepatuhan PKB dashboards."
 }

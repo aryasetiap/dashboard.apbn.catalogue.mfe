@@ -147,5 +147,6 @@ export async function defineRemoteDashboardApbnCatalogueElement(options?: { base
   initialized = true;
 }
 
-// Re-export partial elements for ng-weld access via './WebComponent' expose key
+// Re-export paging and partial elements for ng-weld access via './WebComponent' expose key
+export * from './paging-elements';
 export * from './partial-elements';

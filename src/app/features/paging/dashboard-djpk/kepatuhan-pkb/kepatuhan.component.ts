@@ -9,7 +9,7 @@ import {
   KeuSelectComponent,
 } from '@danarakca/keu-ui';
 
-import { CatalogueService } from '../../services/catalogue.service';
+import { CatalogueService } from '../services/catalogue.service';
 import {
   PkbFilterState,
   KendaraanAktifPerGolongan,
@@ -24,7 +24,7 @@ import {
   MonitoringGrowth,
   KomparasiKepatuhan,
   RincianKepatuhan,
-} from '../../models/catalogue.model';
+} from '../models/catalogue.model';
 
 @Component({
   selector: 'app-kepatuhan',
