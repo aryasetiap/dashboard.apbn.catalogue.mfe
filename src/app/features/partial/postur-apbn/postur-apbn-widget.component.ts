@@ -8,80 +8,56 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 /**
- * API Response structure from DJPPR Command Wall - i-Account
- * GET /api/widgets/djppr-command-wall/i-account?thang=YYYY&tglpost=YYYY-MM-DD
+ * API Response structure from DJPPR Command Wall
  */
-export interface IAccountApiResponse {
-  status: string;
-  thang: string;
-  thang_prior: string;
-  as_of: string;
-  message?: string;
-  data: Record<string, Record<string, IAccountItem>>;
+export interface PosturApbnApiResponse {
+  success: boolean;
+  message: string;
+  data: {
+    tahunAnggaran: number;
+    asOfDate: string;
+    pendapatanPaguTrillion: number;
+    pendapatanRealisasiTrillion: number;
+    pendapatanPersen: number;
+    belanjaPaguTrillion: number;
+    belanjaRealisasiTrillion: number;
+    belanjaPersen: number;
+    keseimbanganPrimerPaguTrillion: number;
+    keseimbanganPrimerRealisasiTrillion: number;
+    defisitPaguTrillion: number;
+    defisitRealisasiTrillion: number;
+    defisitPersen: number;
+    pembiayaanPaguTrillion: number;
+    pembiayaanRealisasiTrillion: number;
+    pembiayaanPersen: number;
+    silpaTrillion: number;
+    level1Items: Level1Item[];
+  };
 }
 
-export interface IAccountItem {
+export interface Level1Item {
+  axisSeq: number;
+  id: number;
   uraian: string;
-  kode_akun: string;
-  no: string;
-  /** Nilai APBN dalam rupiah penuh (kecuali baris rasio seperti % terhadap PDB). */
-  apbn: number | null;
-  /** Nilai realisasi dalam rupiah penuh (kecuali baris rasio). */
-  realisasi: number | null;
-  pct_thd_apbn: number | null;
-  apbn_excel: number | null;
+  paguTrillion: number;
+  realisasiTrillion: number;
+  capaianPersen: number;
+  categoryType: string;
+  status: string;
 }
 
 interface TableRow {
   uraian: string;
-  pagu: number | null;
-  realisasi: number | null;
-  persen: number | null;
+  pagu: number;
+  realisasi: number;
+  persen: number;
   isHeader: boolean;
   isDefisit: boolean;
-  /** Baris sub total (angka romawi) ditebalkan tanpa latar biru. */
-  isSubHeader: boolean;
-  /** Baris rasio (% terhadap PDB) ditampilkan apa adanya, bukan triliun. */
-  isRatio: boolean;
   indent: number;
 }
-
-/** Urutan dan hierarki baris i-Account sesuai layout Ringkasan APBN. */
-const ROW_LAYOUT: Array<{
-  key: string;
-  label?: string;
-  indent: number;
-  isHeader?: boolean;
-  isSubHeader?: boolean;
-  isDefisit?: boolean;
-  isRatio?: boolean;
-}> = [
-  { key: 'A_pendapatan_negara', label: 'A. PENDAPATAN NEGARA', indent: 0, isHeader: true },
-  { key: 'i_penerimaan_perpajakan', label: 'I. Penerimaan Perpajakan', indent: 1, isSubHeader: true },
-  { key: 'i_1_penerimaan_pajak', label: '1. Penerimaan Pajak', indent: 2 },
-  { key: 'i_2_kepabeanan_cukai', label: '2. Kepabeanan & Cukai', indent: 2 },
-  { key: 'ii_pnbp', label: 'II. PNBP', indent: 1, isSubHeader: true },
-  { key: 'iii_penerimaan_hibah', label: 'III. Penerimaan Hibah', indent: 1, isSubHeader: true },
-  { key: 'B_belanja_negara', label: 'B. BELANJA NEGARA', indent: 0, isHeader: true },
-  { key: 'I_belanja_pemerintah_pusat', label: 'I. Belanja Pemerintah Pusat', indent: 1, isSubHeader: true },
-  { key: 'I_1_belanja_kl', label: '1. Belanja K/L', indent: 2 },
-  { key: 'I_2_belanja_non_kl', label: '2. Belanja non-K/L', indent: 2 },
-  { key: 'II_transfer_ke_daerah', label: 'II. Transfer ke Daerah', indent: 1, isSubHeader: true },
-  { key: 'C_keseimbangan_primer', label: 'C. KESEIMBANGAN PRIMER', indent: 0, isSubHeader: true },
-  { key: 'D_surplus_defisit', label: 'D. SURPLUS / (DEFISIT)', indent: 0, isDefisit: true },
-  { key: 'D_pct_thd_pdb', label: '% thd PDB', indent: 1, isRatio: true },
-  { key: 'E_pembiayaan_anggaran', label: 'E. PEMBIAYAAN ANGGARAN', indent: 0, isHeader: true },
-];
-
-const TRILLION = 1_000_000_000_000;
-
-const BULAN_ID = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
 
 @Component({
   selector: 'app-postur-apbn-widget',
@@ -109,7 +85,7 @@ const BULAN_ID = [
       <div *ngIf="!isLoading && !hasError && tableRows.length > 0" class="postur-table-container">
         <div class="table-header">
           <h3 class="table-title">{{ title }} {{ tahunAnggaran }}</h3>
-          <span *ngIf="asOfDateLabel" class="date-info">Data per {{ asOfDateLabel }}</span>
+          <span *ngIf="asOfDate" class="date-info">Data per {{ asOfDate }}</span>
         </div>
         <div class="table-body">
           <table class="postur-table">
@@ -122,16 +98,15 @@ const BULAN_ID = [
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let row of tableRows"
+              <tr *ngFor="let row of tableRows" 
                   [class.row-header]="row.isHeader"
-                  [class.row-sub-header]="row.isSubHeader"
                   [class.row-defisit]="row.isDefisit">
                 <td class="col-uraian" [style.padding-left.px]="12 + (row.indent * 16)">
                   {{ row.uraian }}
                 </td>
-                <td class="col-num" [class.negative]="isNegative(row.pagu)">{{ formatNumber(row.pagu) }}</td>
-                <td class="col-num" [class.negative]="isNegative(row.realisasi)">{{ formatNumber(row.realisasi) }}</td>
-                <td class="col-num" [class.negative]="isNegative(row.persen)">{{ formatPersen(row.persen) }}</td>
+                <td class="col-num">{{ formatNumber(row.pagu) }}</td>
+                <td class="col-num">{{ formatNumber(row.realisasi) }}</td>
+                <td class="col-num" [class.negative]="row.persen < 0">{{ formatPersen(row.persen) }}</td>
               </tr>
             </tbody>
           </table>
@@ -267,9 +242,6 @@ const BULAN_ID = [
       color: #fff;
       font-weight: 600;
     }
-    .postur-table tbody tr.row-sub-header td {
-      font-weight: 600;
-    }
     .postur-table tbody tr.row-defisit td {
       background: #fff3cd;
       color: #856404;
@@ -282,23 +254,15 @@ const BULAN_ID = [
     .col-num.negative {
       color: #cf1322;
     }
-    .postur-table tbody tr.row-header .col-num.negative {
-      color: #ffb3ab;
-    }
   `],
 })
 export class PosturApbnWidgetComponent implements OnInit, OnDestroy {
   @Input() title = 'Postur APBN';
-  @Input() apiUrl = 'https://demo-coreapbn.kemenkeu.go.id/api/pr-widget/api/widgets/djppr-command-wall/i-account';
-  /** Tahun anggaran yang diminta; default tahun berjalan. */
-  @Input() thang: number | string = new Date().getFullYear();
-  /** Tanggal posting (YYYY-MM-DD); kosongkan agar memakai default server (hari ini). */
-  @Input() tglpost = '';
+  @Input() apiUrl = 'https://demo-coreapbn.kemenkeu.go.id/api/pr-widget/api/widgets/djppr-command-wall/apbn';
 
   tableRows: TableRow[] = [];
-  tahunAnggaran: number | string = '';
+  tahunAnggaran = 0;
   asOfDate = '';
-  asOfDateLabel = '';
   isLoading = true;
   hasError = false;
   errorMessage = '';
@@ -316,22 +280,13 @@ export class PosturApbnWidgetComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.hasError = false;
 
-    let params = new HttpParams().set('thang', String(this.thang));
-    if (this.tglpost) {
-      params = params.set('tglpost', this.tglpost);
-    }
-
-    this.http.get<IAccountApiResponse>(this.apiUrl, { params }).subscribe({
+    this.http.get<PosturApbnApiResponse>(this.apiUrl).subscribe({
       next: (response) => {
-        const yearData = response?.data?.[String(response.thang ?? this.thang)];
-        if (response?.status === 'success' && yearData) {
-          this.tahunAnggaran = response.thang ?? this.thang;
-          this.asOfDate = response.as_of ?? '';
-          this.asOfDateLabel = this.formatAsOf(this.asOfDate);
-          this.tableRows = this.buildRows(yearData);
+        if (response.success && response.data) {
+          this.processData(response.data);
         } else {
           this.hasError = true;
-          this.errorMessage = response?.message || 'Failed to load data';
+          this.errorMessage = response.message || 'Failed to load data';
         }
         this.isLoading = false;
         this.cdr.markForCheck();
@@ -345,78 +300,147 @@ export class PosturApbnWidgetComponent implements OnInit, OnDestroy {
     });
   }
 
-  private buildRows(data: Record<string, IAccountItem>): TableRow[] {
-    const rows: TableRow[] = [];
+  private processData(data: PosturApbnApiResponse['data']): void {
+    this.tahunAnggaran = data.tahunAnggaran;
+    this.asOfDate = data.asOfDate;
 
-    for (const layout of ROW_LAYOUT) {
-      const item = data[layout.key];
-      if (!item) continue;
+    this.tableRows = [];
 
-      rows.push({
-        uraian: layout.label ?? item.uraian,
-        pagu: layout.isRatio ? item.apbn : this.toTrillion(item.apbn),
-        realisasi: layout.isRatio ? item.realisasi : this.toTrillion(item.realisasi),
-        persen: item.pct_thd_apbn,
-        isHeader: layout.isHeader ?? false,
-        isDefisit: layout.isDefisit ?? false,
-        isSubHeader: layout.isSubHeader ?? false,
-        isRatio: layout.isRatio ?? false,
-        indent: layout.indent,
-      });
-    }
+    // A. PENDAPATAN NEGARA
+    this.tableRows.push({
+      uraian: 'A. PENDAPATAN NEGARA',
+      pagu: data.pendapatanPaguTrillion,
+      realisasi: data.pendapatanRealisasiTrillion,
+      persen: data.pendapatanPersen,
+      isHeader: true,
+      isDefisit: false,
+      indent: 0,
+    });
 
-    // SiLPA / (SiKPA) = realisasi pembiayaan + realisasi surplus/(defisit); tidak ada padanannya di APBN.
-    const pembiayaan = data['E_pembiayaan_anggaran'];
-    const defisit = data['D_surplus_defisit'];
-    if (pembiayaan?.realisasi != null && defisit?.realisasi != null) {
-      rows.push({
-        uraian: 'SiLPA / (SiKPA)',
-        pagu: null,
-        realisasi: this.toTrillion(pembiayaan.realisasi + defisit.realisasi),
-        persen: null,
+    // Add level1Items for PENDAPATAN
+    const pendapatanItems = data.level1Items.filter(item => item.categoryType === 'PENDAPATAN');
+    pendapatanItems.forEach(item => {
+      this.tableRows.push({
+        uraian: item.uraian,
+        pagu: item.paguTrillion,
+        realisasi: item.realisasiTrillion,
+        persen: item.capaianPersen,
         isHeader: false,
         isDefisit: false,
-        isSubHeader: false,
-        isRatio: false,
         indent: 1,
+      });
+    });
+
+    // B. BELANJA NEGARA
+    this.tableRows.push({
+      uraian: 'B. BELANJA NEGARA',
+      pagu: data.belanjaPaguTrillion,
+      realisasi: data.belanjaRealisasiTrillion,
+      persen: data.belanjaPersen,
+      isHeader: true,
+      isDefisit: false,
+      indent: 0,
+    });
+
+    // Add level1Items for BELANJA
+    const belanjaItems = data.level1Items.filter(item => item.categoryType === 'BELANJA');
+    belanjaItems.forEach(item => {
+      this.tableRows.push({
+        uraian: item.uraian,
+        pagu: item.paguTrillion,
+        realisasi: item.realisasiTrillion,
+        persen: item.capaianPersen,
+        isHeader: false,
+        isDefisit: false,
+        indent: 1,
+      });
+    });
+
+    // C. KESEIMBANGAN PRIMER
+    const keseimbanganPrimerItem = data.level1Items.find(item => item.categoryType === 'KESEIMBANGAN_PRIMER');
+    if (keseimbanganPrimerItem) {
+      this.tableRows.push({
+        uraian: 'C. KESEIMBANGAN PRIMER',
+        pagu: data.keseimbanganPrimerPaguTrillion,
+        realisasi: data.keseimbanganPrimerRealisasiTrillion,
+        persen: keseimbanganPrimerItem.capaianPersen,
+        isHeader: false,
+        isDefisit: false,
+        indent: 0,
       });
     }
 
-    return rows;
+    // D. SURPLUS/DEFISIT
+    this.tableRows.push({
+      uraian: 'D. SURPLUS / DEFISIT',
+      pagu: data.defisitPaguTrillion,
+      realisasi: data.defisitRealisasiTrillion,
+      persen: data.defisitPersen,
+      isHeader: false,
+      isDefisit: true,
+      indent: 0,
+    });
+
+    // E. PEMBIAYAAN
+    this.tableRows.push({
+      uraian: 'E. PEMBIAYAAN',
+      pagu: data.pembiayaanPaguTrillion,
+      realisasi: data.pembiayaanRealisasiTrillion,
+      persen: data.pembiayaanPersen,
+      isHeader: true,
+      isDefisit: false,
+      indent: 0,
+    });
+
+    // Add level1Items for PEMBIAYAAN
+    const pembiayaanItems = data.level1Items.filter(item => 
+      item.categoryType !== 'PENDAPATAN' && 
+      item.categoryType !== 'BELANJA' && 
+      item.categoryType !== 'KESEIMBANGAN_PRIMER' &&
+      item.categoryType !== 'DEFISIT'
+    );
+    pembiayaanItems.forEach(item => {
+      if (item.categoryType !== 'KESEIMBANGAN_PRIMER') {
+        this.tableRows.push({
+          uraian: item.uraian,
+          pagu: item.paguTrillion,
+          realisasi: item.realisasiTrillion,
+          persen: item.capaianPersen,
+          isHeader: false,
+          isDefisit: item.categoryType === 'DEFISIT',
+          indent: 1,
+        });
+      }
+    });
+
+    // F. SILPA
+    this.tableRows.push({
+      uraian: 'F. SILPA',
+      pagu: 0,
+      realisasi: data.silpaTrillion,
+      persen: 0,
+      isHeader: false,
+      isDefisit: false,
+      indent: 0,
+    });
   }
 
-  /** 2026-10-27 -> 27 Oktober 2026 (DatePipe tidak dipakai karena locale id belum diregistrasi). */
-  private formatAsOf(value: string): string {
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-    if (!match) return value;
-    const [, year, month, day] = match;
-    return `${Number(day)} ${BULAN_ID[Number(month) - 1]} ${year}`;
-  }
-
-  private toTrillion(value: number | null): number | null {
-    return value == null ? null : value / TRILLION;
-  }
-
-  isNegative(value: number | null): boolean {
-    return value != null && value < 0;
-  }
-
-  formatNumber(value: number | null): string {
-    if (value == null || value === 0) return '–';
+  formatNumber(value: number): string {
+    if (value === 0) return '-';
     const negative = value < 0;
-    const formatted = Math.abs(value).toLocaleString('id-ID', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+    const formatted = Math.abs(value).toLocaleString('id-ID', { 
+      minimumFractionDigits: 2, 
+      maximumFractionDigits: 2 
     });
     return negative ? `(${formatted})` : formatted;
   }
 
-  formatPersen(value: number | null): string {
-    if (value == null || value === 0) return '–';
+  formatPersen(value: number): string {
+    if (value === 0) return '-';
     const negative = value < 0;
-    const formatted = Math.abs(value).toLocaleString('id-ID', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+    const formatted = Math.abs(value).toLocaleString('id-ID', { 
+      minimumFractionDigits: 2, 
+      maximumFractionDigits: 2 
     });
     return negative ? `(${formatted}%)` : `${formatted}%`;
   }
