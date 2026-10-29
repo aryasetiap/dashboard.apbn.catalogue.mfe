@@ -96,7 +96,7 @@
           } @else if (!kendaraanPerGolongan().length) {
             <p class="chart-state">Tidak ada data kendaraan untuk filter ini.</p>
           } @else {
-            <div class="echart-host" echarts [options]="activePieOption()"></div>
+            <div class="echart-host" echarts [options]="activePieOption()" (chartInit)="onPieChartInit($event)"></div>
           }
         </div>
       </div>
@@ -108,7 +108,7 @@
         <h3 class="header-title">Tren Bulanan per Tahun</h3>
         <div class="header-actions">
           <span class="chart-subtitle">Jumlah kendaraan</span>
-          <button class="download-btn" title="Download">
+          <button class="download-btn" title="Download PNG" (click)="downloadTrendChart()">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7,10 12,15 17,10"/>
@@ -124,7 +124,7 @@
           } @else if (!trendChartSeries().length) {
             <p class="chart-state">Tidak ada data tren untuk filter ini.</p>
           } @else {
-            <div class="echart-host" echarts [options]="monthlyTrendOption()"></div>
+            <div class="echart-host" echarts [options]="monthlyTrendOption()" (chartInit)="onTrendChartInit($event)"></div>
           }
         </div>
       </div>
