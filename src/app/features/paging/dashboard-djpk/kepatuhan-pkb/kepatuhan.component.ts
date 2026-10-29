@@ -1,6 +1,7 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
 import * as echarts from 'echarts';
 import type { EChartsOption } from 'echarts';
@@ -40,8 +41,10 @@ import {
   templateUrl: './kepatuhan.component.html',
   styleUrls: ['./kepatuhan.component.scss'],
 })
-export class KepatuhanComponent implements OnInit {
+export class KepatuhanComponent implements OnInit, OnDestroy {
   private readonly catalogueService = inject(CatalogueService);
+  private resizeTimeout: any = null;
+  private readonly NARROW_BREAKPOINT = 450; // Width threshold for scroll legend
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // FILTER STATE
@@ -121,6 +124,8 @@ export class KepatuhanComponent implements OnInit {
   readonly trendColors = ['#275EA8', '#FCB332', '#2E7D32', '#C62828'];
   activePieOption = signal<EChartsOption>({});
   monthlyTrendOption = signal<EChartsOption>({});
+  pieChartInstance: any = null;
+  trendChartInstance: any = null;
   readonly chartMetricColors: Record<string, string> = {
     Lunas: '#275EA8',
     'Kend. Baru': '#FCB332',
@@ -133,25 +138,97 @@ export class KepatuhanComponent implements OnInit {
   // ═══════════════════════════════════════════════════════════════════════════════
 
   ngOnInit(): void {
-    this.loadFilterOptions();
-    this.loadDashboardData();
+    this.loadFilterOptionsAndData();
+  }
+
+  ngOnDestroy(): void {
+    if (this.resizeTimeout) {
+      clearTimeout(this.resizeTimeout);
+    }
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    // Debounce resize events
+    if (this.resizeTimeout) {
+      clearTimeout(this.resizeTimeout);
+    }
+    this.resizeTimeout = setTimeout(() => {
+      this.updatePieChartForResize();
+    }, 100);
+  }
+
+  private updatePieChartForResize(): void {
+    if (this.pieChartInstance && this.kendaraanPerGolongan().length > 0) {
+      const width = this.pieChartInstance.getWidth();
+      const isNarrow = width < this.NARROW_BREAKPOINT;
+      
+      // Update legend type based on width with smooth animation
+      this.pieChartInstance.setOption(
+        {
+          legend: {
+            type: isNarrow ? 'scroll' : 'plain',
+          },
+        },
+        {
+          notMerge: false,
+          lazyUpdate: false,
+        }
+      );
+      
+      // Resize the chart to fit new container
+      this.pieChartInstance.resize({
+        animation: {
+          duration: 300,
+          easing: 'cubicOut',
+        },
+      });
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // DATA LOADING
   // ═══════════════════════════════════════════════════════════════════════════════
 
-  private loadFilterOptions(): void {
-    this.catalogueService.getTanggalTarikOptions().subscribe((data) => {
-      this.tanggalTarikOptions.set(data);
-    });
-
-    this.catalogueService.getTahunDataOptions().subscribe((data) => {
-      this.tahunDataOptions.set(data);
-    });
-
+  private loadFilterOptionsAndData(): void {
+    // Load provinsi options (independent, no need to wait)
     this.catalogueService.getProvinsiOptions().subscribe((data) => {
       this.provinsiOptions.set(data);
+    });
+
+    // Load tanggalTarik and tahunData options, then set defaults and load data
+    forkJoin({
+      tanggalTarik: this.catalogueService.getTanggalTarikOptions(),
+      tahunData: this.catalogueService.getTahunDataOptions(),
+    }).subscribe(({ tanggalTarik, tahunData }) => {
+      this.tanggalTarikOptions.set(tanggalTarik);
+      this.tahunDataOptions.set(tahunData);
+
+      // Set default filter values
+      // a. Tanggal tarik: latest (first item, API returns sorted desc)
+      const defaultTanggalTarik = tanggalTarik.length > 0 ? tanggalTarik[0].value : null;
+      
+      // b. Tahun data: latest year (first item)
+      const defaultTahunData = tahunData.length > 0 ? tahunData[0] : null;
+      
+      // c. Bulan: month-1 (e.g., October → January-September = [1,2,3,4,5,6,7,8,9])
+      const currentMonth = new Date().getMonth() + 1; // 1-12
+      const defaultBulan = currentMonth > 1 
+        ? Array.from({ length: currentMonth - 1 }, (_, i) => i + 1) 
+        : null;
+
+      // Update bulanModel for ngModel binding
+      this.bulanModel = defaultBulan ? defaultBulan.map(b => b.toString()) : [];
+
+      this.filter.update((current) => ({
+        ...current,
+        tanggalTarik: defaultTanggalTarik,
+        tahunData: defaultTahunData,
+        bulan: defaultBulan,
+      }));
+
+      // Now load dashboard data with filter params
+      this.loadDashboardData();
     });
   }
 
@@ -249,46 +326,83 @@ export class KepatuhanComponent implements OnInit {
         borderColor: '#333',
         textStyle: { color: '#fff', fontSize: 13 },
         padding: [12, 16],
+        confine: false,
+        appendToBody: true,
+        extraCssText: 'z-index: 9999; max-width: 320px; white-space: normal;',
       },
       legend: {
-        type: 'plain',
+        type: 'plain', // Will change to 'scroll' on narrow screens via resize handler
         orient: 'horizontal',
-        bottom: 10,
+        bottom: 0,
         left: 'center',
-        width: '100%',
+        width: '90%',
         itemWidth: 10,
         itemHeight: 10,
-        itemGap: 20,
-        textStyle: { color: '#595959', fontSize: 12 },
+        itemGap: 12,
+        textStyle: { 
+          color: '#595959', 
+          fontSize: 11,
+          width: 180,
+          overflow: 'truncate',
+          ellipsis: '...',
+        },
         formatter: (name: string) => name,
+        // Scroll settings (used when type changes to 'scroll')
+        pageButtonItemGap: 5,
+        pageButtonGap: 10,
+        pageIconSize: 12,
+        pageTextStyle: { color: '#595959', fontSize: 11 },
+        animationDurationUpdate: 300,
       },
       color: ['#275EA8', '#FCB332', '#2E7D32', '#C62828', '#7B1FA2', '#795548', '#E91E63', '#9E9E9E', '#CDDC39'],
+      animation: true,
+      animationDuration: 300,
+      animationDurationUpdate: 300,
       series: [
         {
           type: 'pie',
-          radius: ['35%', '58%'],
-          center: ['50%', '38%'],
+          radius: ['30%', '55%'],
+          center: ['50%', '40%'],
           avoidLabelOverlap: true,
           label: {
             show: true,
-            position: 'outside',
-            formatter: (params: any) => `${params.percent.toFixed(1)}%`,
-            fontSize: 12,
-            color: '#595959',
+            position: 'inside',
+            formatter: (params: any) => {
+              // Only show percentage if slice is big enough (> 3%)
+              if (params.percent >= 3) {
+                return `${params.percent.toFixed(1)}%`;
+              }
+              return '';
+            },
+            fontSize: 11,
+            fontWeight: 'bold',
+            color: '#fff',
+            textShadowColor: 'rgba(0, 0, 0, 0.3)',
+            textShadowBlur: 2,
           },
           labelLine: {
-            show: true,
-            length: 12,
-            length2: 6,
+            show: false,
           },
           itemStyle: { borderColor: '#fff', borderWidth: 2 },
+          emphasis: {
+            label: {
+              show: true,
+              fontSize: 12,
+              fontWeight: 'bold',
+            },
+            itemStyle: {
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(0, 0, 0, 0.2)',
+            },
+          },
           data: data.map(item => ({ name: item.label, value: item.jumlahKendaraan })),
         },
         // Invisible pie for center label
         {
           type: 'pie',
           radius: ['0%', '0%'],
-          center: ['50%', '38%'],
+          center: ['50%', '40%'],
           silent: true,
           label: {
             show: true,
@@ -296,12 +410,12 @@ export class KepatuhanComponent implements OnInit {
             formatter: `{title|Total}\n{value|${formattedTotal}}`,
             rich: {
               title: {
-                fontSize: 14,
+                fontSize: 13,
                 color: '#595959',
-                padding: [0, 0, 5, 0],
+                padding: [0, 0, 4, 0],
               },
               value: {
-                fontSize: 22,
+                fontSize: 18,
                 fontWeight: 'bold',
                 color: '#262626',
               },
@@ -570,6 +684,36 @@ export class KepatuhanComponent implements OnInit {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════════
+  // CHART HANDLERS
+  // ═══════════════════════════════════════════════════════════════════════════════
+
+  onPieChartInit(chartInstance: any): void {
+    this.pieChartInstance = chartInstance;
+  }
+
+  onTrendChartInit(chartInstance: any): void {
+    this.trendChartInstance = chartInstance;
+  }
+
+  downloadTrendChart(): void {
+    if (!this.trendChartInstance) {
+      console.warn('Chart instance not available');
+      return;
+    }
+    
+    const dataUrl = this.trendChartInstance.getDataURL({
+      type: 'png',
+      pixelRatio: 2,
+      backgroundColor: '#fff',
+    });
+    
+    const link = document.createElement('a');
+    link.download = `tren-bulanan-${this.filter().tahunAwal ?? 'all'}-${this.filter().tahunAkhir ?? 'all'}.png`;
+    link.href = dataUrl;
+    link.click();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════
   // FILTER HANDLERS
   // ═══════════════════════════════════════════════════════════════════════════════
 
@@ -602,14 +746,24 @@ export class KepatuhanComponent implements OnInit {
   }
 
   onResetFilter(): void {
+    // Get default values same as initialization
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth() + 1;
+    const defaultBulan = currentMonth > 1 
+      ? Array.from({ length: currentMonth - 1 }, (_, i) => i + 1) 
+      : null;
+    
+    // Reset bulanModel for ngModel binding
+    this.bulanModel = defaultBulan ? defaultBulan.map(b => b.toString()) : [];
+    
     this.filter.set({
-      tanggalTarik: null,
-      tahunData: null,
+      tanggalTarik: this.tanggalTarikOptions().length > 0 ? this.tanggalTarikOptions()[0].value : null,
+      tahunData: this.tahunDataOptions().length > 0 ? this.tahunDataOptions()[0] : null,
       provinsi: null,
       pemda: null,
-      bulan: null,
-      tahunAwal: null,
-      tahunAkhir: null,
+      bulan: defaultBulan,
+      tahunAwal: 2025,
+      tahunAkhir: currentYear,
       levelWilayah: null,
     });
     this.pemdaOptions.set([]);
