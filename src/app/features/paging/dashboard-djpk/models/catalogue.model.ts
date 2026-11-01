@@ -165,9 +165,16 @@ export interface RevenuePkbPerDaerah {
   namaDaerah: string;
   realisasiPkb: number;
   realisasiOpsenPkb: number;
+  jumlahKendaraanBaru: number;
+  jumlahLunas: number;
+  jumlahBelumLunas: number;
+  unitRevenue: number;
+  taxGapPkbOpsen: number;
+  taxGapPkb: number;
+  taxGapOpsenPkb: number;
   potensiPkb: number;
   potensiOpsenPkb: number;
-  taxGapPkbOpsen: number;
+  potensiTotal: number;
   taxEffort: number; // Percentage
 }
 
@@ -178,6 +185,52 @@ export interface RevenuePerGolongan {
   realisasiPkb: number;
   taxGap: number;
   taxEffort: number;
+}
+
+/**
+ * Revenue Potensi PKB per Golongan - Detailed Table
+ * Matches the design with all calculation columns
+ */
+export interface RevenuePotensiPerGolongan {
+  jenisKendaraan: string;
+  realisasiPkb: number;           // (a)
+  realisasiOpsenPkb: number;      // (b)
+  jumlahKendaraanBaru: number;    // (c)
+  jumlahLunas: number;            // (d)
+  jumlahBelumLunas: number;       // (e)
+  unitRevenue: number;            // (f)
+  pengali: number | null;         // (g) - can be null/dash
+  taxGapPkbDanOpsen: number;      // (h) = e × f × g
+  taxGapPkb: number;              // (i) = if thn < 2025: h, else h / 166%
+  taxGapOpsenPkb: number;         // (j) = h - i
+  potensiPkb: number;             // (k) = a + i
+  potensiOpsenPkb: number;        // (l) = b + j
+  potensi: number;                // (m) = k + l (optional, for display)
+  taxEffort: number | null;       // Tax Effort percentage (n) = (a / k) × 100%
+  yearlyBreakdown?: RevenuePotensiPerTahun[]; // Rincian per Tahun
+}
+
+export interface RevenuePotensiPerTahun {
+  tahun: number;
+  realisasiPkb: number;
+  realisasiOpsenPkb: number;
+  jumlahKendaraanBaru: number;
+  jumlahLunas: number;
+  jumlahBelumLunas: number;
+  unitRevenue: number;
+  pengali: number | null;
+  taxGapPkbDanOpsen: number;
+  taxGapPkb: number;
+  taxGapOpsenPkb: number;
+  potensiPkb: number;
+  potensiOpsenPkb: number;
+  potensi: number;
+  taxEffort: number | null;
+}
+
+export interface RevenuePotensiPerGolonganResponse {
+  data: RevenuePotensiPerGolongan[];
+  total: RevenuePotensiPerGolongan | null;  // Total row
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
