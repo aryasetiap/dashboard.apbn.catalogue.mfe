@@ -44,7 +44,6 @@ import {
 export class KepatuhanComponent implements OnInit, OnDestroy {
   private readonly catalogueService = inject(CatalogueService);
   private resizeTimeout: any = null;
-  private readonly NARROW_BREAKPOINT = 450; // Width threshold for scroll legend
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // FILTER STATE
@@ -159,23 +158,7 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
   }
 
   private updatePieChartForResize(): void {
-    if (this.pieChartInstance && this.kendaraanPerGolongan().length > 0) {
-      const width = this.pieChartInstance.getWidth();
-      const isNarrow = width < this.NARROW_BREAKPOINT;
-      
-      // Update legend type based on width with smooth animation
-      this.pieChartInstance.setOption(
-        {
-          legend: {
-            type: isNarrow ? 'scroll' : 'plain',
-          },
-        },
-        {
-          notMerge: false,
-          lazyUpdate: false,
-        }
-      );
-      
+    if (this.pieChartInstance) {
       // Resize the chart to fit new container
       this.pieChartInstance.resize({
         animation: {
@@ -331,7 +314,7 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
         extraCssText: 'z-index: 9999; max-width: 320px; white-space: normal;',
       },
       legend: {
-        type: 'plain', // Will change to 'scroll' on narrow screens via resize handler
+        type: 'plain',
         orient: 'horizontal',
         bottom: 0,
         left: 'center',
@@ -347,22 +330,20 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
           ellipsis: '...',
         },
         formatter: (name: string) => name,
-        // Scroll settings (used when type changes to 'scroll')
-        pageButtonItemGap: 5,
-        pageButtonGap: 10,
-        pageIconSize: 12,
-        pageTextStyle: { color: '#595959', fontSize: 11 },
-        animationDurationUpdate: 300,
       },
       color: ['#275EA8', '#FCB332', '#2E7D32', '#C62828', '#7B1FA2', '#795548', '#E91E63', '#9E9E9E', '#CDDC39'],
       animation: true,
       animationDuration: 300,
       animationDurationUpdate: 300,
+      grid: {
+        top: 10,
+        bottom: 180, // Reserve space for legend
+      },
       series: [
         {
           type: 'pie',
-          radius: ['30%', '55%'],
-          center: ['50%', '40%'],
+          radius: ['25%', '45%'],
+          center: ['50%', '35%'],
           avoidLabelOverlap: true,
           label: {
             show: true,
@@ -402,7 +383,7 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
         {
           type: 'pie',
           radius: ['0%', '0%'],
-          center: ['50%', '40%'],
+          center: ['50%', '35%'],
           silent: true,
           label: {
             show: true,
@@ -410,12 +391,12 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
             formatter: `{title|Total}\n{value|${formattedTotal}}`,
             rich: {
               title: {
-                fontSize: 13,
+                fontSize: 12,
                 color: '#595959',
                 padding: [0, 0, 4, 0],
               },
               value: {
-                fontSize: 18,
+                fontSize: 16,
                 fontWeight: 'bold',
                 color: '#262626',
               },
@@ -497,14 +478,14 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
         type: 'plain',
         orient: 'horizontal',
         top: 10,
-        right: 20,
+        right: 50,
         itemWidth: 14,
         itemHeight: 14,
         itemGap: 20,
         textStyle: { color: '#595959', fontSize: 12 },
         data: categoryNames,
       },
-      grid: { left: 70, right: 20, top: 40, bottom: 60, containLabel: true },
+      grid: { left: 70, right: 20, top: 50, bottom: 80, containLabel: true },
       xAxis: [
         {
           type: 'category',
