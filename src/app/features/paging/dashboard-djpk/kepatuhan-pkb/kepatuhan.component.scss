@@ -35,6 +35,25 @@ $spacing-xl: 32px;
   .keu-select-dropdown {
     z-index: 9999 !important;
   }
+  
+  // Ensure keu-select fills container width
+  keu-select,
+  .keu-select {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  
+  .filter-item-bulan {
+    keu-select,
+    keu-select > *,
+    .keu-select,
+    .keu-select > * {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
 }
 
 // Bulan multi-select styling
@@ -45,12 +64,26 @@ $spacing-xl: 32px;
     font-size: 0.8rem;
   }
 
-  // Allow 2 rows of chips then scroll
-  keu-select ::ng-deep {
-    .keu-select__field {
-      max-height: 72px; // ~2 rows of chips (36px per row)
-      overflow-y: auto;
-      align-content: flex-start;
+  // Ensure select fills full width and allow 2 rows of chips then scroll
+  keu-select {
+    width: 100% !important;
+    display: block;
+    
+    &::ng-deep {
+      .keu-select,
+      .keu-select__wrapper,
+      .keu-select__control,
+      .keu-select__field-wrapper,
+      .keu-select__field {
+        width: 100% !important;
+      }
+      
+      .keu-select__field {
+        max-height: 76px; // ~2 rows of chips
+        overflow-y: auto;
+        align-content: flex-start;
+        flex-wrap: wrap;
+      }
     }
   }
 }
@@ -165,7 +198,7 @@ $spacing-xl: 32px;
 
 .filter-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.5fr 2fr 1.5fr 1fr 1fr;
+  grid-template-columns: 0.8fr 0.6fr 1.2fr 1.4fr 3.6fr 0.6fr 0.6fr;
   gap: $spacing-md;
   margin-bottom: $spacing-md;
   align-items: start;
@@ -175,6 +208,12 @@ $spacing-xl: 32px;
   display: flex;
   flex-direction: column;
   gap: $spacing-xs;
+  min-width: 0; // Allow shrinking in grid
+  
+  // Ensure all keu-select components fill their container
+  keu-select {
+    width: 100%;
+  }
 }
 
 .filter-label {
@@ -219,13 +258,39 @@ $spacing-xl: 32px;
 
 .chart-content-active {
   .echart-host {
-    height: 420px;
+    height: 480px;
   }
 }
 
 .chart-content-trend {
+  position: relative;
+  
   .echart-host {
-    height: 380px;
+    height: 480px;
+  }
+}
+
+.chart-download-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid $color-border;
+  color: $color-text-secondary;
+  cursor: pointer;
+  padding: $spacing-xs + 2;
+  border-radius: $radius-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  
+  &:hover {
+    background: #fff;
+    color: $keu-blue;
+    border-color: $keu-blue;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 }
 
@@ -567,13 +632,56 @@ $spacing-xl: 32px;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .kepatuhan-dashboard {
     padding: $spacing-md;
   }
 
+  .filter-section {
+    .section-title {
+      margin-bottom: $spacing-sm;
+    }
+  }
+
   .filter-grid {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible;
+    gap: $spacing-md;
+    padding-bottom: $spacing-sm;
+    margin-bottom: $spacing-sm;
+    -webkit-overflow-scrolling: touch; // Smooth scrolling on iOS
+    scrollbar-width: thin; // Firefox
+    
+    // Custom scrollbar for webkit browsers
+    &::-webkit-scrollbar {
+      height: 6px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+      
+      &:hover {
+        background: #a1a1a1;
+      }
+    }
+  }
+
+  .filter-item {
+    flex: 0 0 auto;
+    min-width: 150px;
+    max-width: 180px;
+    
+    &.filter-item-bulan {
+      min-width: 180px;
+    }
   }
 
   .charts-section,
