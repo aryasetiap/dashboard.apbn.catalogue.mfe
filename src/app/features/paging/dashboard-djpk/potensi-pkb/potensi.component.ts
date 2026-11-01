@@ -14,6 +14,7 @@ import {
   PkbFilterState,
   PkbStats,
   RevenuePkbPerDaerah,
+  RevenuePotensiPerGolongan,
   ProvinsiOption,
   PemdaOption,
   TanggalTarikOption,
@@ -47,8 +48,8 @@ export class PotensiComponent implements OnInit {
     provinsi: null,
     pemda: null,
     bulan: null,
-    tahunAwal: null,
-    tahunAkhir: null,
+    tahunAwal: 2025,
+    tahunAkhir: new Date().getFullYear(),
     levelWilayah: null,
   });
 
@@ -74,6 +75,7 @@ export class PotensiComponent implements OnInit {
   ];
 
   readonly levelWilayahOptions: FilterOption[] = [
+    { value: '', label: 'Semua' },
     { value: 'provinsi', label: 'Provinsi' },
     { value: 'kabkota', label: 'Kota/Kabupaten' },
   ];
@@ -97,6 +99,19 @@ export class PotensiComponent implements OnInit {
 
   readonly levelWilayahSelectOptions = this.levelWilayahOptions.map(l => ({ value: l.value, label: l.label }));
   readonly bulanSelectOptions = this.bulanOptions.map(b => ({ value: b.value, label: b.label }));
+  
+  readonly pageSizeOptions = [
+    { value: '10', label: '10' },
+    { value: '25', label: '25' },
+    { value: '50', label: '50' },
+    { value: '100', label: '100' },
+  ];
+
+  // Model for multi-select bulan (ngModel binding)
+  bulanModel: string[] = [];
+  
+  // Expose Math for template
+  Math = Math;
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // DATA STATE
@@ -104,6 +119,8 @@ export class PotensiComponent implements OnInit {
 
   stats = signal<PkbStats | null>(null);
   revenuePerDaerah = signal<RevenuePkbPerDaerah[]>([]);
+  revenuePerGolongan = signal<RevenuePotensiPerGolongan[]>([]);
+  revenuePerGolonganTotal = signal<RevenuePotensiPerGolongan | null>(null);
   
   // Pagination
   currentPage = signal(1);
@@ -114,6 +131,13 @@ export class PotensiComponent implements OnInit {
   // Loading states
   readonly isLoadingStats = this.catalogueService.isLoadingStats;
   readonly isLoadingRevenue = this.catalogueService.isLoadingRevenue;
+  readonly isLoadingRevenueGolongan = signal(false);
+
+  // Toggle for Rincian per Tahun
+  showRincianPerTahun = signal(false);
+  
+  // Track which golongan rows are expanded (by jenisKendaraan)
+  expandedGolongan = signal<Set<string>>(new Set());
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // LIFECYCLE
@@ -141,14 +165,27 @@ export class PotensiComponent implements OnInit {
       this.tanggalTarikOptions.set(tanggalTarik);
       this.tahunDataOptions.set(tahunData);
 
-      // Set default filter values (latest/first available)
+      // Set default filter values
+      // a. Tanggal tarik: latest (first item, API returns sorted desc)
       const defaultTanggalTarik = tanggalTarik.length > 0 ? tanggalTarik[0].value : null;
+      
+      // b. Tahun data: latest year (first item)
       const defaultTahunData = tahunData.length > 0 ? tahunData[0] : null;
+      
+      // c. Bulan: month-1 (e.g., October → January-September = [1,2,3,4,5,6,7,8,9])
+      const currentMonth = new Date().getMonth() + 1; // 1-12
+      const defaultBulan = currentMonth > 1 
+        ? Array.from({ length: currentMonth - 1 }, (_, i) => i + 1) 
+        : null;
+
+      // Update bulanModel for ngModel binding
+      this.bulanModel = defaultBulan ? defaultBulan.map(b => b.toString()) : [];
 
       this.filter.update((current) => ({
         ...current,
         tanggalTarik: defaultTanggalTarik,
         tahunData: defaultTahunData,
+        bulan: defaultBulan,
       }));
 
       // Now load dashboard data with filter params
@@ -164,6 +201,55 @@ export class PotensiComponent implements OnInit {
     });
 
     this.loadRevenueData();
+    this.loadRevenuePerGolongan();
+  }
+
+  private loadRevenuePerGolongan(): void {
+    this.isLoadingRevenueGolongan.set(true);
+    this.catalogueService.getRevenuePotensiPerGolongan(this.filter()).subscribe({
+      next: (response) => {
+        this.revenuePerGolongan.set(response.data);
+        this.revenuePerGolonganTotal.set(response.total);
+      },
+      error: (err) => {
+        console.error('Error loading revenue per golongan:', err);
+        this.isLoadingRevenueGolongan.set(false);
+      },
+      complete: () => this.isLoadingRevenueGolongan.set(false),
+    });
+  }
+
+  toggleRincianPerTahun(): void {
+    this.showRincianPerTahun.update(v => !v);
+    
+    if (this.showRincianPerTahun()) {
+      // When turning ON, expand all rows
+      const allGolongan = new Set<string>();
+      this.revenuePerGolongan().forEach(item => {
+        allGolongan.add(item.jenisKendaraan);
+      });
+      allGolongan.add('Total');
+      this.expandedGolongan.set(allGolongan);
+    } else {
+      // When turning OFF, collapse all rows
+      this.expandedGolongan.set(new Set());
+    }
+  }
+
+  toggleGolongan(jenisKendaraan: string): void {
+    this.expandedGolongan.update(current => {
+      const newSet = new Set(current);
+      if (newSet.has(jenisKendaraan)) {
+        newSet.delete(jenisKendaraan);
+      } else {
+        newSet.add(jenisKendaraan);
+      }
+      return newSet;
+    });
+  }
+
+  isGolonganExpanded(jenisKendaraan: string): boolean {
+    return this.expandedGolongan().has(jenisKendaraan);
   }
 
   private loadRevenueData(): void {
@@ -191,6 +277,22 @@ export class PotensiComponent implements OnInit {
         this.filter.update((current) => ({ ...current, pemda: null }));
       });
     }
+    
+    // Reload data immediately when levelWilayah changes
+    if (field === 'levelWilayah') {
+      this.currentPage.set(1);
+      this.loadRevenueData();
+    }
+  }
+
+  onBulanChange(values: any): void {
+    // Handle multi-select values from ngModel
+    const valuesArray = Array.isArray(values) ? values : (values ? [values] : []);
+    const bulanNumbers = valuesArray.length > 0 ? valuesArray.map((v: string) => +v) : null;
+    this.filter.update((current) => ({
+      ...current,
+      bulan: bulanNumbers,
+    }));
   }
 
   onApplyFilter(): void {
@@ -199,14 +301,24 @@ export class PotensiComponent implements OnInit {
   }
 
   onResetFilter(): void {
+    // Get default values same as initialization
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth() + 1;
+    const defaultBulan = currentMonth > 1 
+      ? Array.from({ length: currentMonth - 1 }, (_, i) => i + 1) 
+      : null;
+    
+    // Reset bulanModel for ngModel binding
+    this.bulanModel = defaultBulan ? defaultBulan.map(b => b.toString()) : [];
+    
     this.filter.set({
-      tanggalTarik: null,
-      tahunData: null,
-    provinsi: null,
-    pemda: null,
-      bulan: null,
-      tahunAwal: null,
-      tahunAkhir: null,
+      tanggalTarik: this.tanggalTarikOptions().length > 0 ? this.tanggalTarikOptions()[0].value : null,
+      tahunData: this.tahunDataOptions().length > 0 ? this.tahunDataOptions()[0] : null,
+      provinsi: null,
+      pemda: null,
+      bulan: defaultBulan,
+      tahunAwal: 2025,
+      tahunAkhir: currentYear,
       levelWilayah: null,
     });
     this.pemdaOptions.set([]);
@@ -223,6 +335,12 @@ export class PotensiComponent implements OnInit {
     this.loadRevenueData();
   }
 
+  onPageSizeChange(size: number): void {
+    this.pageSize.set(size);
+    this.currentPage.set(1); // Reset to first page
+    this.loadRevenueData();
+  }
+
   // ═══════════════════════════════════════════════════════════════════════════════
   // FORMATTERS
   // ═══════════════════════════════════════════════════════════════════════════════
@@ -234,6 +352,14 @@ export class PotensiComponent implements OnInit {
       currency: 'IDR',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
+    }).format(value);
+  }
+
+  formatNumber(value: number | null | undefined): string {
+    if (value === null || value === undefined) return '-';
+    return new Intl.NumberFormat('id-ID', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
     }).format(value);
   }
 

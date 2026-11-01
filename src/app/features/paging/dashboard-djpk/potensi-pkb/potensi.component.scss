@@ -34,6 +34,57 @@ $spacing-xl: 32px;
   .keu-select-dropdown {
     z-index: 9999 !important;
   }
+  
+  // Ensure keu-select fills container width
+  keu-select,
+  .keu-select {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  
+  .filter-item-bulan {
+    keu-select,
+    keu-select > *,
+    .keu-select,
+    .keu-select > * {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
+}
+
+// Bulan multi-select styling
+.filter-item-bulan {
+  .bulan-count {
+    color: $keu-blue;
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  // Ensure select fills full width and allow 2 rows of chips then scroll
+  keu-select {
+    width: 100% !important;
+    display: block;
+    
+    &::ng-deep {
+      .keu-select,
+      .keu-select__wrapper,
+      .keu-select__control,
+      .keu-select__field-wrapper,
+      .keu-select__field {
+        width: 100% !important;
+      }
+      
+      .keu-select__field {
+        max-height: 76px; // ~2 rows of chips
+        overflow-y: auto;
+        align-content: flex-start;
+        flex-wrap: wrap;
+      }
+    }
+  }
 }
 
 .potensi-dashboard {
@@ -85,25 +136,34 @@ $spacing-xl: 32px;
 
 .filter-section {
   margin-bottom: $spacing-lg;
+  overflow: visible;
 }
 
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: 0.8fr 0.6fr 1.2fr 1.4fr 3.6fr 0.6fr 0.6fr;
   gap: $spacing-md;
   margin-bottom: $spacing-md;
+  align-items: start;
 }
 
 .filter-item {
   display: flex;
   flex-direction: column;
   gap: $spacing-xs;
+  min-width: 0; // Allow shrinking in grid
+  
+  // Ensure all keu-select components fill their container
+  keu-select {
+    width: 100%;
+  }
 }
 
 .filter-label {
   font-size: 0.875rem;
   font-weight: 500;
   color: $color-text-secondary;
+  min-height: 20px; // Ensure consistent label height
 }
 
 .filter-actions {
@@ -176,6 +236,294 @@ $spacing-xl: 32px;
 
 .table-section {
   margin-bottom: $spacing-lg;
+}
+
+// Revenue Potensi PKB per Golongan Table Styles
+.table-section.card.revenue-golongan-section {
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: var(--keu-radius-md);
+  
+  > .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--keu-spacing-4) var(--keu-spacing-6);
+    background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%);
+    margin: 0 !important;
+    gap: 0 !important;
+    border-radius: var(--keu-radius-md) var(--keu-radius-md) 0 0;
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--keu-spacing-2);
+      
+      .header-icon {
+        font-size: 1.2rem;
+      }
+      
+      .section-title {
+        color: var(--keu-color-text-inverse);
+        margin: 0;
+        font-size: var(--keu-font-size-md);
+        font-weight: var(--keu-font-weight-semibold);
+      }
+    }
+    
+    .header-right {
+      display: flex;
+      align-items: center;
+    }
+  }
+  
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: var(--keu-spacing-2);
+    color: var(--keu-color-text-inverse);
+    font-size: var(--keu-font-size-sm);
+    cursor: pointer;
+    
+    input[type="checkbox"] {
+      display: none;
+    }
+    
+    .toggle-slider {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: var(--keu-radius-full);
+      transition: background var(--keu-transition-normal);
+      
+      &::after {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: var(--keu-color-bg);
+        border-radius: var(--keu-radius-full);
+        top: 2px;
+        left: 2px;
+        transition: transform var(--keu-transition-normal);
+      }
+    }
+    
+    input[type="checkbox"]:checked + .toggle-slider {
+      background: rgba(255, 255, 255, 0.6);
+      
+      &::after {
+        transform: translateX(20px);
+      }
+    }
+  }
+  
+  .table-scroll-x {
+    overflow-x: auto;
+    overflow-y: visible;
+    margin: 24px;
+    padding: 0;
+    background: var(--keu-color-bg);
+    border-radius: var(--keu-radius-md);
+  }
+  
+  .loading-state {
+    padding: var(--keu-spacing-6);
+  }
+  
+  .data-table-golongan {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--keu-font-size-sm);
+    margin: 0;
+    
+    th, td {
+      padding: var(--keu-spacing-2) var(--keu-spacing-4);
+      text-align: left;
+      border: none;
+      white-space: nowrap;
+    }
+    
+    thead {
+      th {
+        background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%);
+        font-weight: var(--keu-font-weight-semibold);
+        color: var(--keu-color-text-inverse);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        vertical-align: bottom;
+        
+        small {
+          display: block;
+          font-weight: var(--keu-font-weight-regular);
+          opacity: 0.85;
+          font-size: var(--keu-font-size-xs);
+          margin-top: 2px;
+        }
+        
+        &:last-child {
+          border-right: none;
+        }
+        
+        &.sticky-col {
+          position: sticky;
+          left: 0;
+          z-index: 3;
+          box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+        }
+      }
+    }
+    
+    tbody {
+      tr {
+        &:nth-child(odd) {
+          background: var(--keu-primary-50);
+          
+          td.sticky-col {
+            background: var(--keu-primary-50);
+          }
+        }
+        
+        &:nth-child(even) {
+          background: var(--keu-color-bg);
+          
+          td.sticky-col {
+            background: var(--keu-color-bg);
+          }
+        }
+        
+        &:hover {
+          background: var(--keu-primary-100);
+          
+          td.sticky-col {
+            background: var(--keu-primary-100);
+          }
+        }
+      }
+      
+      td {
+        color: var(--keu-color-text-secondary);
+        
+        &.sticky-col {
+          position: sticky;
+          left: 0;
+          z-index: 1;
+          font-weight: var(--keu-font-weight-medium);
+          color: var(--keu-primary-800);
+          box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+        }
+      }
+      
+      .expand-icon {
+        display: inline-block;
+        margin-right: var(--keu-spacing-1);
+        color: var(--keu-primary-600);
+        font-size: var(--keu-font-size-xs);
+      }
+      
+      .total-row {
+        td {
+          background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%) !important;
+          color: var(--keu-color-text-inverse) !important;
+          font-weight: var(--keu-font-weight-semibold);
+          border-bottom: none;
+        }
+        
+        td.sticky-col {
+          background: var(--keu-primary-600) !important;
+          color: var(--keu-color-text-inverse) !important;
+        }
+        
+        .expand-icon {
+          color: var(--keu-color-text-inverse) !important;
+        }
+        
+        &:hover td {
+          background: linear-gradient(135deg, var(--keu-primary-600) 0%, var(--keu-primary-700) 100%) !important;
+        }
+        
+        &:hover td.sticky-col {
+          background: var(--keu-primary-700) !important;
+        }
+      }
+      
+      // Golongan row styles
+      .golongan-row {
+        cursor: default;
+        
+        td.sticky-col {
+          cursor: pointer;
+        }
+        
+        &.expanded {
+          font-weight: var(--keu-font-weight-semibold);
+        }
+      }
+      
+      // Yearly breakdown row styles
+      .yearly-row {
+        td {
+          background: var(--keu-color-bg) !important;
+          color: var(--keu-color-text-secondary);
+          font-size: var(--keu-font-size-xs);
+        }
+        
+        td.sticky-col {
+          background: var(--keu-color-bg) !important;
+        }
+        
+        .yearly-label {
+          padding-left: var(--keu-spacing-8);
+          color: var(--keu-djpb-400);
+          font-weight: var(--keu-font-weight-medium);
+        }
+        
+        &:hover td {
+          background: var(--keu-neutral-100) !important;
+        }
+        
+        &:hover td.sticky-col {
+          background: var(--keu-neutral-100) !important;
+        }
+      }
+      
+      // Expand icon rotation
+      .expand-icon {
+        display: inline-block;
+        margin-right: var(--keu-spacing-1);
+        color: var(--keu-primary-600);
+        font-size: var(--keu-font-size-xs);
+        transition: transform var(--keu-transition-fast);
+        
+        &.rotated {
+          transform: rotate(90deg);
+        }
+        
+        &.total-expand {
+          color: var(--keu-color-text-inverse);
+        }
+      }
+      
+      // Total yearly breakdown row styles (gold/yellow labels)
+      .total-yearly-row {
+        td {
+          background: var(--keu-color-bg) !important;
+        }
+        
+        .total-yearly-label {
+          color: var(--keu-accent-400);
+          background: rgba(252, 184, 19, 0.1) !important;
+        }
+      }
+    }
+    
+    .text-right {
+      text-align: right;
+    }
+  }
 }
 
 .table-header {
@@ -327,9 +675,246 @@ $spacing-xl: 32px;
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .potensi-dashboard { padding: $spacing-md; }
-  .filter-grid { grid-template-columns: 1fr; }
-  .stats-grid { grid-template-columns: 1fr; }
+  
+  .filter-section {
+    .section-title {
+      margin-bottom: $spacing-sm;
+    }
+  }
+
+  .filter-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible;
+    gap: $spacing-md;
+    padding-bottom: $spacing-sm;
+    margin-bottom: $spacing-sm;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    
+    &::-webkit-scrollbar {
+      height: 6px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+      
+      &:hover {
+        background: #a1a1a1;
+      }
+    }
+  }
+
+  .filter-item {
+    flex: 0 0 auto;
+    min-width: 150px;
+    max-width: 180px;
+    
+    &.filter-item-bulan {
+      min-width: 180px;
+      max-width: 220px;
+    }
+  }
+
+  .stats-grid { grid-template-columns: 1fr 1fr; }
   .table-header { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
+// Revenue PKB Per Daerah Section Styles
+.revenue-daerah-section.card {
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: var(--keu-radius-md);
+  
+  > .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--keu-spacing-4) var(--keu-spacing-6);
+    background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%);
+    margin: 0 !important;
+    gap: 0 !important;
+    border-radius: var(--keu-radius-md) var(--keu-radius-md) 0 0;
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--keu-spacing-2);
+      
+      .header-icon {
+        font-size: 1.2rem;
+      }
+      
+      .section-title {
+        color: var(--keu-color-text-inverse);
+        margin: 0;
+        font-size: var(--keu-font-size-md);
+        font-weight: var(--keu-font-weight-semibold);
+      }
+    }
+  }
+  
+  .daerah-filter-container {
+    padding: var(--keu-spacing-4) var(--keu-spacing-6);
+    background: var(--keu-color-bg);
+    border-bottom: 1px solid var(--keu-neutral-200);
+    
+    .daerah-filter {
+      display: flex;
+      flex-direction: column;
+      gap: var(--keu-spacing-1);
+      max-width: 200px;
+      
+      .filter-label {
+        font-size: var(--keu-font-size-sm);
+        font-weight: var(--keu-font-weight-medium);
+        color: var(--keu-color-text-secondary);
+      }
+    }
+  }
+  
+  .daerah-table-scroll {
+    margin: var(--keu-spacing-6);
+    border-radius: var(--keu-radius-md);
+    overflow-x: auto;
+    overflow-y: visible;
+    background: var(--keu-color-bg);
+  }
+  
+  .data-table-daerah {
+    width: 100%;
+    min-width: 2200px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--keu-font-size-sm);
+    
+    th, td {
+      padding: var(--keu-spacing-2) var(--keu-spacing-4);
+      text-align: left;
+      border: none;
+      white-space: nowrap;
+    }
+    
+    thead {
+      th {
+        background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%);
+        font-weight: var(--keu-font-weight-semibold);
+        color: var(--keu-color-text-inverse);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        vertical-align: bottom;
+        
+        small {
+          display: block;
+          font-weight: var(--keu-font-weight-regular);
+          opacity: 0.85;
+          font-size: var(--keu-font-size-xs);
+          margin-top: 2px;
+        }
+        
+        &.sticky-col {
+          position: sticky;
+          left: 0;
+          z-index: 3;
+        }
+      }
+    }
+    
+    tbody {
+      tr {
+        &:nth-child(odd) {
+          background: var(--keu-primary-50);
+          
+          td.sticky-col {
+            background: var(--keu-primary-50);
+          }
+        }
+        
+        &:nth-child(even) {
+          background: var(--keu-color-bg);
+          
+          td.sticky-col {
+            background: var(--keu-color-bg);
+          }
+        }
+        
+        &:hover {
+          background: var(--keu-primary-100);
+          
+          td.sticky-col {
+            background: var(--keu-primary-100);
+          }
+        }
+      }
+      
+      td {
+        color: var(--keu-color-text-secondary);
+        
+        &.sticky-col {
+          position: sticky;
+          left: 0;
+          z-index: 1;
+          font-weight: var(--keu-font-weight-medium);
+          color: var(--keu-primary-800);
+          box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+        }
+      }
+    }
+    
+    .text-right {
+      text-align: right;
+    }
+    
+    .empty-state {
+      text-align: center;
+      color: var(--keu-color-text-secondary);
+      padding: var(--keu-spacing-8) !important;
+    }
+  }
+  
+  .pagination-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--keu-spacing-4) var(--keu-spacing-6);
+    border-top: 1px solid var(--keu-neutral-200);
+    background: var(--keu-color-bg);
+    flex-wrap: wrap;
+    gap: var(--keu-spacing-4);
+    
+    .pagination-info {
+      display: flex;
+      align-items: center;
+      gap: var(--keu-spacing-2);
+      font-size: var(--keu-font-size-sm);
+      color: var(--keu-color-text-secondary);
+      
+      .page-size-select {
+        width: 70px;
+      }
+      
+      .pagination-text {
+        margin-left: var(--keu-spacing-4);
+        white-space: nowrap;
+      }
+    }
+  }
+  
+  .loading-state {
+    padding: var(--keu-spacing-8);
+  }
 }

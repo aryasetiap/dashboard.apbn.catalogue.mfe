@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, finalize, map } from 'rxjs';
+import { Observable, finalize, map, of, delay } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import {
   PkbFilterState,
@@ -8,6 +8,9 @@ import {
   KendaraanAktifPerGolongan,
   RevenuePkbPerDaerah,
   RevenuePerGolongan,
+  RevenuePotensiPerGolongan,
+  RevenuePotensiPerGolonganResponse,
+  RevenuePotensiPerTahun,
   ProvinsiOption,
   PemdaOption,
   TanggalTarikOption,
@@ -250,17 +253,35 @@ export class CatalogueService {
       map(result => {
         const allRows = [...result.provinsi, ...result.kabupatenKota]
           .filter(row => !filter.levelWilayah || row.levelWilayah.toLowerCase().startsWith(filter.levelWilayah === 'provinsi' ? 'prov' : 'kota'))
-          .map(row => ({
-            levelWilayah: row.levelWilayah,
-            kdDaerah: `${row.levelWilayah}:${row.daerah}`,
-            namaDaerah: row.daerah,
-            realisasiPkb: row.realisasiPkb ?? 0,
-            realisasiOpsenPkb: row.realisasiOpsenPkb ?? 0,
-            potensiPkb: row.potensiPkb ?? 0,
-            potensiOpsenPkb: row.potensiOpsenPkb ?? 0,
-            taxGapPkbOpsen: row.taxGapPkbOpsen ?? 0,
-            taxEffort: row.taxEffort ?? 0,
-          }));
+          .map(row => {
+            const realisasiPkb = row.realisasiPkb ?? 0;
+            const realisasiOpsenPkb = row.realisasiOpsenPkb ?? 0;
+            const potensiPkb = row.potensiPkb ?? 0;
+            const potensiOpsenPkb = row.potensiOpsenPkb ?? 0;
+            const taxGapPkbOpsen = row.taxGapPkbOpsen ?? 0;
+            // Calculate missing fields with mock data
+            const taxGapPkb = taxGapPkbOpsen * 0.9; // ~90% of total
+            const taxGapOpsenPkb = taxGapPkbOpsen * 0.1; // ~10% of total
+            
+            return {
+              levelWilayah: row.levelWilayah,
+              kdDaerah: `${row.levelWilayah}:${row.daerah}`,
+              namaDaerah: row.daerah,
+              realisasiPkb,
+              realisasiOpsenPkb,
+              jumlahKendaraanBaru: Math.floor(Math.random() * 500000) + 10000,
+              jumlahLunas: Math.floor(Math.random() * 2000000) + 100000,
+              jumlahBelumLunas: Math.floor(Math.random() * 1000000) + 50000,
+              unitRevenue: Math.floor(Math.random() * 3000000) + 500000,
+              taxGapPkbOpsen,
+              taxGapPkb,
+              taxGapOpsenPkb,
+              potensiPkb,
+              potensiOpsenPkb,
+              potensiTotal: potensiPkb + potensiOpsenPkb,
+              taxEffort: row.taxEffort ?? 0,
+            };
+          });
         const start = (page - 1) * pageSize;
         const data = allRows.slice(start, start + pageSize);
         return { data, total: allRows.length, page, pageSize, totalPages: Math.ceil(allRows.length / pageSize) };
@@ -357,6 +378,252 @@ export class CatalogueService {
       `${this.apiUrl}/kepatuhan/rincian-kepatuhan/chart`,
       { params: this.params(filter) },
     ));
+  }
+
+  /**
+   * Generate yearly breakdown data for a golongan
+   */
+  private generateYearlyBreakdown(baseData: RevenuePotensiPerGolongan): RevenuePotensiPerTahun[] {
+    const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+    return years.map((tahun, index) => {
+      // Distribute values across years with some variation
+      const factor = 0.08 + (index * 0.02) + (Math.random() * 0.05);
+      const isCurrentYear = tahun === 2026;
+      
+      const realisasiPkb = isCurrentYear ? baseData.realisasiPkb * 0.05 : baseData.realisasiPkb * factor;
+      const realisasiOpsenPkb = tahun >= 2025 ? baseData.realisasiOpsenPkb * factor : 0;
+      const jumlahKendaraanBaru = isCurrentYear ? Math.floor(baseData.jumlahKendaraanBaru * 0.1) : Math.floor(baseData.jumlahKendaraanBaru * factor);
+      const jumlahLunas = isCurrentYear ? Math.floor(baseData.jumlahLunas * 0.05) : Math.floor(baseData.jumlahLunas * factor);
+      const jumlahBelumLunas = Math.floor(baseData.jumlahBelumLunas * factor);
+      const unitRevenue = baseData.unitRevenue;
+      const pengali = tahun >= 2025 ? 7 - (2026 - tahun) : null;
+      
+      const taxGapPkbDanOpsen = isCurrentYear ? 0 : baseData.taxGapPkbDanOpsen * factor;
+      const taxGapPkb = isCurrentYear ? 0 : baseData.taxGapPkb * factor;
+      const taxGapOpsenPkb = tahun >= 2025 ? baseData.taxGapOpsenPkb * factor : 0;
+      const potensiPkb = realisasiPkb + taxGapPkb;
+      const potensiOpsenPkb = realisasiOpsenPkb + taxGapOpsenPkb;
+      const potensi = potensiPkb + potensiOpsenPkb;
+      const taxEffort = potensiPkb > 0 ? (realisasiPkb / potensiPkb) * 100 : null;
+
+      return {
+        tahun,
+        realisasiPkb,
+        realisasiOpsenPkb,
+        jumlahKendaraanBaru,
+        jumlahLunas,
+        jumlahBelumLunas,
+        unitRevenue,
+        pengali,
+        taxGapPkbDanOpsen,
+        taxGapPkb,
+        taxGapOpsenPkb,
+        potensiPkb,
+        potensiOpsenPkb,
+        potensi,
+        taxEffort,
+      };
+    });
+  }
+
+  /**
+   * Get Revenue Potensi PKB per Golongan - Detailed Table
+   * Currently returns mock data until backend API is available
+   */
+  getRevenuePotensiPerGolongan(_filter: Partial<PkbFilterState>): Observable<RevenuePotensiPerGolonganResponse> {
+    // Mock data matching the design
+    const baseMockData: Omit<RevenuePotensiPerGolongan, 'taxEffort' | 'yearlyBreakdown'>[] = [
+      {
+        jenisKendaraan: 'ADP',
+        realisasiPkb: 2532046378689,
+        realisasiOpsenPkb: 92415182582374.38,
+        jumlahKendaraanBaru: 608671,
+        jumlahLunas: 8130464,
+        jumlahBelumLunas: 5881268,
+        unitRevenue: 2749033,
+        pengali: null,
+        taxGapPkbDanOpsen: 33244663605293,
+        taxGapPkb: 29809202364533.72,
+        taxGapOpsenPkb: 3435461240759.28,
+        potensiPkb: 69341248743222.72,
+        potensiOpsenPkb: 95850643823133.64,
+        potensi: 165191892566356.36,
+      },
+      {
+        jenisKendaraan: 'DU',
+        realisasiPkb: 218881502797,
+        realisasiOpsenPkb: 448371045950.41,
+        jumlahKendaraanBaru: 3922,
+        jumlahLunas: 39284,
+        jumlahBelumLunas: 75486,
+        unitRevenue: 2749033,
+        pengali: null,
+        taxGapPkbDanOpsen: 631007536754,
+        taxGapPkb: 604485065095.28,
+        taxGapOpsenPkb: 26522471658.72,
+        potensiPkb: 823366567892.28,
+        potensiOpsenPkb: 474893517609.14,
+        potensi: 1298260085501.42,
+      },
+      {
+        jenisKendaraan: 'EP',
+        realisasiPkb: 127299485661,
+        realisasiOpsenPkb: 1154683301358.26,
+        jumlahKendaraanBaru: 8602,
+        jumlahLunas: 99696,
+        jumlahBelumLunas: 74786,
+        unitRevenue: 2306986,
+        pengali: null,
+        taxGapPkbDanOpsen: 369533017480,
+        taxGapPkb: 333949787465.88,
+        taxGapOpsenPkb: 35583230014.12,
+        potensiPkb: 461249273126.88,
+        potensiOpsenPkb: 1190266531372.38,
+        potensi: 1651515804499.26,
+      },
+      {
+        jenisKendaraan: 'EU',
+        realisasiPkb: 38477745402,
+        realisasiOpsenPkb: 737487481301.35,
+        jumlahKendaraanBaru: 7440,
+        jumlahLunas: 60215,
+        jumlahBelumLunas: 49214,
+        unitRevenue: 2306986,
+        pengali: null,
+        taxGapPkbDanOpsen: 299848198364,
+        taxGapPkb: 280249629623.69,
+        taxGapOpsenPkb: 19598568740.31,
+        potensiPkb: 318727375025.69,
+        potensiOpsenPkb: 757086050041.66,
+        potensi: 1075813425067.35,
+      },
+      {
+        jenisKendaraan: 'F',
+        realisasiPkb: 439925966724,
+        realisasiOpsenPkb: 12828791854136.12,
+        jumlahKendaraanBaru: 69473,
+        jumlahLunas: 1136157,
+        jumlahBelumLunas: 991920,
+        unitRevenue: 2640625,
+        pengali: null,
+        taxGapPkbDanOpsen: 6258920281250,
+        taxGapPkb: 5780921406626.51,
+        taxGapOpsenPkb: 477998874623.49,
+        potensiPkb: 7220847373350.51,
+        potensiOpsenPkb: 13306790728759.62,
+        potensi: 20527638102110.13,
+      },
+      {
+        jenisKendaraan: 'C',
+        realisasiPkb: 946890440419,
+        realisasiOpsenPkb: 390614676106510.1,
+        jumlahKendaraanBaru: 4883716,
+        jumlahLunas: 31978532,
+        jumlahBelumLunas: 43097762,
+        unitRevenue: 243270,
+        pengali: null,
+        taxGapPkbDanOpsen: 27415300486500,
+        taxGapPkb: 25772602170028.55,
+        taxGapOpsenPkb: 1642698316471.45,
+        potensiPkb: 30719492610447.55,
+        potensiOpsenPkb: 392257374422981.56,
+        potensi: 422976867033429.11,
+      },
+      {
+        jenisKendaraan: 'B',
+        realisasiPkb: 256961121349,
+        realisasiOpsenPkb: 17905949999.37,
+        jumlahKendaraanBaru: 94,
+        jumlahLunas: 1623,
+        jumlahBelumLunas: 2008,
+        unitRevenue: 2640625,
+        pengali: null,
+        taxGapPkbDanOpsen: 17116531250,
+        taxGapPkb: 16540143260.54,
+        taxGapOpsenPkb: 576387989.46,
+        potensiPkb: 273501264609.54,
+        potensiOpsenPkb: 18482337988.83,
+        potensi: 291983602598.37,
+      },
+    ];
+
+    // Add taxEffort and yearlyBreakdown to each row
+    const mockData: RevenuePotensiPerGolongan[] = baseMockData.map(row => {
+      const taxEffort = row.potensiPkb > 0 ? (row.realisasiPkb / row.potensiPkb) * 100 : null;
+      const fullRow: RevenuePotensiPerGolongan = { ...row, taxEffort, yearlyBreakdown: [] };
+      fullRow.yearlyBreakdown = this.generateYearlyBreakdown(fullRow);
+      return fullRow;
+    });
+
+    // Calculate total row
+    const totalRealisasiPkb = mockData.reduce((sum, row) => sum + row.realisasiPkb, 0);
+    const totalPotensiPkb = mockData.reduce((sum, row) => sum + row.potensiPkb, 0);
+    
+    const total: RevenuePotensiPerGolongan = {
+      jenisKendaraan: 'Total',
+      realisasiPkb: totalRealisasiPkb,
+      realisasiOpsenPkb: mockData.reduce((sum, row) => sum + row.realisasiOpsenPkb, 0),
+      jumlahKendaraanBaru: mockData.reduce((sum, row) => sum + row.jumlahKendaraanBaru, 0),
+      jumlahLunas: mockData.reduce((sum, row) => sum + row.jumlahLunas, 0),
+      jumlahBelumLunas: mockData.reduce((sum, row) => sum + row.jumlahBelumLunas, 0),
+      unitRevenue: 0, // N/A for total
+      pengali: null,
+      taxGapPkbDanOpsen: mockData.reduce((sum, row) => sum + row.taxGapPkbDanOpsen, 0),
+      taxGapPkb: mockData.reduce((sum, row) => sum + row.taxGapPkb, 0),
+      taxGapOpsenPkb: mockData.reduce((sum, row) => sum + row.taxGapOpsenPkb, 0),
+      potensiPkb: totalPotensiPkb,
+      potensiOpsenPkb: mockData.reduce((sum, row) => sum + row.potensiOpsenPkb, 0),
+      potensi: mockData.reduce((sum, row) => sum + row.potensi, 0),
+      taxEffort: totalPotensiPkb > 0 ? (totalRealisasiPkb / totalPotensiPkb) * 100 : null,
+    };
+    
+    // Generate yearly breakdown for total by summing all golongan yearly data
+    const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+    total.yearlyBreakdown = years.map(tahun => {
+      const yearData: RevenuePotensiPerTahun = {
+        tahun,
+        realisasiPkb: 0,
+        realisasiOpsenPkb: 0,
+        jumlahKendaraanBaru: 0,
+        jumlahLunas: 0,
+        jumlahBelumLunas: 0,
+        unitRevenue: 0,
+        pengali: null,
+        taxGapPkbDanOpsen: 0,
+        taxGapPkb: 0,
+        taxGapOpsenPkb: 0,
+        potensiPkb: 0,
+        potensiOpsenPkb: 0,
+        potensi: 0,
+        taxEffort: null,
+      };
+      
+      // Sum values from all golongan for this year
+      mockData.forEach(golongan => {
+        const yearRow = golongan.yearlyBreakdown?.find(y => y.tahun === tahun);
+        if (yearRow) {
+          yearData.realisasiPkb += yearRow.realisasiPkb;
+          yearData.realisasiOpsenPkb += yearRow.realisasiOpsenPkb;
+          yearData.jumlahKendaraanBaru += yearRow.jumlahKendaraanBaru;
+          yearData.jumlahLunas += yearRow.jumlahLunas;
+          yearData.jumlahBelumLunas += yearRow.jumlahBelumLunas;
+          yearData.taxGapPkbDanOpsen += yearRow.taxGapPkbDanOpsen;
+          yearData.taxGapPkb += yearRow.taxGapPkb;
+          yearData.taxGapOpsenPkb += yearRow.taxGapOpsenPkb;
+          yearData.potensiPkb += yearRow.potensiPkb;
+          yearData.potensiOpsenPkb += yearRow.potensiOpsenPkb;
+          yearData.potensi += yearRow.potensi;
+        }
+      });
+      
+      // Calculate tax effort for this year
+      yearData.taxEffort = yearData.potensiPkb > 0 ? (yearData.realisasiPkb / yearData.potensiPkb) * 100 : null;
+      
+      return yearData;
+    });
+
+    // Return with small delay to simulate API call
+    return of({ data: mockData, total }).pipe(delay(300));
   }
 
   // Reference CRUD is intentionally unavailable until the backend exposes these endpoints.
