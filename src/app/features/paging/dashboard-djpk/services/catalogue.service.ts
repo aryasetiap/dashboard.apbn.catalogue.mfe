@@ -375,7 +375,7 @@ export class CatalogueService {
 
   getRincianKepatuhan(filter: Partial<PkbFilterState>): Observable<RincianKepatuhan[]> {
     return this.data(this.http.get<ApiResponse<RincianKepatuhan[]>>(
-      `${this.apiUrl}/kepatuhan/rincian-kepatuhan/chart`,
+      `${this.apiUrl}/kepatuhan/rincian-kepatuhan`,
       { params: this.params(filter) },
     ));
   }
