@@ -309,9 +309,9 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
         borderColor: '#333',
         textStyle: { color: '#fff', fontSize: 13 },
         padding: [12, 16],
-        confine: false,
+        confine: true,
         appendToBody: true,
-        extraCssText: 'z-index: 9999; max-width: 320px; white-space: normal;',
+        extraCssText: 'z-index: 99999 !important; max-width: 320px; white-space: normal; box-shadow: 0 4px 12px rgba(0,0,0,0.3);',
       },
       legend: {
         type: 'plain',
@@ -410,11 +410,11 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
   }
 
   private buildMonthlyTrendOption(chart: TrenBulananChart): EChartsOption {
-    // Colors matching reference exactly: Green (Lunas), Pink/Red (Belum Lunas), Blue (Kendaraan Baru)
+    // Colors using keu-ui design tokens
     const colorMap: Record<string, string> = {
-      'Lunas': '#81C784',        // Light green
-      'Belum Lunas': '#E57373',  // Light red/pink
-      'Kendaraan Baru': '#64B5F6', // Light blue
+      'Lunas': '#09C380',        // keu-success-500 (green)
+      'Belum Lunas': '#EF4444',  // keu-danger-500 (red)
+      'Kendaraan Baru': '#2278BF', // keu-primary-500 (blue)
     };
 
     // Get unique years from the data
@@ -424,9 +424,18 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
     // Category names matching service transformation
     const categoryNames = ['Lunas', 'Belum Lunas', 'Kendaraan Baru'];
     
+    // Get selected months from filter (1-indexed), default to all if not set
+    const selectedBulan = this.filter().bulan ?? [];
+    const filteredMonthIndices = selectedBulan.length > 0 
+      ? selectedBulan.map(b => b - 1).sort((a, b) => a - b) // Convert to 0-indexed
+      : Array.from({ length: 12 }, (_, i) => i); // All months if none selected
+    
+    // Filter trendMonths to only show selected months
+    const visibleMonths = filteredMonthIndices.map(i => this.trendMonths[i]);
+    
     // Build x-axis data with year labels: ["2025", "2026", "2025", "2026", ...]
     const xAxisData: string[] = [];
-    this.trendMonths.forEach(() => {
+    visibleMonths.forEach(() => {
       years.forEach(year => {
         xAxisData.push(year);
       });
@@ -435,7 +444,7 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
     // Transform data for side-by-side bars with year labels
     const transformedSeries = categoryNames.map(categoryName => {
       const data: number[] = [];
-      this.trendMonths.forEach((_, monthIndex) => {
+      filteredMonthIndices.forEach(monthIndex => {
         years.forEach(year => {
           const seriesItem = chart.series.find(s => s.name === categoryName && s.stack === year);
           data.push(seriesItem?.data[monthIndex] ?? 0);
@@ -463,7 +472,7 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
           const idx = params[0]?.dataIndex ?? 0;
           const monthIdx = Math.floor(idx / numYears);
           const yearIdx = idx % numYears;
-          const month = this.trendMonths[monthIdx] || '';
+          const month = visibleMonths[monthIdx] || '';
           const year = years[yearIdx] || '';
           
           let html = `<div style="font-weight:600;margin-bottom:8px;">${month} ${year}</div>`;
@@ -507,7 +516,7 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
         {
           type: 'category',
           // Create data array where month appears at center of each group
-          data: this.trendMonths.flatMap(month => {
+          data: visibleMonths.flatMap(month => {
             if (numYears === 2) {
               return ['', month]; // Show month under second bar (between 2025-2026)
             }
