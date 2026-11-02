@@ -119,9 +119,7 @@
               <th class="text-right">Potensi PKB<br><small>(k = a + i)</small></th>
               <th class="text-right">Potensi Opsen PKB<br><small>(l = b + j)</small></th>
               <th class="text-right">Potensi Total<br><small>(m = k + l)</small></th>
-              @if (showRincianPerTahun()) {
-                <th class="text-right">Tax Effort<br><small>(n = (a / k) × 100%)</small></th>
-              }
+              <th class="text-right">Tax Effort<br><small>(n = (b / l) × 100%)</small></th>
             </tr>
           </thead>
           <tbody>
@@ -145,9 +143,7 @@
                 <td class="text-right">{{ formatNumber(item.potensiPkb) }}</td>
                 <td class="text-right">{{ formatNumber(item.potensiOpsenPkb) }}</td>
                 <td class="text-right">{{ formatNumber(item.potensi) }}</td>
-                @if (showRincianPerTahun()) {
-                  <td class="text-right">{{ formatPercent(item.taxEffort) }}</td>
-                }
+                <td class="text-right">{{ formatPercent(item.taxEffort) }}</td>
               </tr>
               <!-- Yearly Breakdown Rows -->
               @if (isGolonganExpanded(item.jenisKendaraan) && item.yearlyBreakdown) {
@@ -167,15 +163,13 @@
                     <td class="text-right">{{ formatNumber(year.potensiPkb) }}</td>
                     <td class="text-right">{{ year.potensiOpsenPkb > 0 ? formatNumber(year.potensiOpsenPkb) : '-' }}</td>
                     <td class="text-right">{{ formatNumber(year.potensi) }}</td>
-                    @if (showRincianPerTahun()) {
-                      <td class="text-right">{{ formatPercent(year.taxEffort) }}</td>
-                    }
+                    <td class="text-right">{{ formatPercent(year.taxEffort) }}</td>
                   </tr>
                 }
               }
             } @empty {
               <tr>
-                <td [attr.colspan]="showRincianPerTahun() ? 15 : 14" class="empty-state">Tidak ada data</td>
+                <td colspan="15" class="empty-state">Tidak ada data</td>
               </tr>
             }
             @if (revenuePerGolonganTotal()) {
@@ -197,9 +191,7 @@
                 <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.potensiPkb) }}</td>
                 <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.potensiOpsenPkb) }}</td>
                 <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.potensi) }}</td>
-                @if (showRincianPerTahun()) {
-                  <td class="text-right">{{ formatPercent(revenuePerGolonganTotal()!.taxEffort) }}</td>
-                }
+                <td class="text-right">{{ formatPercent(revenuePerGolonganTotal()!.taxEffort) }}</td>
               </tr>
               <!-- Total Yearly Breakdown Rows -->
               @if (isGolonganExpanded('Total') && revenuePerGolonganTotal()!.yearlyBreakdown) {
@@ -219,9 +211,7 @@
                     <td class="text-right">{{ formatNumber(year.potensiPkb) }}</td>
                     <td class="text-right">{{ year.potensiOpsenPkb > 0 ? formatNumber(year.potensiOpsenPkb) : '-' }}</td>
                     <td class="text-right">{{ formatNumber(year.potensi) }}</td>
-                    @if (showRincianPerTahun()) {
-                      <td class="text-right">{{ formatPercent(year.taxEffort) }}</td>
-                    }
+                    <td class="text-right">{{ formatPercent(year.taxEffort) }}</td>
                   </tr>
                 }
               }
