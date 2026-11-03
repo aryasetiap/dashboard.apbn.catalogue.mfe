@@ -249,7 +249,7 @@ $spacing-xl: 32px;
     justify-content: space-between;
     align-items: center;
     padding: var(--keu-spacing-4) var(--keu-spacing-6);
-    background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%);
+    background: linear-gradient(135deg, $keu-navy 0%, color.adjust($keu-navy, $lightness: -10%) 100%);
     margin: 0 !important;
     gap: 0 !important;
     border-radius: var(--keu-radius-md) var(--keu-radius-md) 0 0;
@@ -264,7 +264,7 @@ $spacing-xl: 32px;
       }
       
       .section-title {
-        color: var(--keu-color-text-inverse);
+        color: #ffffff;
         margin: 0;
         font-size: var(--keu-font-size-md);
         font-weight: var(--keu-font-weight-semibold);
@@ -281,7 +281,7 @@ $spacing-xl: 32px;
     display: flex;
     align-items: center;
     gap: var(--keu-spacing-2);
-    color: var(--keu-color-text-inverse);
+    color: #ffffff;
     font-size: var(--keu-font-size-sm);
     cursor: pointer;
     
@@ -348,9 +348,9 @@ $spacing-xl: 32px;
     
     thead {
       th {
-        background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%);
+        background: linear-gradient(135deg, $keu-navy 0%, color.adjust($keu-navy, $lightness: -10%) 100%);
         font-weight: var(--keu-font-weight-semibold);
-        color: var(--keu-color-text-inverse);
+        color: #ffffff;
         position: sticky;
         top: 0;
         z-index: 2;
@@ -426,27 +426,27 @@ $spacing-xl: 32px;
       
       .total-row {
         td {
-          background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%) !important;
-          color: var(--keu-color-text-inverse) !important;
+          background: linear-gradient(135deg, $keu-navy 0%, color.adjust($keu-navy, $lightness: -10%) 100%) !important;
+          color: #ffffff !important;
           font-weight: var(--keu-font-weight-semibold);
           border-bottom: none;
         }
         
         td.sticky-col {
-          background: var(--keu-primary-600) !important;
-          color: var(--keu-color-text-inverse) !important;
+          background: color.adjust($keu-navy, $lightness: -5%) !important;
+          color: #ffffff !important;
         }
         
         .expand-icon {
-          color: var(--keu-color-text-inverse) !important;
+          color: #ffffff !important;
         }
         
         &:hover td {
-          background: linear-gradient(135deg, var(--keu-primary-600) 0%, var(--keu-primary-700) 100%) !important;
+          background: linear-gradient(135deg, color.adjust($keu-navy, $lightness: -5%) 0%, color.adjust($keu-navy, $lightness: -15%) 100%) !important;
         }
         
         &:hover td.sticky-col {
-          background: var(--keu-primary-700) !important;
+          background: color.adjust($keu-navy, $lightness: -10%) !important;
         }
       }
       
@@ -744,7 +744,7 @@ $spacing-xl: 32px;
     justify-content: space-between;
     align-items: center;
     padding: var(--keu-spacing-4) var(--keu-spacing-6);
-    background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%);
+    background: linear-gradient(135deg, $keu-navy 0%, color.adjust($keu-navy, $lightness: -10%) 100%);
     margin: 0 !important;
     gap: 0 !important;
     border-radius: var(--keu-radius-md) var(--keu-radius-md) 0 0;
@@ -759,7 +759,7 @@ $spacing-xl: 32px;
       }
       
       .section-title {
-        color: var(--keu-color-text-inverse);
+        color: #ffffff;
         margin: 0;
         font-size: var(--keu-font-size-md);
         font-weight: var(--keu-font-weight-semibold);
@@ -810,9 +810,9 @@ $spacing-xl: 32px;
     
     thead {
       th {
-        background: linear-gradient(135deg, var(--keu-primary-500) 0%, var(--keu-primary-600) 100%);
+        background: linear-gradient(135deg, $keu-navy 0%, color.adjust($keu-navy, $lightness: -10%) 100%);
         font-weight: var(--keu-font-weight-semibold);
-        color: var(--keu-color-text-inverse);
+        color: #ffffff;
         position: sticky;
         top: 0;
         z-index: 2;
