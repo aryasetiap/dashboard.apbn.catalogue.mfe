@@ -191,7 +191,6 @@
                     <th>Tahun</th>
                     <th class="text-right">Lunas</th>
                     <th class="text-right">Belum Lunas</th>
-                    <th class="text-right">% Lunas</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -200,7 +199,6 @@
                       <td>{{ item.tahun }}</td>
                       <td class="text-right">{{ formatNumber(item.lunas) }}</td>
                       <td class="text-right">{{ formatNumber(item.belumLunas) }}</td>
-                      <td class="text-right">{{ formatPercent(item.percentLunas) }}</td>
                     </tr>
                   }
                 </tbody>
