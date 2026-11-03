@@ -137,10 +137,11 @@ $spacing-xl: 32px;
   gap: $spacing-sm;
   padding: $spacing-md $spacing-lg;
   background: linear-gradient(135deg, $keu-navy 0%, color.adjust($keu-navy, $lightness: -10%) 100%);
-  color: white;
+  color: #ffffff;
 
   .header-icon {
     font-size: 1rem;
+    color: #ffffff;
   }
 
   .header-title {
@@ -148,6 +149,7 @@ $spacing-xl: 32px;
     font-weight: 600;
     margin: 0;
     flex: 1;
+    color: #ffffff;
   }
 
   .header-actions {
@@ -229,6 +231,16 @@ $spacing-xl: 32px;
   gap: $spacing-sm;
   padding-top: $spacing-md;
   border-top: 1px solid $color-border;
+  
+  // Override keu-button primary variant to use navy color
+  ::ng-deep keu-button[variant="primary"] button {
+    background: linear-gradient(135deg, $keu-navy 0%, color.adjust($keu-navy, $lightness: -10%) 100%) !important;
+    border-color: $keu-navy !important;
+    
+    &:hover {
+      background: linear-gradient(135deg, color.adjust($keu-navy, $lightness: -5%) 0%, color.adjust($keu-navy, $lightness: -15%) 100%) !important;
+    }
+  }
 }
 
 .charts-section {
