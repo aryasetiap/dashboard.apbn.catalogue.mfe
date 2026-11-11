@@ -15,6 +15,7 @@ import {
   PkbStats,
   RevenuePkbPerDaerah,
   RevenuePotensiPerGolongan,
+  RevenuePotensiPerTahun,
   ProvinsiOption,
   PemdaOption,
   TanggalTarikOption,
@@ -132,6 +133,10 @@ export class PotensiComponent implements OnInit {
   readonly isLoadingStats = this.catalogueService.isLoadingStats;
   readonly isLoadingRevenue = this.catalogueService.isLoadingRevenue;
   readonly isLoadingRevenueGolongan = signal(false);
+  
+  // Track if yearly breakdown data has been loaded
+  readonly isLoadingYearlyBreakdown = signal(false);
+  private yearlyBreakdownCache: Map<string, RevenuePotensiPerTahun[]> | null = null;
 
   // Toggle for Rincian per Tahun
   showRincianPerTahun = signal(false);
@@ -210,12 +215,63 @@ export class PotensiComponent implements OnInit {
       next: (response) => {
         this.revenuePerGolongan.set(response.data);
         this.revenuePerGolonganTotal.set(response.total);
+        
+        // Load yearly breakdown data immediately after main data loads
+        this.loadAllYearlyBreakdowns();
       },
       error: (err) => {
-        console.error('Error loading revenue per golongan:', err);
         this.isLoadingRevenueGolongan.set(false);
       },
       complete: () => this.isLoadingRevenueGolongan.set(false),
+    });
+  }
+
+  /**
+   * Load ALL yearly breakdown data at once (7 API calls total)
+   * This runs automatically after the main table loads
+   * Protected against duplicate calls
+   */
+  private loadAllYearlyBreakdowns(): void {
+    // Check if already loaded
+    if (this.yearlyBreakdownCache) {
+      return;
+    }
+
+    // Check if already loading
+    if (this.isLoadingYearlyBreakdown()) {
+      return;
+    }
+
+    this.isLoadingYearlyBreakdown.set(true);
+    
+    this.catalogueService.getAllYearlyBreakdown(this.filter()).subscribe({
+      next: (yearlyDataMap) => {
+        // Cache the data
+        this.yearlyBreakdownCache = yearlyDataMap;
+        
+        // Update all golongan rows with their yearly breakdown
+        this.revenuePerGolongan.update(items =>
+          items.map(item => ({
+            ...item,
+            yearlyBreakdown: yearlyDataMap.get(item.jenisKendaraan) || []
+          }))
+        );
+        
+        // Update Total row
+        const total = this.revenuePerGolonganTotal();
+        if (total) {
+          this.revenuePerGolonganTotal.set({
+            ...total,
+            yearlyBreakdown: yearlyDataMap.get('Total') || []
+          });
+        }
+      },
+      error: (err) => {
+        this.isLoadingYearlyBreakdown.set(false);
+      },
+      complete: () => {
+        this.isLoadingYearlyBreakdown.set(false);
+      }
     });
   }
 
@@ -240,8 +296,11 @@ export class PotensiComponent implements OnInit {
     this.expandedGolongan.update(current => {
       const newSet = new Set(current);
       if (newSet.has(jenisKendaraan)) {
+        // Collapse: remove from expanded set
         newSet.delete(jenisKendaraan);
       } else {
+        // Expand: add to expanded set
+        // Data is already loaded, just show it
         newSet.add(jenisKendaraan);
       }
       return newSet;
@@ -297,6 +356,11 @@ export class PotensiComponent implements OnInit {
 
   onApplyFilter(): void {
     this.currentPage.set(1);
+    
+    // Clear yearly breakdown cache when filter changes
+    // This forces reload with new filter parameters
+    this.yearlyBreakdownCache = null;
+    
     this.loadDashboardData();
   }
 

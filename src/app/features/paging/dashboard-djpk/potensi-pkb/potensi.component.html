@@ -146,25 +146,27 @@
                 <td class="text-right">{{ formatPercent(item.taxEffort) }}</td>
               </tr>
               <!-- Yearly Breakdown Rows -->
-              @if (isGolonganExpanded(item.jenisKendaraan) && item.yearlyBreakdown) {
-                @for (year of item.yearlyBreakdown; track year.tahun) {
-                  <tr class="yearly-row">
-                    <td class="sticky-col yearly-label">Tahun {{ year.tahun }}</td>
-                    <td class="text-right">{{ formatNumber(year.realisasiPkb) }}</td>
-                    <td class="text-right">{{ year.realisasiOpsenPkb > 0 ? formatNumber(year.realisasiOpsenPkb) : '-' }}</td>
-                    <td class="text-right">{{ formatNumber(year.jumlahKendaraanBaru) }}</td>
-                    <td class="text-right">{{ formatNumber(year.jumlahLunas) }}</td>
-                    <td class="text-right">{{ formatNumber(year.jumlahBelumLunas) }}</td>
-                    <td class="text-right">{{ formatNumber(year.unitRevenue) }}</td>
-                    <td class="text-right">{{ year.pengali !== null ? year.pengali : '-' }}</td>
-                    <td class="text-right">{{ year.taxGapPkbDanOpsen > 0 ? formatNumber(year.taxGapPkbDanOpsen) : '-' }}</td>
-                    <td class="text-right">{{ year.taxGapPkb > 0 ? formatNumber(year.taxGapPkb) : '-' }}</td>
-                    <td class="text-right">{{ year.taxGapOpsenPkb > 0 ? formatNumber(year.taxGapOpsenPkb) : '-' }}</td>
-                    <td class="text-right">{{ formatNumber(year.potensiPkb) }}</td>
-                    <td class="text-right">{{ year.potensiOpsenPkb > 0 ? formatNumber(year.potensiOpsenPkb) : '-' }}</td>
-                    <td class="text-right">{{ formatNumber(year.potensi) }}</td>
-                    <td class="text-right">{{ formatPercent(year.taxEffort) }}</td>
-                  </tr>
+              @if (isGolonganExpanded(item.jenisKendaraan)) {
+                @if (item.yearlyBreakdown && item.yearlyBreakdown.length > 0) {
+                  @for (year of item.yearlyBreakdown; track year.tahun) {
+                    <tr class="yearly-row">
+                      <td class="sticky-col yearly-label">Tahun {{ year.tahun }}</td>
+                      <td class="text-right">{{ formatNumber(year.realisasiPkb) }}</td>
+                      <td class="text-right">{{ year.realisasiOpsenPkb > 0 ? formatNumber(year.realisasiOpsenPkb) : '-' }}</td>
+                      <td class="text-right">{{ formatNumber(year.jumlahKendaraanBaru) }}</td>
+                      <td class="text-right">{{ formatNumber(year.jumlahLunas) }}</td>
+                      <td class="text-right">{{ formatNumber(year.jumlahBelumLunas) }}</td>
+                      <td class="text-right">{{ formatNumber(year.unitRevenue) }}</td>
+                      <td class="text-right">{{ year.pengali !== null ? year.pengali : '-' }}</td>
+                      <td class="text-right">{{ year.taxGapPkbDanOpsen > 0 ? formatNumber(year.taxGapPkbDanOpsen) : '-' }}</td>
+                      <td class="text-right">{{ year.taxGapPkb > 0 ? formatNumber(year.taxGapPkb) : '-' }}</td>
+                      <td class="text-right">{{ year.taxGapOpsenPkb > 0 ? formatNumber(year.taxGapOpsenPkb) : '-' }}</td>
+                      <td class="text-right">{{ formatNumber(year.potensiPkb) }}</td>
+                      <td class="text-right">{{ year.potensiOpsenPkb > 0 ? formatNumber(year.potensiOpsenPkb) : '-' }}</td>
+                      <td class="text-right">{{ formatNumber(year.potensi) }}</td>
+                      <td class="text-right">{{ formatPercent(year.taxEffort) }}</td>
+                    </tr>
+                  }
                 }
               }
             } @empty {
@@ -194,7 +196,7 @@
                 <td class="text-right">{{ formatPercent(revenuePerGolonganTotal()!.taxEffort) }}</td>
               </tr>
               <!-- Total Yearly Breakdown Rows -->
-              @if (isGolonganExpanded('Total') && revenuePerGolonganTotal()!.yearlyBreakdown) {
+              @if (isGolonganExpanded('Total') && revenuePerGolonganTotal()!.yearlyBreakdown && revenuePerGolonganTotal()!.yearlyBreakdown!.length > 0) {
                 @for (year of revenuePerGolonganTotal()!.yearlyBreakdown; track year.tahun) {
                   <tr class="yearly-row total-yearly-row">
                     <td class="sticky-col yearly-label total-yearly-label">Tahun {{ year.tahun }}</td>
