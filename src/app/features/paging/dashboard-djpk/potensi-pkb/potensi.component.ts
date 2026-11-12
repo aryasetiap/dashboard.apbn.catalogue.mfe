@@ -130,13 +130,9 @@ export class PotensiComponent implements OnInit {
   totalPages = computed(() => Math.ceil(this.totalItems() / this.pageSize()));
 
   // Loading states
-  readonly isLoadingStats = this.catalogueService.isLoadingStats;
+  readonly isLoadingStats = signal(false);
   readonly isLoadingRevenue = this.catalogueService.isLoadingRevenue;
   readonly isLoadingRevenueGolongan = signal(false);
-  
-  // Track if yearly breakdown data has been loaded
-  readonly isLoadingYearlyBreakdown = signal(false);
-  private yearlyBreakdownCache: Map<string, RevenuePotensiPerTahun[]> | null = null;
 
   // Toggle for Rincian per Tahun
   showRincianPerTahun = signal(false);
@@ -201,77 +197,38 @@ export class PotensiComponent implements OnInit {
   loadDashboardData(): void {
     const currentFilter = this.filter();
 
-    this.catalogueService.getStats(currentFilter).subscribe((data) => {
-      this.stats.set(data);
-    });
-
-    this.loadRevenueData();
+    // Call API only once and use the response for both stats and table data
     this.loadRevenuePerGolongan();
+    this.loadRevenueData();
   }
 
   private loadRevenuePerGolongan(): void {
     this.isLoadingRevenueGolongan.set(true);
+    this.isLoadingStats.set(true);
+    
     this.catalogueService.getRevenuePotensiPerGolongan(this.filter()).subscribe({
       next: (response) => {
         this.revenuePerGolongan.set(response.data);
         this.revenuePerGolonganTotal.set(response.total);
         
-        // Load yearly breakdown data immediately after main data loads
-        this.loadAllYearlyBreakdowns();
+        // Extract stats from total row instead of making separate API call
+        if (response.total) {
+          this.stats.set({
+            potensiPkb: response.total.potensiPkb,
+            realisasiPkb: response.total.realisasiPkb,
+            taxGap: response.total.taxGapPkbDanOpsen,
+            taxEffort: response.total.taxEffort ?? 0,
+          });
+        }
+        
+        this.isLoadingStats.set(false);
+        // Yearly breakdown is now included in the API response
       },
       error: (err) => {
         this.isLoadingRevenueGolongan.set(false);
+        this.isLoadingStats.set(false);
       },
       complete: () => this.isLoadingRevenueGolongan.set(false),
-    });
-  }
-
-  /**
-   * Load ALL yearly breakdown data at once (7 API calls total)
-   * This runs automatically after the main table loads
-   * Protected against duplicate calls
-   */
-  private loadAllYearlyBreakdowns(): void {
-    // Check if already loaded
-    if (this.yearlyBreakdownCache) {
-      return;
-    }
-
-    // Check if already loading
-    if (this.isLoadingYearlyBreakdown()) {
-      return;
-    }
-
-    this.isLoadingYearlyBreakdown.set(true);
-    
-    this.catalogueService.getAllYearlyBreakdown(this.filter()).subscribe({
-      next: (yearlyDataMap) => {
-        // Cache the data
-        this.yearlyBreakdownCache = yearlyDataMap;
-        
-        // Update all golongan rows with their yearly breakdown
-        this.revenuePerGolongan.update(items =>
-          items.map(item => ({
-            ...item,
-            yearlyBreakdown: yearlyDataMap.get(item.jenisKendaraan) || []
-          }))
-        );
-        
-        // Update Total row
-        const total = this.revenuePerGolonganTotal();
-        if (total) {
-          this.revenuePerGolonganTotal.set({
-            ...total,
-            yearlyBreakdown: yearlyDataMap.get('Total') || []
-          });
-        }
-      },
-      error: (err) => {
-        this.isLoadingYearlyBreakdown.set(false);
-      },
-      complete: () => {
-        this.isLoadingYearlyBreakdown.set(false);
-      }
     });
   }
 
@@ -338,6 +295,7 @@ export class PotensiComponent implements OnInit {
     }
     
     // Reload data immediately when levelWilayah changes
+    // The service will use cached data and filter client-side for better performance
     if (field === 'levelWilayah') {
       this.currentPage.set(1);
       this.loadRevenueData();
@@ -356,11 +314,6 @@ export class PotensiComponent implements OnInit {
 
   onApplyFilter(): void {
     this.currentPage.set(1);
-    
-    // Clear yearly breakdown cache when filter changes
-    // This forces reload with new filter parameters
-    this.yearlyBreakdownCache = null;
-    
     this.loadDashboardData();
   }
 
