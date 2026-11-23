@@ -2,7 +2,6 @@ import {
   Component,
   Input,
   OnInit,
-  OnDestroy,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
   inject,
@@ -287,7 +286,7 @@ const BULAN_ID = [
     }
   `],
 })
-export class PosturApbnWidgetComponent implements OnInit, OnDestroy {
+export class PosturApbnWidgetComponent implements OnInit {
   @Input() title = 'Postur APBN';
   @Input() apiUrl = 'https://demo-coreapbn.kemenkeu.go.id/api/pr-widget/api/widgets/djppr-command-wall/i-account';
   /** Tahun anggaran yang diminta; default tahun berjalan. */
@@ -309,8 +308,6 @@ export class PosturApbnWidgetComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.fetchData();
   }
-
-  ngOnDestroy(): void {}
 
   private fetchData(): void {
     this.isLoading = true;

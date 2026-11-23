@@ -35,7 +35,7 @@ async function loadRemoteStyles(): Promise<void> {
     if (resp.ok) {
       const css = await resp.text();
       const style = document.createElement('style');
-      style.setAttribute('data-mfe', STYLE_ID);
+      style.dataset['mfe'] = STYLE_ID;
       style.textContent = css;
       document.head.appendChild(style);
     }

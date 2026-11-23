@@ -13,8 +13,8 @@ import { SilentLocationStrategy } from './silent-location-strategy';
   styleUrl: './remote-entry.component.css',
 })
 export class RemoteEntryComponent implements OnInit, OnDestroy {
-  @Input('remote-name') remoteNameInput = '';
-  @Input('base-path') basePathInput = '';
+  @Input() remoteNameInput = '';
+  @Input() basePathInput = '';
   private router = inject(Router);
   private location = inject(LocationStrategy) as SilentLocationStrategy;
   private destroy$ = new Subject<void>();

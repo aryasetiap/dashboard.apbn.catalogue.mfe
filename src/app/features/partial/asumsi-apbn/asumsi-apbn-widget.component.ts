@@ -2,7 +2,6 @@ import {
   Component,
   Input,
   OnInit,
-  OnDestroy,
   OnChanges,
   SimpleChanges,
   ChangeDetectorRef,
@@ -225,7 +224,7 @@ export interface AsumsiApiResponse {
     }
   `],
 })
-export class AsumsiApbnWidgetComponent implements OnInit, OnDestroy, OnChanges {
+export class AsumsiApbnWidgetComponent implements OnInit, OnChanges {
   @Input() title = 'Asumsi APBN';
   @Input() apiResponse: AsumsiApiResponse | null = null;
 
@@ -246,8 +245,6 @@ export class AsumsiApbnWidgetComponent implements OnInit, OnDestroy, OnChanges {
       this.processApiResponse();
     }
   }
-
-  ngOnDestroy(): void {}
 
   private processApiResponse(): void {
     this.isLoading = true;
