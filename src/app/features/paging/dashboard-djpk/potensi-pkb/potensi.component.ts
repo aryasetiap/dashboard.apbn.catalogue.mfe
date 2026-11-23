@@ -140,6 +140,24 @@ export class PotensiComponent implements OnInit {
   // Track which golongan rows are expanded (by jenisKendaraan)
   expandedGolongan = signal<Set<string>>(new Set());
 
+  // Computed: determine if pemda is selected (provinsi + pemda both have values)
+  isPemdaSelected = computed(() => {
+    const f = this.filter();
+    return !!(f.provinsi && f.pemda);
+  });
+
+  // Computed: determine if only provinsi is selected (provinsi has value, pemda is empty)
+  isProvinsiOnlySelected = computed(() => {
+    const f = this.filter();
+    return !!(f.provinsi && !f.pemda);
+  });
+
+  // Computed: determine if no filter is selected (show all columns)
+  isNoFilterSelected = computed(() => {
+    const f = this.filter();
+    return !f.provinsi && !f.pemda;
+  });
+
   // ═══════════════════════════════════════════════════════════════════════════════
   // LIFECYCLE
   // ═══════════════════════════════════════════════════════════════════════════════
