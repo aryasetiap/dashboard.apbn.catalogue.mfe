@@ -374,7 +374,7 @@ export class CatalogueService {
 
   private transformV2ToChart(v2: TrenBulananChartV2): TrenBulananChart {
     const series: TrenBulananChart['series'] = [];
-    const years = Object.keys(v2.lunas || {}).sort();
+    const years = Object.keys(v2.lunas || {}).sort((a, b) => a.localeCompare(b));
 
     // For each year, create series for each category
     // Order: Lunas (bottom), Belum Lunas, Kendaraan Baru (top) - to match reference

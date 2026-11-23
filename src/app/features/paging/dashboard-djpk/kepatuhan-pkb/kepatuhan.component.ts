@@ -418,7 +418,7 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
     };
 
     // Get unique years from the data
-    const years = [...new Set(chart.series.map(s => s.stack))].sort();
+    const years = [...new Set(chart.series.map(s => s.stack))].sort((a, b) => a.localeCompare(b));
     const numYears = years.length;
     
     // Category names matching service transformation
@@ -435,21 +435,21 @@ export class KepatuhanComponent implements OnInit, OnDestroy {
     
     // Build x-axis data with year labels: ["2025", "2026", "2025", "2026", ...]
     const xAxisData: string[] = [];
-    visibleMonths.forEach(() => {
-      years.forEach(year => {
+    for (const _month of visibleMonths) {
+      for (const year of years) {
         xAxisData.push(year);
-      });
-    });
+      }
+    }
 
     // Transform data for side-by-side bars with year labels
     const transformedSeries = categoryNames.map(categoryName => {
       const data: number[] = [];
-      filteredMonthIndices.forEach(monthIndex => {
-        years.forEach(year => {
+      for (const monthIndex of filteredMonthIndices) {
+        for (const year of years) {
           const seriesItem = chart.series.find(s => s.name === categoryName && s.stack === year);
           data.push(seriesItem?.data[monthIndex] ?? 0);
-        });
-      });
+        }
+      }
       return {
         name: categoryName,
         type: 'bar' as const,

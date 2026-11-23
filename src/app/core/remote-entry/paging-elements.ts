@@ -58,7 +58,7 @@ async function loadRemoteStyles(): Promise<void> {
     if (resp.ok) {
       const css = await resp.text();
       const style = document.createElement('style');
-      style.setAttribute('data-mfe', 'dashboard-apbn-catalogue-styles');
+      style.dataset['mfe'] = 'dashboard-apbn-catalogue-styles';
       style.textContent = css;
       document.head.appendChild(style);
       stylesLoaded = true;
