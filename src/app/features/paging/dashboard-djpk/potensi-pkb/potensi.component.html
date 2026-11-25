@@ -321,25 +321,39 @@
         <p>Memuat data...</p>
       </div>
     } @else {
-      <div class="table-scroll-x daerah-table-scroll">
-        <table class="data-table data-table-daerah">
+      <div class="table-scroll-x daerah-table-scroll" [class.no-scroll]="isPemdaSelected() || isProvinsiOnlySelected()">
+        <table class="data-table data-table-daerah" [class.compact-table]="isPemdaSelected() || isProvinsiOnlySelected()">
           <thead>
             <tr>
               <th class="sticky-col">Level Wilayah</th>
               <th>Daerah</th>
-              <th class="text-right">Realisasi PKB<br><small>(a)</small></th>
+              @if (!isPemdaSelected()) {
+                <th class="text-right">Realisasi PKB<br><small>(a)</small></th>
+              }
               <th class="text-right">Realisasi Opsen PKB<br><small>(b)</small></th>
-              <th class="text-right">Jumlah Kendaraan Baru<br><small>(c)</small></th>
-              <th class="text-right">Jumlah Lunas<br><small>(d)</small></th>
-              <th class="text-right">Jumlah Belum Lunas<br><small>(e)</small></th>
-              <th class="text-right">Unit Revenue<br><small>(f)</small></th>
-              <th class="text-right">Pengali<br><small>(g)</small></th>
-              <th class="text-right">Tax Gap PKB dan Opsen PKB<br><small>(h = e × f × g)</small></th>
-              <th class="text-right">Tax Gap PKB<br><small>(i = thn &lt; 2025: h, ≥ 2025: h / 166%)</small></th>
-              <th class="text-right">Tax Gap Opsen PKB<br><small>(j = h - i)</small></th>
-              <th class="text-right">Potensi PKB<br><small>(k = a + i)</small></th>
+              @if (isNoFilterSelected()) {
+                <th class="text-right">Jumlah Kendaraan Baru<br><small>(c)</small></th>
+                <th class="text-right">Jumlah Lunas<br><small>(d)</small></th>
+                <th class="text-right">Jumlah Belum Lunas<br><small>(e)</small></th>
+                <th class="text-right">Unit Revenue<br><small>(f)</small></th>
+                <th class="text-right">Pengali<br><small>(g)</small></th>
+              }
+              @if (!isPemdaSelected()) {
+                <th class="text-right">Tax Gap PKB dan Opsen PKB<br><small>(h = e × f × g)</small></th>
+              }
+              @if (isNoFilterSelected()) {
+                <th class="text-right">Tax Gap PKB<br><small>(i = thn &lt; 2025: h, ≥ 2025: h / 166%)</small></th>
+              }
+              @if (!isProvinsiOnlySelected()) {
+                <th class="text-right">Tax Gap Opsen PKB<br><small>(j = h - i)</small></th>
+              }
+              @if (!isPemdaSelected()) {
+                <th class="text-right">Potensi PKB<br><small>(k = a + i)</small></th>
+              }
               <th class="text-right">Potensi Opsen PKB<br><small>(l = b + j)</small></th>
-              <th class="text-right">Potensi Total<br><small>(m = k + l)</small></th>
+              @if (!isPemdaSelected()) {
+                <th class="text-right">Potensi Total<br><small>(m = k + l)</small></th>
+              }
               <th class="text-right">Tax Effort<br><small>(n = (a / k) × 100%)</small></th>
             </tr>
           </thead>
@@ -348,24 +362,38 @@
               <tr>
                 <td class="sticky-col">{{ item.levelWilayah }}</td>
                 <td>{{ item.namaDaerah }}</td>
-                <td class="text-right">{{ formatNumber(item.realisasiPkb) }}</td>
+                @if (!isPemdaSelected()) {
+                  <td class="text-right">{{ formatNumber(item.realisasiPkb) }}</td>
+                }
                 <td class="text-right">{{ formatNumber(item.realisasiOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahKendaraanBaru) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahLunas) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahBelumLunas) }}</td>
-                <td class="text-right">{{ formatNumber(item.unitRevenue) }}</td>
-                <td class="text-right">-</td>
-                <td class="text-right">{{ formatNumber(item.taxGapPkbOpsen) }}</td>
-                <td class="text-right">{{ formatNumber(item.taxGapPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.taxGapOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.potensiPkb) }}</td>
+                @if (isNoFilterSelected()) {
+                  <td class="text-right">{{ formatNumber(item.jumlahKendaraanBaru) }}</td>
+                  <td class="text-right">{{ formatNumber(item.jumlahLunas) }}</td>
+                  <td class="text-right">{{ formatNumber(item.jumlahBelumLunas) }}</td>
+                  <td class="text-right">{{ formatNumber(item.unitRevenue) }}</td>
+                  <td class="text-right">-</td>
+                }
+                @if (!isPemdaSelected()) {
+                  <td class="text-right">{{ formatNumber(item.taxGapPkbOpsen) }}</td>
+                }
+                @if (isNoFilterSelected()) {
+                  <td class="text-right">{{ formatNumber(item.taxGapPkb) }}</td>
+                }
+                @if (!isProvinsiOnlySelected()) {
+                  <td class="text-right">{{ formatNumber(item.taxGapOpsenPkb) }}</td>
+                }
+                @if (!isPemdaSelected()) {
+                  <td class="text-right">{{ formatNumber(item.potensiPkb) }}</td>
+                }
                 <td class="text-right">{{ formatNumber(item.potensiOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.potensiTotal) }}</td>
+                @if (!isPemdaSelected()) {
+                  <td class="text-right">{{ formatNumber(item.potensiTotal) }}</td>
+                }
                 <td class="text-right">{{ formatPercent(item.taxEffort) }}</td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="16" class="empty-state">Tidak ada data</td>
+                <td [attr.colspan]="isPemdaSelected() ? 6 : (isProvinsiOnlySelected() ? 9 : 16)" class="empty-state">Tidak ada data</td>
               </tr>
             }
           </tbody>
