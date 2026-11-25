@@ -802,6 +802,11 @@ $spacing-xl: 32px;
     overflow-x: auto;
     overflow-y: visible;
     background: var(--keu-color-bg);
+    
+    // No horizontal scroll when filter is active (fewer columns)
+    &.no-scroll {
+      overflow-x: visible;
+    }
   }
   
   .data-table-daerah {
@@ -810,6 +815,30 @@ $spacing-xl: 32px;
     border-collapse: separate;
     border-spacing: 0;
     font-size: var(--keu-font-size-sm);
+    
+    // Compact table when filter is active - auto width to fit content
+    &.compact-table {
+      min-width: auto;
+      width: 100%;
+      table-layout: auto;
+      
+      th, td {
+        white-space: normal;
+        word-wrap: break-word;
+      }
+      
+      // Allow Daerah column to expand
+      th:nth-child(2),
+      td:nth-child(2) {
+        min-width: 200px;
+      }
+      
+      // Numeric columns fit content
+      .text-right {
+        min-width: 120px;
+        white-space: nowrap;
+      }
+    }
     
     th, td {
       padding: var(--keu-spacing-2) var(--keu-spacing-4);

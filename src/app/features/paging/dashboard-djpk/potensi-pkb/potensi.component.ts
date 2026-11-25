@@ -140,21 +140,33 @@ export class PotensiComponent implements OnInit {
   // Track which golongan rows are expanded (by jenisKendaraan)
   expandedGolongan = signal<Set<string>>(new Set());
 
-  // Computed: determine if pemda is selected (provinsi + pemda both have values)
+  // Applied filter state - only updated when "Terapkan Filter" is clicked
+  appliedFilter = signal<PkbFilterState>({
+    tanggalTarik: null,
+    tahunData: null,
+    provinsi: null,
+    pemda: null,
+    bulan: null,
+    tahunAwal: 2025,
+    tahunAkhir: new Date().getFullYear(),
+    levelWilayah: null,
+  });
+
+  // Computed: determine if pemda is selected (provinsi + pemda both have values) - based on APPLIED filter
   isPemdaSelected = computed(() => {
-    const f = this.filter();
+    const f = this.appliedFilter();
     return !!(f.provinsi && f.pemda);
   });
 
-  // Computed: determine if only provinsi is selected (provinsi has value, pemda is empty)
+  // Computed: determine if only provinsi is selected (provinsi has value, pemda is empty) - based on APPLIED filter
   isProvinsiOnlySelected = computed(() => {
-    const f = this.filter();
+    const f = this.appliedFilter();
     return !!(f.provinsi && !f.pemda);
   });
 
-  // Computed: determine if no filter is selected (show all columns)
+  // Computed: determine if no filter is selected (show all columns) - based on APPLIED filter
   isNoFilterSelected = computed(() => {
-    const f = this.filter();
+    const f = this.appliedFilter();
     return !f.provinsi && !f.pemda;
   });
 
@@ -200,12 +212,16 @@ export class PotensiComponent implements OnInit {
       // Update bulanModel for ngModel binding
       this.bulanModel = defaultBulan ? defaultBulan.map(b => b.toString()) : [];
 
-      this.filter.update((current) => ({
-        ...current,
+      const initialFilter: PkbFilterState = {
+        ...this.filter(),
         tanggalTarik: defaultTanggalTarik,
         tahunData: defaultTahunData,
         bulan: defaultBulan,
-      }));
+      };
+
+      this.filter.set(initialFilter);
+      // Also set applied filter on initial load
+      this.appliedFilter.set(initialFilter);
 
       // Now load dashboard data with filter params
       this.loadDashboardData();
@@ -331,6 +347,8 @@ export class PotensiComponent implements OnInit {
   }
 
   onApplyFilter(): void {
+    // Update applied filter state when "Terapkan Filter" is clicked
+    this.appliedFilter.set({ ...this.filter() });
     this.currentPage.set(1);
     this.loadDashboardData();
   }
@@ -346,7 +364,7 @@ export class PotensiComponent implements OnInit {
     // Reset bulanModel for ngModel binding
     this.bulanModel = defaultBulan ? defaultBulan.map(b => b.toString()) : [];
     
-    this.filter.set({
+    const resetFilter: PkbFilterState = {
       tanggalTarik: this.tanggalTarikOptions().length > 0 ? this.tanggalTarikOptions()[0].value : null,
       tahunData: this.tahunDataOptions().length > 0 ? this.tahunDataOptions()[0] : null,
       provinsi: null,
@@ -355,7 +373,11 @@ export class PotensiComponent implements OnInit {
       tahunAwal: 2025,
       tahunAkhir: currentYear,
       levelWilayah: null,
-    });
+    };
+    
+    this.filter.set(resetFilter);
+    // Also reset applied filter
+    this.appliedFilter.set(resetFilter);
     this.pemdaOptions.set([]);
     this.currentPage.set(1);
     this.loadDashboardData();
