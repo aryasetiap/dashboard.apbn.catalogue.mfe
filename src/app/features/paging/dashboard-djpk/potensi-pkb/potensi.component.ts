@@ -155,19 +155,46 @@ export class PotensiComponent implements OnInit {
   // Computed: determine if pemda is selected (provinsi + pemda both have values) - based on APPLIED filter
   isPemdaSelected = computed(() => {
     const f = this.appliedFilter();
-    return !!(f.provinsi && f.pemda);
+    const hasProvinsi = f.provinsi !== null && f.provinsi !== '';
+    const hasPemda = f.pemda !== null && f.pemda !== '';
+    return hasProvinsi && hasPemda;
   });
 
   // Computed: determine if only provinsi is selected (provinsi has value, pemda is empty) - based on APPLIED filter
   isProvinsiOnlySelected = computed(() => {
     const f = this.appliedFilter();
-    return !!(f.provinsi && !f.pemda);
+    const hasProvinsi = f.provinsi !== null && f.provinsi !== '';
+    const hasPemda = f.pemda !== null && f.pemda !== '';
+    return hasProvinsi && !hasPemda;
   });
 
   // Computed: determine if no filter is selected (show all columns) - based on APPLIED filter
   isNoFilterSelected = computed(() => {
     const f = this.appliedFilter();
-    return !f.provinsi && !f.pemda;
+    const hasProvinsi = f.provinsi !== null && f.provinsi !== '';
+    return !hasProvinsi;
+  });
+
+  // Computed: check if filter is active (provinsi or pemda selected)
+  isFilterActive = computed(() => this.isPemdaSelected() || this.isProvinsiOnlySelected());
+
+  // Computed: table container style
+  tableScrollStyle = computed(() => ({
+    'overflow-x': this.isPemdaSelected() ? 'hidden' : 'auto'
+  }));
+
+  // Computed: table style
+  tableStyle = computed(() => {
+    if (this.isPemdaSelected()) {
+      // Pemda selected: 6 columns, fit to container width
+      return { 'min-width': '100%', 'width': '100%', 'table-layout': 'fixed' };
+    } else if (this.isProvinsiOnlySelected()) {
+      // Provinsi only: 9 columns, may need scroll
+      return { 'min-width': '0', 'width': 'auto', 'table-layout': 'auto' };
+    } else {
+      // No filter: all 16 columns, force scroll
+      return { 'min-width': '2200px', 'width': 'auto', 'table-layout': 'auto' };
+    }
   });
 
   // ═══════════════════════════════════════════════════════════════════════════════

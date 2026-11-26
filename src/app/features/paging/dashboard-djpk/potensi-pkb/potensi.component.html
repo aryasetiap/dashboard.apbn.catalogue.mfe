@@ -101,8 +101,8 @@
         <keu-progress-bar [value]="0" [max]="100" variant="primary"></keu-progress-bar>
         <p>Memuat data...</p>
       </div>
-    } @else {<div class="table-scroll-x">
-        <table class="data-table data-table-golongan">
+    } @else {<div class="table-scroll-x" [class.no-scroll]="isPemdaSelected() || isProvinsiOnlySelected()">
+        <table class="data-table data-table-golongan" [class.compact-table]="isPemdaSelected() || isProvinsiOnlySelected()">
           <thead>
             <tr>
               <th class="sticky-col">Jenis Kendaraan</th>
@@ -321,8 +321,11 @@
         <p>Memuat data...</p>
       </div>
     } @else {
-      <div class="table-scroll-x daerah-table-scroll" [class.no-scroll]="isPemdaSelected() || isProvinsiOnlySelected()">
-        <table class="data-table data-table-daerah" [class.compact-table]="isPemdaSelected() || isProvinsiOnlySelected()">
+      <div class="table-scroll-x daerah-table-scroll" 
+           [ngStyle]="tableScrollStyle()">
+        <table class="data-table data-table-daerah" 
+               [class.compact-table]="isFilterActive()"
+               [ngStyle]="tableStyle()">
           <thead>
             <tr>
               <th class="sticky-col">Level Wilayah</th>
