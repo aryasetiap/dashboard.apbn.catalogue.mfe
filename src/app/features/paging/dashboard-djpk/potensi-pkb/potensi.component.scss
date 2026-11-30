@@ -365,12 +365,28 @@ $spacing-xl: 32px;
         word-wrap: break-word;
       }
       
-      // Jenis Kendaraan column
+      // Kolom Golongan: cukup selebar judulnya. Isinya pendek (ADP, B, C, ...)
+      // dan label terpanjang adalah "Tahun 2026" pada baris rincian.
       th:first-child,
       td:first-child {
-        min-width: 150px;
+        width: 110px;
+        min-width: 110px;
+        max-width: 110px;
+        white-space: nowrap;
       }
-      
+
+      // Kolom Tipe: isinya uraian golongan, terpanjang 45 karakter
+      // ("Mobil penumpang angkutan umum sampai 1.600 cc"), jadi dibiarkan
+      // melipat ke dua baris daripada memaksa satu baris yang sangat lebar.
+      .col-tipe {
+        min-width: 200px;
+        max-width: 280px;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: break-word;
+        line-height: 1.35;
+      }
+
       // Numeric columns fit content
       .text-right {
         min-width: 120px;
@@ -393,7 +409,15 @@ $spacing-xl: 32px;
         position: sticky;
         top: 0;
         z-index: 2;
-        vertical-align: bottom;
+        // judul kolom diletakkan di tengah tinggi sel, supaya judul satu baris
+        // tidak menggantung di bawah ketika kolom lain berjudul dua-tiga baris
+        vertical-align: middle;
+        
+        // judul kolom angka dibuat rata tengah agar setiap barisnya sejajar,
+        // termasuk baris lanjutan dan kode rumus; isi selnya tetap rata kanan
+        &.text-right {
+          text-align: center;
+        }
         
         small {
           display: block;
@@ -401,6 +425,7 @@ $spacing-xl: 32px;
           opacity: 0.85;
           font-size: var(--keu-font-size-xs);
           margin-top: 2px;
+          text-align: inherit;
         }
         
         &:last-child {
@@ -903,7 +928,15 @@ $spacing-xl: 32px;
         position: sticky;
         top: 0;
         z-index: 2;
-        vertical-align: bottom;
+        // judul kolom diletakkan di tengah tinggi sel, supaya judul satu baris
+        // tidak menggantung di bawah ketika kolom lain berjudul dua-tiga baris
+        vertical-align: middle;
+        
+        // judul kolom angka dibuat rata tengah agar setiap barisnya sejajar,
+        // termasuk baris lanjutan dan kode rumus; isi selnya tetap rata kanan
+        &.text-right {
+          text-align: center;
+        }
         
         small {
           display: block;
@@ -911,6 +944,7 @@ $spacing-xl: 32px;
           opacity: 0.85;
           font-size: var(--keu-font-size-xs);
           margin-top: 2px;
+          text-align: inherit;
         }
         
         &.sticky-col {
