@@ -101,119 +101,154 @@
         <keu-progress-bar [value]="0" [max]="100" variant="primary"></keu-progress-bar>
         <p>Memuat data...</p>
       </div>
-    } @else {<div class="table-scroll-x">
-        <table class="data-table data-table-golongan">
+    } @else {
+      <!-- ══════════════════════════════════════════════════════════════════════════
+           Set kolom tabel ini bergantung pada filter wilayah yang sudah di-apply:
+
+             tanpa filter          -> format lama, 15 kolom (tidak diubah; file Excel
+                                      Format Kolom tidak memuat level nasional)
+             filter provinsi       -> Format Kolom Tabel Provinsi, 10 kolom
+             filter provinsi+pemda -> Format Kolom Tabel Kab_Kota, 6 kolom
+
+           Sel pengukurnya ditulis sekali per state sebagai ng-template, lalu dipakai
+           ulang oleh baris golongan, baris rincian per tahun, dan baris Total.
+           Konteks: $implicit = row, tipe = isi kolom Tipe (kosong di baris rincian),
+           zd = tampilkan '-' untuk nilai nol (dipakai di baris rincian per tahun),
+           np = paksa kolom Pengali jadi '-' (baris rincian per tahun milik Total).
+      ══════════════════════════════════════════════════════════════════════════ -->
+
+      <ng-template #cellsNasional let-r let-zd="zd" let-np="np">
+        <td class="text-right">{{ formatCell(r.realisasiPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.realisasiOpsenPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.jumlahKendaraanBaru, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.jumlahLunas, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.jumlahBelumLunas, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.unitRevenue, true) }}</td>
+        <td class="text-right">{{ np || r.pengali === null ? '-' : r.pengali }}</td>
+        <td class="text-right">{{ formatCell(r.taxGapPkbDanOpsen, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.taxGapPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.taxGapOpsenPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.potensiPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.potensiOpsenPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.potensi, zd) }}</td>
+        <td class="text-right">{{ formatPercent(r.taxEffort) }}</td>
+      </ng-template>
+
+      <ng-template #cellsProvinsi let-r let-tipe="tipe" let-zd="zd">
+        <td class="col-tipe">{{ tipe }}</td>
+        <td class="text-right">{{ formatCell(r.realisasiPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.realisasiOpsenPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.totalRealisasi, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.potensiPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.potensiOpsenPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.potensi, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.taxGapPkbDanOpsen, zd) }}</td>
+        <td class="text-right">{{ formatPercent(r.taxEffort) }}</td>
+      </ng-template>
+
+      <ng-template #cellsKabKota let-r let-tipe="tipe" let-zd="zd">
+        <td class="col-tipe">{{ tipe }}</td>
+        <td class="text-right">{{ formatCell(r.realisasiOpsenPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.potensiOpsenPkb, zd) }}</td>
+        <td class="text-right">{{ formatCell(r.taxGapOpsenPkb, zd) }}</td>
+        <td class="text-right">{{ formatPercent(r.taxEffort) }}</td>
+      </ng-template>
+
+      <div class="table-scroll-x" [class.no-scroll]="isPemdaSelected() || isProvinsiOnlySelected()">
+        <table class="data-table data-table-golongan" [class.compact-table]="isPemdaSelected() || isProvinsiOnlySelected()">
           <thead>
-            <tr>
-              <th class="sticky-col">Jenis Kendaraan</th>
-              <th class="text-right">Realisasi PKB<br><small>(a)</small></th>
-              <th class="text-right">Realisasi Opsen PKB<br><small>(b)</small></th>
-              <th class="text-right">Jumlah Kendaraan Baru<br><small>(c)</small></th>
-              <th class="text-right">Jumlah Lunas<br><small>(d)</small></th>
-              <th class="text-right">Jumlah Belum Lunas<br><small>(e)</small></th>
-              <th class="text-right">Unit Revenue<br><small>(f)</small></th>
-              <th class="text-right">Pengali<br><small>(g)</small></th>
-              <th class="text-right">Tax Gap PKB dan Opsen PKB<br><small>(h = e × f × g)</small></th>
-              <th class="text-right">Tax Gap PKB<br><small>(i = thn &lt; 2025: h, ≥ 2025: h / 166%)</small></th>
-              <th class="text-right">Tax Gap Opsen PKB<br><small>(j = h - i)</small></th>
-              <th class="text-right">Potensi PKB<br><small>(k = a + i)</small></th>
-              <th class="text-right">Potensi Opsen PKB<br><small>(l = b + j)</small></th>
-              <th class="text-right">Potensi Total<br><small>(m = k + l)</small></th>
-              <th class="text-right">Tax Effort<br><small>(n = (b / l) × 100%)</small></th>
-            </tr>
+            @if (isPemdaSelected()) {
+              <tr>
+                <th class="sticky-col">Golongan<br><small>(a)</small></th>
+                <th class="col-tipe">Tipe<br><small>(b)</small></th>
+                <th class="text-right">Realisasi Opsen PKB<br><small>(c)</small></th>
+                <th class="text-right">Potensi Opsen PKB<br><small>(d)</small></th>
+                <th class="text-right">Tax Gap Opsen PKB<br><small>(e = d - c)</small></th>
+                <th class="text-right">Tax Effort<br><small>(f = c / d)</small></th>
+              </tr>
+            } @else if (isProvinsiOnlySelected()) {
+              <tr>
+                <th class="sticky-col">Golongan<br><small>(a)</small></th>
+                <th class="col-tipe">Tipe<br><small>(b)</small></th>
+                <th class="text-right">Realisasi PKB<br><small>(c)</small></th>
+                <th class="text-right">Realisasi Opsen PKB<br><small>(d)</small></th>
+                <th class="text-right">Total Realisasi PKB dan Opsen PKB<br><small>(e = c + d)</small></th>
+                <th class="text-right">Potensi PKB<br><small>(f)</small></th>
+                <th class="text-right">Potensi Opsen PKB<br><small>(g)</small></th>
+                <th class="text-right">Total Potensi PKB dan Opsen PKB<br><small>(h = f + g)</small></th>
+                <th class="text-right">Tax Gap PKB dan Opsen PKB<br><small>(i = h - e)</small></th>
+                <th class="text-right">Tax Effort<br><small>(j = e / h)</small></th>
+              </tr>
+            } @else {
+              <tr>
+                <th class="sticky-col">Jenis Kendaraan</th>
+                <th class="text-right">Realisasi PKB<br><small>(a)</small></th>
+                <th class="text-right">Realisasi Opsen PKB<br><small>(b)</small></th>
+                <th class="text-right">Jumlah Kendaraan Baru<br><small>(c)</small></th>
+                <th class="text-right">Jumlah Lunas<br><small>(d)</small></th>
+                <th class="text-right">Jumlah Belum Lunas<br><small>(e)</small></th>
+                <th class="text-right">Unit Revenue<br><small>(f)</small></th>
+                <th class="text-right">Pengali<br><small>(g)</small></th>
+                <th class="text-right">Tax Gap PKB dan Opsen PKB<br><small>(h = e &times; f &times; g)</small></th>
+                <th class="text-right">Tax Gap PKB<br><small>(i = thn &lt; 2025: h, &ge; 2025: h / 166%)</small></th>
+                <th class="text-right">Tax Gap Opsen PKB<br><small>(j = h - i)</small></th>
+                <th class="text-right">Potensi PKB<br><small>(k = a + i)</small></th>
+                <th class="text-right">Potensi Opsen PKB<br><small>(l = b + j)</small></th>
+                <th class="text-right">Potensi Total<br><small>(m = k + l)</small></th>
+                <th class="text-right">Tax Effort<br><small>(n = (b / l) &times; 100%)</small></th>
+              </tr>
+            }
           </thead>
           <tbody>
             @for (item of revenuePerGolongan(); track item.jenisKendaraan) {
-              <!-- Golongan Row -->
+              <!-- Baris Golongan -->
               <tr class="golongan-row" [class.expanded]="isGolonganExpanded(item.jenisKendaraan)">
                 <td class="sticky-col" (click)="toggleGolongan(item.jenisKendaraan)">
-                  <span class="expand-icon" [class.rotated]="isGolonganExpanded(item.jenisKendaraan)">▸</span>
+                  <span class="expand-icon" [class.rotated]="isGolonganExpanded(item.jenisKendaraan)">&#9656;</span>
                   {{ item.jenisKendaraan }}
                 </td>
-                <td class="text-right">{{ formatNumber(item.realisasiPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.realisasiOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahKendaraanBaru) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahLunas) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahBelumLunas) }}</td>
-                <td class="text-right">{{ formatNumber(item.unitRevenue) }}</td>
-                <td class="text-right">{{ item.pengali !== null ? formatNumber(item.pengali) : '-' }}</td>
-                <td class="text-right">{{ formatNumber(item.taxGapPkbDanOpsen) }}</td>
-                <td class="text-right">{{ formatNumber(item.taxGapPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.taxGapOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.potensiPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.potensiOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.potensi) }}</td>
-                <td class="text-right">{{ formatPercent(item.taxEffort) }}</td>
+                <ng-container
+                  [ngTemplateOutlet]="isPemdaSelected() ? cellsKabKota : (isProvinsiOnlySelected() ? cellsProvinsi : cellsNasional)"
+                  [ngTemplateOutletContext]="{ $implicit: item, tipe: item.tipe, zd: false }">
+                </ng-container>
               </tr>
-              <!-- Yearly Breakdown Rows -->
+              <!-- Baris Rincian per Tahun -->
               @if (isGolonganExpanded(item.jenisKendaraan)) {
-                @if (item.yearlyBreakdown && item.yearlyBreakdown.length > 0) {
-                  @for (year of item.yearlyBreakdown; track year.tahun) {
-                    <tr class="yearly-row">
-                      <td class="sticky-col yearly-label">Tahun {{ year.tahun }}</td>
-                      <td class="text-right">{{ formatNumber(year.realisasiPkb) }}</td>
-                      <td class="text-right">{{ year.realisasiOpsenPkb > 0 ? formatNumber(year.realisasiOpsenPkb) : '-' }}</td>
-                      <td class="text-right">{{ formatNumber(year.jumlahKendaraanBaru) }}</td>
-                      <td class="text-right">{{ formatNumber(year.jumlahLunas) }}</td>
-                      <td class="text-right">{{ formatNumber(year.jumlahBelumLunas) }}</td>
-                      <td class="text-right">{{ formatNumber(year.unitRevenue) }}</td>
-                      <td class="text-right">{{ year.pengali !== null ? year.pengali : '-' }}</td>
-                      <td class="text-right">{{ year.taxGapPkbDanOpsen > 0 ? formatNumber(year.taxGapPkbDanOpsen) : '-' }}</td>
-                      <td class="text-right">{{ year.taxGapPkb > 0 ? formatNumber(year.taxGapPkb) : '-' }}</td>
-                      <td class="text-right">{{ year.taxGapOpsenPkb > 0 ? formatNumber(year.taxGapOpsenPkb) : '-' }}</td>
-                      <td class="text-right">{{ formatNumber(year.potensiPkb) }}</td>
-                      <td class="text-right">{{ year.potensiOpsenPkb > 0 ? formatNumber(year.potensiOpsenPkb) : '-' }}</td>
-                      <td class="text-right">{{ formatNumber(year.potensi) }}</td>
-                      <td class="text-right">{{ formatPercent(year.taxEffort) }}</td>
-                    </tr>
-                  }
+                @for (year of item.yearlyBreakdown ?? []; track year.tahun) {
+                  <tr class="yearly-row">
+                    <td class="sticky-col yearly-label">Tahun {{ year.tahun }}</td>
+                    <ng-container
+                      [ngTemplateOutlet]="isPemdaSelected() ? cellsKabKota : (isProvinsiOnlySelected() ? cellsProvinsi : cellsNasional)"
+                      [ngTemplateOutletContext]="{ $implicit: year, tipe: '', zd: true }">
+                    </ng-container>
+                  </tr>
                 }
               }
             } @empty {
               <tr>
-                <td colspan="15" class="empty-state">Tidak ada data</td>
+                <td [attr.colspan]="golonganColumnCount()" class="empty-state">Tidak ada data</td>
               </tr>
             }
-            @if (revenuePerGolonganTotal()) {
+            @if (revenuePerGolonganTotal(); as total) {
               <tr class="total-row" [class.expanded]="isGolonganExpanded('Total')">
                 <td class="sticky-col" (click)="toggleGolongan('Total')">
-                  <span class="expand-icon total-expand" [class.rotated]="isGolonganExpanded('Total')">▸</span>
-                  {{ revenuePerGolonganTotal()!.jenisKendaraan }}
+                  <span class="expand-icon total-expand" [class.rotated]="isGolonganExpanded('Total')">&#9656;</span>
+                  {{ total.jenisKendaraan }}
                 </td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.realisasiPkb) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.realisasiOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.jumlahKendaraanBaru) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.jumlahLunas) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.jumlahBelumLunas) }}</td>
-                <td class="text-right">-</td>
-                <td class="text-right">-</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.taxGapPkbDanOpsen) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.taxGapPkb) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.taxGapOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.potensiPkb) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.potensiOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(revenuePerGolonganTotal()!.potensi) }}</td>
-                <td class="text-right">{{ formatPercent(revenuePerGolonganTotal()!.taxEffort) }}</td>
+                <ng-container
+                  [ngTemplateOutlet]="isPemdaSelected() ? cellsKabKota : (isProvinsiOnlySelected() ? cellsProvinsi : cellsNasional)"
+                  [ngTemplateOutletContext]="{ $implicit: total, tipe: '', zd: false }">
+                </ng-container>
               </tr>
-              <!-- Total Yearly Breakdown Rows -->
-              @if (isGolonganExpanded('Total') && revenuePerGolonganTotal()!.yearlyBreakdown && revenuePerGolonganTotal()!.yearlyBreakdown!.length > 0) {
-                @for (year of revenuePerGolonganTotal()!.yearlyBreakdown; track year.tahun) {
+              <!-- Baris Rincian per Tahun untuk Total -->
+              @if (isGolonganExpanded('Total')) {
+                @for (year of total.yearlyBreakdown ?? []; track year.tahun) {
                   <tr class="yearly-row total-yearly-row">
                     <td class="sticky-col yearly-label total-yearly-label">Tahun {{ year.tahun }}</td>
-                    <td class="text-right">{{ formatNumber(year.realisasiPkb) }}</td>
-                    <td class="text-right">{{ year.realisasiOpsenPkb > 0 ? formatNumber(year.realisasiOpsenPkb) : '-' }}</td>
-                    <td class="text-right">{{ formatNumber(year.jumlahKendaraanBaru) }}</td>
-                    <td class="text-right">{{ formatNumber(year.jumlahLunas) }}</td>
-                    <td class="text-right">{{ formatNumber(year.jumlahBelumLunas) }}</td>
-                    <td class="text-right">-</td>
-                    <td class="text-right">-</td>
-                    <td class="text-right">{{ year.taxGapPkbDanOpsen > 0 ? formatNumber(year.taxGapPkbDanOpsen) : '-' }}</td>
-                    <td class="text-right">{{ year.taxGapPkb > 0 ? formatNumber(year.taxGapPkb) : '-' }}</td>
-                    <td class="text-right">{{ year.taxGapOpsenPkb > 0 ? formatNumber(year.taxGapOpsenPkb) : '-' }}</td>
-                    <td class="text-right">{{ formatNumber(year.potensiPkb) }}</td>
-                    <td class="text-right">{{ year.potensiOpsenPkb > 0 ? formatNumber(year.potensiOpsenPkb) : '-' }}</td>
-                    <td class="text-right">{{ formatNumber(year.potensi) }}</td>
-                    <td class="text-right">{{ formatPercent(year.taxEffort) }}</td>
+                    <ng-container
+                      [ngTemplateOutlet]="isPemdaSelected() ? cellsKabKota : (isProvinsiOnlySelected() ? cellsProvinsi : cellsNasional)"
+                      [ngTemplateOutletContext]="{ $implicit: year, tipe: '', zd: true, np: true }">
+                    </ng-container>
                   </tr>
                 }
               }
@@ -251,25 +286,42 @@
         <p>Memuat data...</p>
       </div>
     } @else {
-      <div class="table-scroll-x daerah-table-scroll">
-        <table class="data-table data-table-daerah">
+      <div class="table-scroll-x daerah-table-scroll" 
+           [ngStyle]="tableScrollStyle()">
+        <table class="data-table data-table-daerah" 
+               [class.compact-table]="isFilterActive()"
+               [ngStyle]="tableStyle()">
           <thead>
             <tr>
               <th class="sticky-col">Level Wilayah</th>
               <th>Daerah</th>
-              <th class="text-right">Realisasi PKB<br><small>(a)</small></th>
+              @if (!isPemdaSelected()) {
+                <th class="text-right">Realisasi PKB<br><small>(a)</small></th>
+              }
               <th class="text-right">Realisasi Opsen PKB<br><small>(b)</small></th>
-              <th class="text-right">Jumlah Kendaraan Baru<br><small>(c)</small></th>
-              <th class="text-right">Jumlah Lunas<br><small>(d)</small></th>
-              <th class="text-right">Jumlah Belum Lunas<br><small>(e)</small></th>
-              <th class="text-right">Unit Revenue<br><small>(f)</small></th>
-              <th class="text-right">Pengali<br><small>(g)</small></th>
-              <th class="text-right">Tax Gap PKB dan Opsen PKB<br><small>(h = e × f × g)</small></th>
-              <th class="text-right">Tax Gap PKB<br><small>(i = thn &lt; 2025: h, ≥ 2025: h / 166%)</small></th>
-              <th class="text-right">Tax Gap Opsen PKB<br><small>(j = h - i)</small></th>
-              <th class="text-right">Potensi PKB<br><small>(k = a + i)</small></th>
+              @if (isNoFilterSelected()) {
+                <th class="text-right">Jumlah Kendaraan Baru<br><small>(c)</small></th>
+                <th class="text-right">Jumlah Lunas<br><small>(d)</small></th>
+                <th class="text-right">Jumlah Belum Lunas<br><small>(e)</small></th>
+                <th class="text-right">Unit Revenue<br><small>(f)</small></th>
+                <th class="text-right">Pengali<br><small>(g)</small></th>
+              }
+              @if (!isPemdaSelected()) {
+                <th class="text-right">Tax Gap PKB dan Opsen PKB<br><small>(h = e × f × g)</small></th>
+              }
+              @if (isNoFilterSelected()) {
+                <th class="text-right">Tax Gap PKB<br><small>(i = thn &lt; 2025: h, ≥ 2025: h / 166%)</small></th>
+              }
+              @if (!isProvinsiOnlySelected()) {
+                <th class="text-right">Tax Gap Opsen PKB<br><small>(j = h - i)</small></th>
+              }
+              @if (!isPemdaSelected()) {
+                <th class="text-right">Potensi PKB<br><small>(k = a + i)</small></th>
+              }
               <th class="text-right">Potensi Opsen PKB<br><small>(l = b + j)</small></th>
-              <th class="text-right">Potensi Total<br><small>(m = k + l)</small></th>
+              @if (!isPemdaSelected()) {
+                <th class="text-right">Potensi Total<br><small>(m = k + l)</small></th>
+              }
               <th class="text-right">Tax Effort<br><small>(n = (a / k) × 100%)</small></th>
             </tr>
           </thead>
@@ -278,24 +330,38 @@
               <tr>
                 <td class="sticky-col">{{ item.levelWilayah }}</td>
                 <td>{{ item.namaDaerah }}</td>
-                <td class="text-right">{{ formatNumber(item.realisasiPkb) }}</td>
+                @if (!isPemdaSelected()) {
+                  <td class="text-right">{{ formatNumber(item.realisasiPkb) }}</td>
+                }
                 <td class="text-right">{{ formatNumber(item.realisasiOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahKendaraanBaru) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahLunas) }}</td>
-                <td class="text-right">{{ formatNumber(item.jumlahBelumLunas) }}</td>
-                <td class="text-right">{{ formatNumber(item.unitRevenue) }}</td>
-                <td class="text-right">-</td>
-                <td class="text-right">{{ formatNumber(item.taxGapPkbOpsen) }}</td>
-                <td class="text-right">{{ formatNumber(item.taxGapPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.taxGapOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.potensiPkb) }}</td>
+                @if (isNoFilterSelected()) {
+                  <td class="text-right">{{ formatNumber(item.jumlahKendaraanBaru) }}</td>
+                  <td class="text-right">{{ formatNumber(item.jumlahLunas) }}</td>
+                  <td class="text-right">{{ formatNumber(item.jumlahBelumLunas) }}</td>
+                  <td class="text-right">{{ formatNumber(item.unitRevenue) }}</td>
+                  <td class="text-right">-</td>
+                }
+                @if (!isPemdaSelected()) {
+                  <td class="text-right">{{ formatNumber(item.taxGapPkbOpsen) }}</td>
+                }
+                @if (isNoFilterSelected()) {
+                  <td class="text-right">{{ formatNumber(item.taxGapPkb) }}</td>
+                }
+                @if (!isProvinsiOnlySelected()) {
+                  <td class="text-right">{{ formatNumber(item.taxGapOpsenPkb) }}</td>
+                }
+                @if (!isPemdaSelected()) {
+                  <td class="text-right">{{ formatNumber(item.potensiPkb) }}</td>
+                }
                 <td class="text-right">{{ formatNumber(item.potensiOpsenPkb) }}</td>
-                <td class="text-right">{{ formatNumber(item.potensiTotal) }}</td>
+                @if (!isPemdaSelected()) {
+                  <td class="text-right">{{ formatNumber(item.potensiTotal) }}</td>
+                }
                 <td class="text-right">{{ formatPercent(item.taxEffort) }}</td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="16" class="empty-state">Tidak ada data</td>
+                <td [attr.colspan]="isPemdaSelected() ? 6 : (isProvinsiOnlySelected() ? 9 : 16)" class="empty-state">Tidak ada data</td>
               </tr>
             }
           </tbody>

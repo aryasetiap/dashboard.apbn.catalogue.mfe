@@ -336,6 +336,11 @@ $spacing-xl: 32px;
     padding: 0;
     background: var(--keu-color-bg);
     border-radius: var(--keu-radius-md);
+    
+    // No horizontal scroll when filter is active (fewer columns)
+    &.no-scroll {
+      overflow-x: visible;
+    }
   }
   
   .loading-state {
@@ -348,6 +353,46 @@ $spacing-xl: 32px;
     border-spacing: 0;
     font-size: var(--keu-font-size-sm);
     margin: 0;
+    
+    // Compact table when filter is active - auto width to fit content
+    &.compact-table {
+      min-width: auto;
+      width: 100%;
+      table-layout: auto;
+      
+      th, td {
+        white-space: normal;
+        word-wrap: break-word;
+      }
+      
+      // Kolom Golongan: cukup selebar judulnya. Isinya pendek (ADP, B, C, ...)
+      // dan label terpanjang adalah "Tahun 2026" pada baris rincian.
+      th:first-child,
+      td:first-child {
+        width: 110px;
+        min-width: 110px;
+        max-width: 110px;
+        white-space: nowrap;
+      }
+
+      // Kolom Tipe: isinya uraian golongan, terpanjang 45 karakter
+      // ("Mobil penumpang angkutan umum sampai 1.600 cc"), jadi dibiarkan
+      // melipat ke dua baris daripada memaksa satu baris yang sangat lebar.
+      .col-tipe {
+        min-width: 200px;
+        max-width: 280px;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: break-word;
+        line-height: 1.35;
+      }
+
+      // Numeric columns fit content
+      .text-right {
+        min-width: 120px;
+        white-space: nowrap;
+      }
+    }
     
     th, td {
       padding: var(--keu-spacing-2) var(--keu-spacing-4);
@@ -364,7 +409,15 @@ $spacing-xl: 32px;
         position: sticky;
         top: 0;
         z-index: 2;
-        vertical-align: bottom;
+        // judul kolom diletakkan di tengah tinggi sel, supaya judul satu baris
+        // tidak menggantung di bawah ketika kolom lain berjudul dua-tiga baris
+        vertical-align: middle;
+        
+        // judul kolom angka dibuat rata tengah agar setiap barisnya sejajar,
+        // termasuk baris lanjutan dan kode rumus; isi selnya tetap rata kanan
+        &.text-right {
+          text-align: center;
+        }
         
         small {
           display: block;
@@ -372,6 +425,7 @@ $spacing-xl: 32px;
           opacity: 0.85;
           font-size: var(--keu-font-size-xs);
           margin-top: 2px;
+          text-align: inherit;
         }
         
         &:last-child {
@@ -743,10 +797,48 @@ $spacing-xl: 32px;
   .stats-grid { grid-template-columns: 1fr; }
 }
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// GLOBAL TABLE SCROLL STYLES - for compact/no-scroll behavior
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// No horizontal scroll when filter is active (fewer columns) - GLOBAL
+.table-scroll-x.no-scroll,
+.daerah-table-scroll.no-scroll {
+  overflow-x: visible !important;
+}
+
+// Compact table when filter is active - GLOBAL for both tables
+.data-table-golongan.compact-table,
+.data-table-daerah.compact-table {
+  min-width: auto !important;
+  width: 100% !important;
+  table-layout: auto !important;
+  
+  th, td {
+    white-space: normal;
+    word-wrap: break-word;
+  }
+  
+  .text-right {
+    min-width: 120px;
+    white-space: nowrap;
+  }
+}
+
+// Specific overrides for daerah table compact mode
+.data-table-daerah.compact-table {
+  th:nth-child(2),
+  td:nth-child(2) {
+    min-width: 200px;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+
 // Revenue PKB Per Daerah Section Styles
 .revenue-daerah-section.card {
   padding: 0 !important;
-  overflow: hidden;
+  overflow: visible;
   border-radius: var(--keu-radius-md);
   
   > .table-header {
@@ -804,9 +896,19 @@ $spacing-xl: 32px;
     background: var(--keu-color-bg);
   }
   
+  // Table styles controlled by ngStyle - do not use !important here
+  .data-table-daerah.compact-table {
+    th, td {
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+      padding: var(--keu-spacing-2) var(--keu-spacing-3);
+    }
+  }
+  
   .data-table-daerah {
     width: 100%;
-    min-width: 2200px;
+    // min-width is controlled via [ngStyle] in template based on filter state
     border-collapse: separate;
     border-spacing: 0;
     font-size: var(--keu-font-size-sm);
@@ -826,7 +928,15 @@ $spacing-xl: 32px;
         position: sticky;
         top: 0;
         z-index: 2;
-        vertical-align: bottom;
+        // judul kolom diletakkan di tengah tinggi sel, supaya judul satu baris
+        // tidak menggantung di bawah ketika kolom lain berjudul dua-tiga baris
+        vertical-align: middle;
+        
+        // judul kolom angka dibuat rata tengah agar setiap barisnya sejajar,
+        // termasuk baris lanjutan dan kode rumus; isi selnya tetap rata kanan
+        &.text-right {
+          text-align: center;
+        }
         
         small {
           display: block;
@@ -834,6 +944,7 @@ $spacing-xl: 32px;
           opacity: 0.85;
           font-size: var(--keu-font-size-xs);
           margin-top: 2px;
+          text-align: inherit;
         }
         
         &.sticky-col {

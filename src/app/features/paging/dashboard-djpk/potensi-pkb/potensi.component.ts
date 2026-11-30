@@ -140,6 +140,72 @@ export class PotensiComponent implements OnInit {
   // Track which golongan rows are expanded (by jenisKendaraan)
   expandedGolongan = signal<Set<string>>(new Set());
 
+  // Applied filter state - only updated when "Terapkan Filter" is clicked
+  appliedFilter = signal<PkbFilterState>({
+    tanggalTarik: null,
+    tahunData: null,
+    provinsi: null,
+    pemda: null,
+    bulan: null,
+    tahunAwal: 2025,
+    tahunAkhir: new Date().getFullYear(),
+    levelWilayah: null,
+  });
+
+  // Computed: determine if pemda is selected (provinsi + pemda both have values) - based on APPLIED filter
+  isPemdaSelected = computed(() => {
+    const f = this.appliedFilter();
+    const hasProvinsi = f.provinsi !== null && f.provinsi !== '';
+    const hasPemda = f.pemda !== null && f.pemda !== '';
+    return hasProvinsi && hasPemda;
+  });
+
+  // Computed: determine if only provinsi is selected (provinsi has value, pemda is empty) - based on APPLIED filter
+  isProvinsiOnlySelected = computed(() => {
+    const f = this.appliedFilter();
+    const hasProvinsi = f.provinsi !== null && f.provinsi !== '';
+    const hasPemda = f.pemda !== null && f.pemda !== '';
+    return hasProvinsi && !hasPemda;
+  });
+
+  // Computed: determine if no filter is selected (show all columns) - based on APPLIED filter
+  isNoFilterSelected = computed(() => {
+    const f = this.appliedFilter();
+    const hasProvinsi = f.provinsi !== null && f.provinsi !== '';
+    return !hasProvinsi;
+  });
+
+  // Computed: check if filter is active (provinsi or pemda selected)
+  isFilterActive = computed(() => this.isPemdaSelected() || this.isProvinsiOnlySelected());
+
+  // Computed: jumlah kolom tabel Revenue Potensi PKB per Golongan untuk state saat ini,
+  // dipakai sebagai colspan baris "Tidak ada data".
+  //   Format Kolom Kab_Kota 6, Format Kolom Provinsi 10, tanpa filter (format lama) 15.
+  golonganColumnCount = computed(() => {
+    if (this.isPemdaSelected()) return 6;
+    if (this.isProvinsiOnlySelected()) return 10;
+    return 15;
+  });
+
+  // Computed: table container style
+  tableScrollStyle = computed(() => ({
+    'overflow-x': this.isPemdaSelected() ? 'hidden' : 'auto'
+  }));
+
+  // Computed: table style
+  tableStyle = computed(() => {
+    if (this.isPemdaSelected()) {
+      // Format Kolom Kab_Kota: 6 kolom, muat di lebar kontainer
+      return { 'min-width': '100%', 'width': '100%', 'table-layout': 'fixed' };
+    } else if (this.isProvinsiOnlySelected()) {
+      // Format Kolom Provinsi: 10 kolom, mungkin perlu scroll
+      return { 'min-width': '0', 'width': 'auto', 'table-layout': 'auto' };
+    } else {
+      // Tanpa filter: format lama 15 kolom, pasti perlu scroll
+      return { 'min-width': '2200px', 'width': 'auto', 'table-layout': 'auto' };
+    }
+  });
+
   // ═══════════════════════════════════════════════════════════════════════════════
   // LIFECYCLE
   // ═══════════════════════════════════════════════════════════════════════════════
@@ -182,12 +248,16 @@ export class PotensiComponent implements OnInit {
       // Update bulanModel for ngModel binding
       this.bulanModel = defaultBulan ? defaultBulan.map(b => b.toString()) : [];
 
-      this.filter.update((current) => ({
-        ...current,
+      const initialFilter: PkbFilterState = {
+        ...this.filter(),
         tanggalTarik: defaultTanggalTarik,
         tahunData: defaultTahunData,
         bulan: defaultBulan,
-      }));
+      };
+
+      this.filter.set(initialFilter);
+      // Also set applied filter on initial load
+      this.appliedFilter.set(initialFilter);
 
       // Now load dashboard data with filter params
       this.loadDashboardData();
@@ -313,6 +383,8 @@ export class PotensiComponent implements OnInit {
   }
 
   onApplyFilter(): void {
+    // Update applied filter state when "Terapkan Filter" is clicked
+    this.appliedFilter.set({ ...this.filter() });
     this.currentPage.set(1);
     this.loadDashboardData();
   }
@@ -328,7 +400,7 @@ export class PotensiComponent implements OnInit {
     // Reset bulanModel for ngModel binding
     this.bulanModel = defaultBulan ? defaultBulan.map(b => b.toString()) : [];
     
-    this.filter.set({
+    const resetFilter: PkbFilterState = {
       tanggalTarik: this.tanggalTarikOptions().length > 0 ? this.tanggalTarikOptions()[0].value : null,
       tahunData: this.tahunDataOptions().length > 0 ? this.tahunDataOptions()[0] : null,
       provinsi: null,
@@ -337,7 +409,11 @@ export class PotensiComponent implements OnInit {
       tahunAwal: 2025,
       tahunAkhir: currentYear,
       levelWilayah: null,
-    });
+    };
+    
+    this.filter.set(resetFilter);
+    // Also reset applied filter
+    this.appliedFilter.set(resetFilter);
     this.pemdaOptions.set([]);
     this.currentPage.set(1);
     this.loadDashboardData();
@@ -378,6 +454,17 @@ export class PotensiComponent implements OnInit {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     }).format(value);
+  }
+
+  /**
+   * Format angka untuk sel tabel. Menampilkan '-' bila nilainya null/undefined, dan juga
+   * bila nol ketika `dashOnZero` aktif (dipakai pada baris rincian per tahun, supaya tahun
+   * tanpa data tidak terbaca sebagai angka nol yang sah).
+   */
+  formatCell(value: number | null | undefined, dashOnZero = false): string {
+    if (value === null || value === undefined) return '-';
+    if (dashOnZero && value === 0) return '-';
+    return this.formatNumber(value);
   }
 
   formatPercent(value: number | null | undefined): string {

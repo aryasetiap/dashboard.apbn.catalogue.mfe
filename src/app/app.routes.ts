@@ -24,7 +24,7 @@ export const routes: Routes = [
       import('./features/paging/dashboard-djpk/potensi-pkb/potensi.component').then(
         m => m.PotensiComponent,
       ),
-    // canActivate: [permissionGuard('dashboard-apbn-catalogue:potensi:view')],
+    canActivate: [permissionGuard('dashboard-apbn-catalogue:potensi:view')],
   },
   {
     path: 'kepatuhan-pkb',
@@ -32,6 +32,6 @@ export const routes: Routes = [
       import('./features/paging/dashboard-djpk/kepatuhan-pkb/kepatuhan.component').then(
         m => m.KepatuhanComponent,
       ),
-    // canActivate: [permissionGuard('dashboard-apbn-catalogue:kepatuhan:view')],
+    canActivate: [permissionGuard('dashboard-apbn-catalogue:kepatuhan:view')],
   },
 ];

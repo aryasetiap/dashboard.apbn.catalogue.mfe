@@ -111,8 +111,10 @@ interface ComparisonRow {
 
 interface RevenuePotensiGolonganBreakdownRow {
   tahun: number;
+  tipe: string | null;
   realisasiPkb: number;
   realisasiOpsenPkb: number;
+  totalRealisasi: number | null;
   potensiPkb: number;
   potensiOpsenPkb: number;
   taxGapPkbOpsen: number;
@@ -129,8 +131,10 @@ interface RevenuePotensiGolonganBreakdownRow {
 
 interface RevenuePotensiGolonganApiRow {
   jenisKendaraan: string;
+  tipe: string | null;
   realisasiPkb: number;
   realisasiOpsenPkb: number;
+  totalRealisasi: number | null;
   potensiPkb: number;
   potensiOpsenPkb: number;
   taxGapPkbOpsen: number;
@@ -374,7 +378,7 @@ export class CatalogueService {
 
   private transformV2ToChart(v2: TrenBulananChartV2): TrenBulananChart {
     const series: TrenBulananChart['series'] = [];
-    const years = Object.keys(v2.lunas || {}).sort();
+    const years = Object.keys(v2.lunas || {}).sort((a, b) => a.localeCompare(b));
 
     // For each year, create series for each category
     // Order: Lunas (bottom), Belum Lunas, Kendaraan Baru (top) - to match reference
@@ -452,8 +456,11 @@ export class CatalogueService {
       yearlyBreakdown = row.breakdown.map(breakdownRow => {
         return {
           tahun: breakdownRow.tahun,
+          tipe: breakdownRow.tipe ?? null,
           realisasiPkb: breakdownRow.realisasiPkb ?? 0,
           realisasiOpsenPkb: breakdownRow.realisasiOpsenPkb ?? 0,
+          totalRealisasi: breakdownRow.totalRealisasi
+            ?? ((breakdownRow.realisasiPkb ?? 0) + (breakdownRow.realisasiOpsenPkb ?? 0)),
           jumlahKendaraanBaru: breakdownRow.jmlKendaraanBaru ?? 0,
           jumlahLunas: breakdownRow.jmlLunas ?? 0,
           jumlahBelumLunas: breakdownRow.jmlBelumLunas ?? 0,
@@ -472,8 +479,11 @@ export class CatalogueService {
     
     const mappedRow: RevenuePotensiPerGolongan = {
       jenisKendaraan: row.jenisKendaraan,
+      tipe: row.tipe ?? null,
       realisasiPkb: row.realisasiPkb ?? 0,
       realisasiOpsenPkb: row.realisasiOpsenPkb ?? 0,
+      totalRealisasi: row.totalRealisasi
+        ?? ((row.realisasiPkb ?? 0) + (row.realisasiOpsenPkb ?? 0)),
       jumlahKendaraanBaru: row.jmlKendaraanBaru ?? 0,
       jumlahLunas: row.jmlLunas ?? 0,
       jumlahBelumLunas: row.jmlBelumLunas ?? 0,
