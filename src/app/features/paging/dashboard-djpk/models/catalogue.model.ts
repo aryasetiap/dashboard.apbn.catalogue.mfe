@@ -193,8 +193,10 @@ export interface RevenuePerGolongan {
  */
 export interface RevenuePotensiPerGolongan {
   jenisKendaraan: string;
+  tipe: string | null;            // ref_kb.uraian - kolom "Tipe" Format Kolom Excel
   realisasiPkb: number;           // (a)
   realisasiOpsenPkb: number;      // (b)
+  totalRealisasi: number;         // Total Realisasi PKB dan Opsen PKB = a + b
   jumlahKendaraanBaru: number;    // (c)
   jumlahLunas: number;            // (d)
   jumlahBelumLunas: number;       // (e)
@@ -206,14 +208,20 @@ export interface RevenuePotensiPerGolongan {
   potensiPkb: number;             // (k) = a + i
   potensiOpsenPkb: number;        // (l) = b + j
   potensi: number;                // (m) = k + l (optional, for display)
-  taxEffort: number | null;       // Tax Effort percentage (n) = (a / k) × 100%
+  // Tax Effort = realisasi / potensi. Basis tergantung filter wilayah yang aktif:
+  //   filter provinsi saja -> (a + b) / m      (Format Kolom Provinsi, kolom e / h)
+  //   filter kab/kota      -> b / l            (Format Kolom Kab_Kota, kolom c / d)
+  //   tanpa filter         -> b / l            (format lama, tidak berubah)
+  taxEffort: number | null;
   yearlyBreakdown?: RevenuePotensiPerTahun[]; // Rincian per Tahun
 }
 
 export interface RevenuePotensiPerTahun {
   tahun: number;
+  tipe: string | null;
   realisasiPkb: number;
   realisasiOpsenPkb: number;
+  totalRealisasi: number;
   jumlahKendaraanBaru: number;
   jumlahLunas: number;
   jumlahBelumLunas: number;

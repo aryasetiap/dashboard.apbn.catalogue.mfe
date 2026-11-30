@@ -178,6 +178,15 @@ export class PotensiComponent implements OnInit {
   // Computed: check if filter is active (provinsi or pemda selected)
   isFilterActive = computed(() => this.isPemdaSelected() || this.isProvinsiOnlySelected());
 
+  // Computed: jumlah kolom tabel Revenue Potensi PKB per Golongan untuk state saat ini,
+  // dipakai sebagai colspan baris "Tidak ada data".
+  //   Format Kolom Kab_Kota 6, Format Kolom Provinsi 10, tanpa filter (format lama) 15.
+  golonganColumnCount = computed(() => {
+    if (this.isPemdaSelected()) return 6;
+    if (this.isProvinsiOnlySelected()) return 10;
+    return 15;
+  });
+
   // Computed: table container style
   tableScrollStyle = computed(() => ({
     'overflow-x': this.isPemdaSelected() ? 'hidden' : 'auto'
@@ -186,13 +195,13 @@ export class PotensiComponent implements OnInit {
   // Computed: table style
   tableStyle = computed(() => {
     if (this.isPemdaSelected()) {
-      // Pemda selected: 6 columns, fit to container width
+      // Format Kolom Kab_Kota: 6 kolom, muat di lebar kontainer
       return { 'min-width': '100%', 'width': '100%', 'table-layout': 'fixed' };
     } else if (this.isProvinsiOnlySelected()) {
-      // Provinsi only: 9 columns, may need scroll
+      // Format Kolom Provinsi: 10 kolom, mungkin perlu scroll
       return { 'min-width': '0', 'width': 'auto', 'table-layout': 'auto' };
     } else {
-      // No filter: all 16 columns, force scroll
+      // Tanpa filter: format lama 15 kolom, pasti perlu scroll
       return { 'min-width': '2200px', 'width': 'auto', 'table-layout': 'auto' };
     }
   });
@@ -445,6 +454,17 @@ export class PotensiComponent implements OnInit {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     }).format(value);
+  }
+
+  /**
+   * Format angka untuk sel tabel. Menampilkan '-' bila nilainya null/undefined, dan juga
+   * bila nol ketika `dashOnZero` aktif (dipakai pada baris rincian per tahun, supaya tahun
+   * tanpa data tidak terbaca sebagai angka nol yang sah).
+   */
+  formatCell(value: number | null | undefined, dashOnZero = false): string {
+    if (value === null || value === undefined) return '-';
+    if (dashOnZero && value === 0) return '-';
+    return this.formatNumber(value);
   }
 
   formatPercent(value: number | null | undefined): string {
