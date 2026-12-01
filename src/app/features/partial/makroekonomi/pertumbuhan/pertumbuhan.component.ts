@@ -2,7 +2,9 @@ import { Component, DestroyRef, ElementRef, HostListener, InjectionToken, ViewCh
 import { KeuButtonComponent, KeuIconComponent, KeuModalComponent } from '@danarakca/keu-ui';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
 import { formatPercent } from '../inflasi/inflasi.model';
-import { GrowthData, GrowthState, normalizeQuarters, quarterLabel } from './pertumbuhan.model';
+import { GrowthData, GrowthState, normalizeQuarters, parseGrowthResponse, quarterLabel } from './pertumbuhan.model';
+import { getShellAuthContext } from '../../../../core/auth/shell-auth-context';
+import { environment } from '../../../../../environments/environment';
 
 export const PERTUMBUHAN_PREVIEW_DATA = new InjectionToken<GrowthData>('W02 development preview');
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip);
@@ -15,6 +17,7 @@ export class PertumbuhanComponent {
   readonly detailOpen = signal(false);
   private readonly destroyRef = inject(DestroyRef);
   private readonly preview = inject(PERTUMBUHAN_PREVIEW_DATA, { optional: true });
+  private request?: AbortController;
   private trend: Chart<'line'> | null = null;
   private expenditureChart: Chart<'bar'> | null = null;
   readonly data = signal<GrowthData | null>(this.preview);
@@ -23,7 +26,7 @@ export class PertumbuhanComponent {
   readonly chartView = signal<'trend' | 'expenditure'>('trend');
   readonly observations = computed(() => normalizeQuarters(this.data()?.observations ?? []));
   readonly filtered = computed(() => this.observations().slice(-this.quarters()));
-  readonly latest = computed(() => this.observations().at(-1));
+  readonly latest = computed(() => [...this.observations()].reverse().find(row => row.yoy !== null));
   readonly expenditureData = computed(() => {
     const data = this.data()?.expenditure;
     return data ? { ...data, components: data.components.map(item => ({ ...item,
@@ -61,7 +64,35 @@ export class PertumbuhanComponent {
     } });
   }
 
-  constructor() { this.destroyRef.onDestroy(() => { this.trend?.destroy(); this.expenditureChart?.destroy(); this.trend = null; this.expenditureChart = null; }); }
+  constructor() {
+    if (!this.preview) void this.load();
+    this.destroyRef.onDestroy(() => { this.request?.abort(); this.trend?.destroy(); this.expenditureChart?.destroy(); this.trend = null; this.expenditureChart = null; });
+  }
+
+  async load(): Promise<void> {
+    this.request?.abort();
+    const request = new AbortController();
+    this.request = request;
+    this.state.set('loading');
+    this.data.set(null);
+    const token = getShellAuthContext().accessToken;
+    try {
+      const response = await fetch(`${environment.apiUrl.replace(/\/+$/, '')}/makroekonomi/pertumbuhan`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit',
+      });
+      if (!response.ok) throw new Error('Request failed');
+      const body = await response.json();
+      const data = body?.success ? parseGrowthResponse(body.data) : null;
+      if (!data) throw new Error('Invalid response');
+      if (request.signal.aborted) return;
+      this.data.set(data);
+      const rows = normalizeQuarters(data.observations);
+      this.state.set(!rows.some(row => row.yoy !== null) ? 'empty' :
+        rows.some(row => row.yoy === null) || !data.expenditure || !data.expenditure.components.length || data.expenditure.components.some(component => component.yoy === null) ? 'partial' : 'ready');
+    } catch {
+      if (!request.signal.aborted) this.state.set('error');
+    }
+  }
 
   openDetails(): void {
     this.lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
