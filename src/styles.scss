@@ -3,3 +3,63 @@
 /* Import Danarakca Design System theme — includes tokens, component styles, and global resets */
 @use '@danarakca/keu-ui/src/lib/keu-ui.theme';
 
+
+.macro-selection-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:is(.inflasi, .monetary, .growth, .trade, .commodity, .market, .social, .global, .us, .stability, .global-trade) {
+  --macro-tab-bg: #e9f1f8;
+  --macro-tab-color: #174b78;
+}
+:is(.inflasi, .commodity) { --macro-tab-bg: #fff1e4; --macro-tab-color: #91400b; }
+.us { --macro-tab-bg: #fdf3df; --macro-tab-color: #805006; }
+:is(.trade, .market, .stability) { --macro-tab-bg: #e5f4f1; --macro-tab-color: #116b68; }
+
+:is(.inflasi, .monetary, .growth, .trade, .commodity, .market, .social, .global, .us, .stability, .global-trade) .keu-btn--primary-tinted:has(.macro-selection-status),
+:is(.inflasi, .monetary, .growth, .trade, .commodity, .market, .social, .global, .us, .stability, .global-trade) .keu-btn--primary-tinted:has(.macro-selection-status):hover:not(:disabled),
+:is(.inflasi, .monetary, .growth, .trade, .commodity, .market, .social, .global, .us, .stability, .global-trade) .keu-btn--primary-tinted:has(.macro-selection-status):active:not(:disabled) {
+  background: var(--macro-tab-bg);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--macro-tab-color);
+}
+:is(.inflasi, .monetary, .growth, .trade, .commodity, .market, .social, .global, .us, .stability, .global-trade) .keu-btn--primary-tinted:has(.macro-selection-status):focus-visible {
+  outline: 2px solid var(--macro-tab-color);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+
+:is(remote-dashboard-apbn-catalogue-partial-inflasi-element,
+remote-dashboard-apbn-catalogue-partial-pertumbuhan-element,
+remote-dashboard-apbn-catalogue-partial-moneter-kurs-element,
+remote-dashboard-apbn-catalogue-partial-perdagangan-indonesia-element,
+remote-dashboard-apbn-catalogue-partial-komoditas-element,
+remote-dashboard-apbn-catalogue-partial-pasar-sbn-element,
+remote-dashboard-apbn-catalogue-partial-ringkasan-makroekonomi-element,
+remote-dashboard-apbn-catalogue-partial-ketenagakerjaan-kemiskinan-element,
+remote-dashboard-apbn-catalogue-partial-ekonomi-global-element,
+remote-dashboard-apbn-catalogue-partial-moneter-as-element,
+remote-dashboard-apbn-catalogue-partial-stabilitas-keuangan-element,
+remote-dashboard-apbn-catalogue-partial-perdagangan-global-element) { display: block; width: 100%; height: 100%; min-width: 0; }
+:is(.gridster-item, gridster-item, .card, keu-card):has(> :is(remote-dashboard-apbn-catalogue-partial-inflasi-element,
+remote-dashboard-apbn-catalogue-partial-pertumbuhan-element,
+remote-dashboard-apbn-catalogue-partial-moneter-kurs-element,
+remote-dashboard-apbn-catalogue-partial-perdagangan-indonesia-element,
+remote-dashboard-apbn-catalogue-partial-komoditas-element,
+remote-dashboard-apbn-catalogue-partial-pasar-sbn-element,
+remote-dashboard-apbn-catalogue-partial-ringkasan-makroekonomi-element,
+remote-dashboard-apbn-catalogue-partial-ketenagakerjaan-kemiskinan-element,
+remote-dashboard-apbn-catalogue-partial-ekonomi-global-element,
+remote-dashboard-apbn-catalogue-partial-moneter-as-element,
+remote-dashboard-apbn-catalogue-partial-stabilitas-keuangan-element,
+remote-dashboard-apbn-catalogue-partial-perdagangan-global-element)) { padding: 0; background: transparent; border: 0; box-shadow: none; }

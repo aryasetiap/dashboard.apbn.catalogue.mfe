@@ -1,0 +1,76 @@
+:host { display: block; width: 100%; height: 100%; container-type: inline-size; }
+.summary { box-sizing: border-box; display: flex; flex-direction: column; gap: .65rem; width: 100%; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; color: #24344c; }
+.summary__header { display: flex; align-items: center; gap: .65rem; }
+.summary__icon { flex: 0 0 36px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: #1768a6; background: #e5eff9; }
+.summary h2, .summary p { margin: 0; } .summary h2 { font-size: 1rem; font-weight: 700; }
+.summary__header p, .summary__item span, .summary__item small { color: #60738e; font-size: .75rem; }
+.summary__notice { padding: .45rem .6rem; background: #f1f5f9; color: #465b78; border-radius: 6px; font-size: .75rem; }
+.summary__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.summary__item { display: block; min-width: 0; overflow-wrap: anywhere; }
+:host ::ng-deep .summary__item .keu-btn { width: 100%; height: 100%; padding: .5rem; border: 1px solid #e2e8f0; border-radius: 8px; text-align: left; white-space: normal; }
+:host ::ng-deep .summary__item .keu-btn__content { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+:host ::ng-deep .summary__item .keu-btn:focus-visible { outline: 2px solid #1768a6; outline-offset: -2px; }
+.summary__item strong { color: #1c385b; font-size: 1.1rem; }
+.summary__detail { color: #334155; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.summary__detail h3 { margin-top: 0; }
+:host ::ng-deep .summary-dialog .keu-modal__backdrop { overflow: hidden; padding: 1rem; }
+:host ::ng-deep .summary-dialog .keu-modal { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
+:host ::ng-deep .summary-dialog .keu-modal__body { overflow-y: auto; min-height: 0; }
+@container (max-width: 480px) { .summary { padding: .75rem; } .summary__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.summary__grid { gap: .5rem; }
+:host ::ng-deep .summary__item .keu-btn { min-height: 84px; padding: .65rem; background: #f7f9fc; border-color: #e1e8ef; }
+:host ::ng-deep .summary__item .keu-btn:hover { background: #eef4f8; border-color: #9db4c7; }
+:host ::ng-deep .summary__item:nth-child(3n + 1) .keu-btn { border-top: 3px solid #147c78; }
+:host ::ng-deep .summary__item:nth-child(3n + 2) .keu-btn { border-top: 3px solid #b45309; }
+:host ::ng-deep .summary__item:nth-child(3n) .keu-btn { border-top: 3px solid #a16207; }
+.summary__item strong { font-size: 1.2rem; line-height: 1.2; }
+.summary__item span, .summary__item small { line-height: 1.35; }
+@container (min-width: 850px) { .summary__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@container (max-width: 240px) { .summary__grid { grid-template-columns: 1fr; } }
+
+.summary { gap: .55rem; padding: .75rem; }
+.summary__header { gap: .55rem; }
+.summary__icon { flex-basis: 32px; width: 32px; height: 32px; border-radius: 8px; color: #08776e; background: #dcf7ef; }
+.summary h2 { font-size: .9375rem; line-height: 1.25; }
+.summary__grid { gap: .45rem; }
+:host ::ng-deep .summary__item .keu-btn { min-height: 72px; padding: .5rem .6rem; border-top-width: 1px; }
+:host ::ng-deep .summary__item:nth-child(3n + 1) .keu-btn { background: #eaf5f3; border-color: #d5ebe7; }
+:host ::ng-deep .summary__item:nth-child(3n + 2) .keu-btn { background: #edf4fc; border-color: #dce8f5; }
+:host ::ng-deep .summary__item:nth-child(3n) .keu-btn { background: #fff7e6; border-color: #f5e7c9; }
+:host ::ng-deep .summary__item .keu-btn:hover { border-color: #99b3c7; filter: brightness(.97); }
+:host ::ng-deep .summary__item .keu-btn__content { gap: .18rem; }
+.summary__item span, .summary__item small { color: #526783; font-size: .6875rem; line-height: 1.3; }
+.summary__item .summary__label { color: #344965; font-weight: 600; }
+.summary__item .summary__item-heading, .summary__item .summary__change { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary__item strong { font-size: 1.1rem; line-height: 1.15; }
+.summary__item strong small { font-size: .6875rem; }
+.summary__detail { font-size: .8125rem; line-height: 1.45; }
+.summary__dialog-icon { position: absolute; top: 16px; left: 20px; display: grid; place-items: center; width: 32px; height: 44px; color: #08776e; }
+.summary__dialog-icon::before { content: ''; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #dcf7ef; }
+.summary__dialog-icon keu-icon { position: relative; }
+.summary__detail-label, .summary__detail-value, .summary__detail-description { margin: 0; }
+.summary__detail-label { color: #526783; font-weight: 600; }
+.summary__detail-value { margin-top: .15rem; color: #173a5e; font-size: 1.375rem; font-weight: 700; }
+.summary__detail-value span { font-size: .75rem; }
+.summary__detail-description { margin-top: .55rem; color: #526783; }
+.summary__detail-list { margin: .75rem 0 0; border: 1px solid #e1e8ef; border-radius: 8px; overflow: hidden; }
+.summary__detail-list > div { display: grid; grid-template-columns: minmax(75px, .4fr) minmax(0, 1fr); gap: .6rem; padding: .45rem .6rem; background: #f7f9fc; }
+.summary__detail-list > div + div { border-top: 1px solid #e1e8ef; }
+.summary__detail-list dt { color: #60738e; }
+.summary__detail-list dd { margin: 0; font-weight: 600; }
+:host ::ng-deep .summary-dialog .keu-modal__header--dialog { display: flex; align-items: center; min-height: 44px; margin-top: 16px; padding: 0 64px; }
+:host ::ng-deep .summary-dialog .keu-modal__title { margin: 0; font-size: 1rem; }
+:host ::ng-deep .summary-dialog .keu-modal__close { top: 20px; right: 12px; width: 36px; height: 36px; }
+@container (max-width: 480px) { .summary { padding: .65rem; } }
+
+.summary { overflow: hidden; }
+.summary__header, .summary__notice { flex: 0 0 auto; }
+.summary__grid { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.summary__item { min-height: 0; container: summary-card / size; }
+:host ::ng-deep .summary__item .keu-btn { min-height: 0; overflow: hidden; }
+:host ::ng-deep .summary__item .keu-btn__content { justify-content: center; }
+.summary__item .summary__period { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container summary-card (min-height: 100px) {
+  .summary__item .summary__heading-period { display: none; }
+  .summary__item .summary__period { display: block; }
+}

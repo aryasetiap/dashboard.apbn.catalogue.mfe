@@ -1,0 +1,30 @@
+<section class="market" aria-label="Pasar keuangan dan SBN">
+  <header class="market__header"><span class="market__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Pasar Keuangan dan SBN</h2><p>Indikator pasar dan pembiayaan</p></div></header>
+  @if (state() === 'loading') { <p class="market__state" role="status">Memuat data pasar…</p> }
+  @else if (state() === 'unavailable') { <p class="market__state" role="status">Data pasar belum tersedia. Sumber data masih menunggu verifikasi.</p> }
+  @else if (state() === 'error') { <p class="market__state" role="status">Data pasar tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'empty' || !data()?.series?.length) { <p class="market__state" role="status">Tidak ada data pasar untuk ditampilkan.</p> }
+  @else {
+    @if (state() === 'partial') { <p class="market__notice" role="status">Sebagian data belum tersedia.</p> }
+    @if (state() === 'stale') { <p class="market__notice" role="status">Periode data terbaru belum tersedia.</p> }
+    <div class="market__metrics" role="group" aria-label="Pilih indikator pasar">
+      @for (item of data()?.series; track item.id) { <button type="button" class="market__metric" [class.market__metric--selected]="selectedId() === item.id" [attr.aria-pressed]="selectedId() === item.id" (click)="selectSeries(item.id)"><span class="market__metric-label">{{ item.label }}</span>
+        @if (rowsFor(item).length) { <strong>{{ displayNumber(rowsFor(item).at(-1)!.value) }} <small>{{ item.unit }}</small></strong><small>{{ displayDate(rowsFor(item).at(-1)!.date) }} · {{ item.frequency }}</small> } @else { <strong>Belum tersedia</strong> }
+      </button> }
+    </div>
+    <div class="market__controls"><h3>Tren {{ selected()?.label }}</h3><div role="group" aria-label="Periode hingga observasi terakhir"><keu-button [variant]="count() === 6 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectCount(6)">6 bulan@if (count() === 6) { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [variant]="count() === 12 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectCount(12)">12 bulan@if (count() === 12) { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div>
+    @if (rows().length) { <p class="market__caption">{{ selected()?.unit }} · {{ selected()?.frequency }}</p><div class="market__chart"><canvas #trend role="img" aria-label="Grafik indikator pasar; nilai tersedia pada detail data"></canvas></div> }
+    @else { <p class="market__empty" role="status">Seri indikator ini belum tersedia.</p> }
+    <div class="market__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
+    @if (!data()?.example) { <p class="market__source">Sumber: {{ data()?.source }}</p> }
+  }
+</section>
+<keu-modal #detailDialog class="market-dialog" [visible]="detailOpen()" title="Detail pasar dan SBN" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">
+  @if (detailOpen()) { <div class="market__detail">
+    <span class="market__dialog-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="16"></keu-icon></span>
+    <h3>{{ selected()?.label }} · {{ selected()?.unit }} · {{ selected()?.frequency }}</h3>
+    <ul>@for (row of rows(); track $index) { <li><span>{{ displayDate(row.date) }}</span><strong>{{ displayNumber(row.value) }}</strong></li> } @empty { <li>Belum ada observasi.</li> }</ul>
+    <h3>Indikator pendukung</h3><ul><li><span>Spread SBN 10Y – UST 10Y @if (spread(); as value) { · {{ displayDate(value.date) }} }</span><strong>{{ displayNumber(spread()?.value ?? null) }} bps</strong></li><li><span>Utang pemerintah · {{ displayDate(data()?.debt?.date ?? '') }}</span><strong>{{ displayNumber(data()?.debt?.value ?? null) }} {{ data()?.debt?.unit }}</strong></li></ul>
+    @if (data()?.source && !data()?.example) { <p>Sumber: {{ data()?.source }}</p> }
+  </div> }
+</keu-modal>

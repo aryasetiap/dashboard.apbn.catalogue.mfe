@@ -1,0 +1,67 @@
+:host { display: block; width: 100%; height: 100%; container-type: inline-size; }
+.commodity { box-sizing: border-box; display: flex; flex-direction: column; gap: .65rem; width: 100%; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; color: #24344c; }
+.commodity__header { display: flex; align-items: center; gap: .65rem; }
+.commodity__icon { flex: 0 0 36px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: #1768a6; background: #e5eff9; }
+.commodity h2, .commodity h3, .commodity p { margin: 0; }
+.commodity h2 { font-size: 1rem; font-weight: 700; }
+.commodity h3 { font-size: .8125rem; }
+.commodity__header p, .commodity__caption, .commodity__source, .commodity__metric small { color: #60738e; font-size: .75rem; }
+.commodity__notice { padding: .45rem .6rem; background: #f1f5f9; color: #465b78; border-radius: 6px; font-size: .75rem; }
+.commodity__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.commodity__metric { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; min-width: 0; }
+.commodity__metric strong { color: #1c385b; font-size: 1rem; overflow-wrap: anywhere; }
+.commodity__controls { display: flex; align-items: center; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+.commodity__controls > div { display: flex; gap: .25rem; flex-wrap: wrap; }
+.commodity__chart { position: relative; flex: 1 0 150px; min-height: 150px; }
+.commodity__empty, .commodity__values { color: #465b78; font-size: .75rem; }
+.commodity__values summary { cursor: pointer; }
+.commodity__values p { margin-top: .5rem; font-weight: 600; }
+.commodity__values ul { columns: 2; padding-left: 1rem; }
+.commodity__state { margin: auto !important; max-width: 28rem; text-align: center; color: #60738e; font-size: .875rem; }
+summary:focus-visible { outline: 2px solid #1768a6; outline-offset: 2px; }
+@container (max-width: 400px) { .commodity { padding: .75rem; } .commodity__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .commodity__values ul { columns: 1; } }
+.commodity__icon { background: #fdf3df; color: #8c5808; }
+.commodity__metrics { gap: .45rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.commodity__metric { padding: .5rem; border: 1px solid #e1e8ef; border-radius: 6px; background: #f8fafc; overflow-wrap: anywhere; }
+.commodity__metric--selected { border-color: #a16207; background: #fff8e9; box-shadow: inset 0 3px #a16207; }
+:host ::ng-deep .commodity__metric .keu-btn { padding: .25rem 0; white-space: normal; text-align: left; }
+.commodity__metric strong { line-height: 1.25; }
+@container (max-width: 240px) { .commodity__metrics { grid-template-columns: 1fr; } }
+.commodity { gap: .45rem; padding: .75rem; }
+.commodity__header { gap: .55rem; }
+.commodity__icon { flex-basis: 32px; width: 32px; height: 32px; border-radius: 8px; }
+.commodity h2 { font-size: .9375rem; line-height: 1.25; }
+.commodity__metric { gap: .1rem; padding: .4rem .5rem; border-color: transparent; border-radius: 8px; background: #f3f6fa; text-align: left; font: inherit; cursor: pointer; }
+.commodity__metric-label { color: #314866; font-size: .75rem; font-weight: 700; }
+.commodity__metric:focus-visible { outline: 2px solid #805006; outline-offset: 2px; }
+.commodity__metric { border-color: transparent; border-left: 2px solid transparent; }
+.commodity__metric:nth-child(3n + 1) { background: #eaf5f3; }
+.commodity__metric:nth-child(3n + 2) { background: #edf4fc; }
+.commodity__metric:nth-child(3n) { background: #fff7e6; }
+.commodity__metric--selected { border-left-color: #6597ad; box-shadow: none; }
+.commodity__metric:hover { filter: brightness(.97); }
+.commodity__chart { flex: 1 1 105px; min-height: 105px; }
+.commodity__footer { display: flex; justify-content: flex-end; }
+.commodity .macro-selection-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+:host ::ng-deep .commodity .keu-btn--primary-tinted,
+:host ::ng-deep .commodity .keu-btn--primary-tinted:hover:not(:disabled),
+:host ::ng-deep .commodity .keu-btn--primary-tinted:active:not(:disabled) { background: #fff1d5; color: #805006; border-color: transparent; box-shadow: none; }
+:host ::ng-deep .commodity .keu-btn:focus-visible { outline: 2px solid #805006; outline-offset: 2px; box-shadow: none; }
+.commodity__detail { color: #334155; font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.commodity__detail h3 { margin: .75rem 0 .4rem; font-size: .8125rem; }
+.commodity__detail p { margin: .4rem 0; }
+.commodity__detail ul { list-style: none; margin: .6rem 0; padding: 0; border: 1px solid #e1e8ef; border-radius: 8px; overflow: hidden; }
+.commodity__detail li { display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: .45rem .6rem; }
+.commodity__detail li + li { border-top: 1px solid #e1e8ef; }
+.commodity__dialog-icon { position: absolute; top: 16px; left: 20px; display: grid; place-items: center; width: 32px; height: 44px; color: #805006; }
+.commodity__dialog-icon::before { content: ''; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #fdf3df; }
+.commodity__dialog-icon keu-icon { position: relative; }
+:host ::ng-deep .commodity-dialog .keu-modal__backdrop { overflow: hidden; padding: 1rem; }
+:host ::ng-deep .commodity-dialog .keu-modal { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
+:host ::ng-deep .commodity-dialog .keu-modal__body { overflow-y: auto; min-height: 0; }
+:host ::ng-deep .commodity-dialog .keu-modal__header--dialog { display: flex; align-items: center; min-height: 44px; margin-top: 16px; padding: 0 64px; }
+:host ::ng-deep .commodity-dialog .keu-modal__title { margin: 0; font-size: 1rem; }
+:host ::ng-deep .commodity-dialog .keu-modal__close { top: 20px; right: 12px; width: 36px; height: 36px; }
+@container (max-width: 750px) { .commodity__metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 400px) { .commodity { gap: .3rem; padding: .65rem; } .commodity__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; } .commodity__metric { padding: .3rem .4rem; } .commodity__chart { min-height: 90px; } }
+@container (max-width: 240px) { .commodity__metrics { grid-template-columns: 1fr; } }

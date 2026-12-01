@@ -1,0 +1,41 @@
+<section class="growth" aria-label="Pertumbuhan ekonomi Indonesia">
+  <header class="growth__header">
+    <span class="growth__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span>
+    <div><h2>Pertumbuhan Ekonomi Indonesia</h2><p>Produk domestik bruto riil</p></div>
+  </header>
+  @if (state() === 'loading') { <p class="growth__state" role="status">Memuat data pertumbuhan ekonomi…</p> }
+  @else if (state() === 'unavailable') { <p class="growth__state" role="status">Data pertumbuhan ekonomi belum tersedia. Sumber data masih menunggu verifikasi.</p> }
+  @else if (state() === 'error') { <p class="growth__state" role="status">Data pertumbuhan ekonomi tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'empty' || !observations().length) { <p class="growth__state" role="status">Tidak ada data pertumbuhan untuk periode ini.</p> }
+  @else {
+    @if (state() === 'partial') { <p class="growth__notice" role="status">Sebagian data belum tersedia.</p> }
+    @if (state() === 'stale') { <p class="growth__notice" role="status">Data terakhir tersimpan; periode terbaru belum tersedia.</p> }
+    <div class="growth__metric"><span>Pertumbuhan PDB riil (YoY)</span><strong>{{ formatPercent(latest()?.yoy ?? null) }}</strong><small>{{ latest() ? quarterLabel(latest()!.period) : '—' }}</small></div>
+    <div class="growth__chart-header"><h3>Grafik</h3><div role="group" aria-label="Pilih grafik">
+      <keu-button [variant]="chartView() === 'trend' ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="chartView.set('trend')">Pertumbuhan@if (chartView() === 'trend') { <span class="macro-selection-status"> dipilih</span> }</keu-button>
+      <keu-button [variant]="chartView() === 'expenditure' ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="chartView.set('expenditure')">Pengeluaran@if (chartView() === 'expenditure') { <span class="macro-selection-status"> dipilih</span> }</keu-button>
+    </div></div>
+    @if (chartView() === 'trend') {
+    <div class="growth__chart-header"><h3>Tren pertumbuhan triwulanan</h3><div role="group" aria-label="Rentang periode">
+      <keu-button [variant]="quarters() === 4 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectQuarters(4)">4 triwulan@if (quarters() === 4) { <span class="macro-selection-status"> dipilih</span> }</keu-button>
+      <keu-button [variant]="quarters() === 8 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectQuarters(8)">8 triwulan@if (quarters() === 8) { <span class="macro-selection-status"> dipilih</span> }</keu-button>
+    </div></div>
+    <div class="growth__trend"><canvas #trend role="img" aria-label="Grafik pertumbuhan PDB riil YoY; data tersedia pada rincian"></canvas></div>
+    } @else {
+    <div class="growth__section"><h3>Komponen pengeluaran</h3><p>Pertumbuhan riil YoY · {{ expenditureData() ? quarterLabel(expenditureData()!.period) : '—' }}</p></div>
+    @if (expenditureData()?.components?.length) {
+      <div class="growth__bars"><canvas #expenditure role="img" aria-label="Grafik pertumbuhan komponen pengeluaran YoY; data tersedia pada rincian"></canvas></div>
+    } @else { <p class="growth__empty">Data komponen pengeluaran belum tersedia.</p> }
+    }
+    <div class="growth__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
+    @if (!data()?.example) { <p class="growth__source">Sumber: {{ data()?.source }}</p> }
+  }
+</section>
+<keu-modal #detailDialog class="growth-dialog" [visible]="detailOpen()" title="Detail pertumbuhan" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">
+  @if (detailOpen()) { <div class="growth__detail">
+    <span class="growth__dialog-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="16"></keu-icon></span>
+    <h3>Pertumbuhan PDB riil YoY</h3><ul>@for (row of filtered(); track row.period) { <li><span>{{ quarterLabel(row.period) }}</span><strong>{{ formatPercent(row.yoy) }}</strong></li> }</ul>
+    @if (expenditureData(); as expenditure) { <h3>Komponen pengeluaran YoY · {{ quarterLabel(expenditure.period) }}</h3><ul>@for (item of expenditure.components; track $index) { <li><span>{{ item.label }}</span><strong>{{ formatPercent(item.yoy) }}</strong></li> }</ul> }
+    @if (data()?.source && !data()?.example) { <p>Sumber: {{ data()?.source }}</p> }
+  </div> }
+</keu-modal>

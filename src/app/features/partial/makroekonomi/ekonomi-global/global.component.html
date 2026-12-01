@@ -1,0 +1,25 @@
+<section class="global" aria-label="Ekonomi global dan outlook">
+  <header class="global__header"><span class="global__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Ekonomi Global dan Outlook</h2><p>Perbandingan indikator tahunan</p></div></header>
+  @if (state() === 'loading') { <p class="global__state" role="status">Memuat data ekonomi global…</p> }
+  @else if (state() === 'unavailable') { <p class="global__state" role="status">Data ekonomi global belum tersedia. Sumber data masih menunggu verifikasi.</p> }
+  @else if (state() === 'error') { <p class="global__state" role="status">Data ekonomi global tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'empty' || !data()?.observations?.length) { <p class="global__state" role="status">Tidak ada data ekonomi global untuk ditampilkan.</p> }
+  @else {
+    @if (state() === 'partial') { <p class="global__notice" role="status">Sebagian data belum tersedia.</p> }
+    @if (state() === 'stale') { <p class="global__notice" role="status">Periode terbaru belum tersedia.</p> }
+    <div class="global__filters"><span>Negara</span><div role="group" aria-label="Pilih negara"><keu-button [variant]="country() === 'Semua' ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectCountry('Semua')">Semua@if (country() === 'Semua') { <span class="macro-selection-status"> dipilih</span> }</keu-button>@for (item of countries; track item) { <keu-button [variant]="country() === item ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectCountry(item)">{{ item }}@if (country() === item) { <span class="macro-selection-status"> dipilih</span> }</keu-button> }</div></div>
+    <div class="global__filters"><span>Tahun</span><div role="group" aria-label="Pilih tahun">@for (item of [2024, 2025, 2026]; track item) { <keu-button [variant]="year() === item ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectYear(item)">{{ item }}@if (year() === item) { <span class="macro-selection-status"> dipilih</span> }</keu-button> }</div></div>
+    <div class="global__filters"><span>Indikator grafik</span><div role="group" aria-label="Pilih indikator">@for (item of metrics; track item.id) { <keu-button [variant]="metric() === item.id ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMetric(item.id)">{{ item.label }}@if (metric() === item.id) { <span class="macro-selection-status"> dipilih</span> }</keu-button> }</div></div>
+    <h3>Perbandingan {{ selectedMetric().label }} · {{ year() }}</h3><p class="global__caption">{{ selectedMetric().unit }} · biru: aktual · jingga: estimasi · biru muda: proyeksi</p>
+    <div class="global__chart"><canvas #comparisonChart role="img" aria-label="Grafik perbandingan negara; nilai dan status tersedia pada tabel dan rincian"></canvas></div>
+    <div class="global__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
+    @if (!data()?.example) { <p class="global__source">Sumber: {{ data()?.source }} · Data IMF dan OECD belum tersedia</p> }
+  }
+</section>
+<keu-modal #detailDialog class="global-dialog" [visible]="detailOpen()" title="Detail ekonomi global" icon="none" variant="dialog" width="min(620px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">
+  @if (detailOpen()) { <div class="global__detail"><span class="global__dialog-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="16"></keu-icon></span>
+    <h3>Indikator · {{ year() }}</h3><ul>@for (item of tableRows(); track $index) { <li><span>{{ item.country }} · {{ item.indicator }}</span><strong>{{ item.value }}</strong></li> } @empty { <li>Belum ada data.</li> }</ul>
+    <h3>Riwayat {{ selectedMetric().label }}</h3><ul>@for (item of history(); track $index) { <li><span>{{ item.country }} · {{ item.year }}</span><strong>{{ globalValue(item.row?.value) }} {{ selectedMetric().unit }}@if (item.row?.value != null) { · {{ item.row?.status }} · {{ data()?.example ? '2026' : item.row?.vintage || 'vintage belum tersedia' }} }</strong></li> } @empty { <li>Belum ada data.</li> }</ul>
+    @if (data()?.source && !data()?.example) { <p>Sumber: {{ data()?.source }}</p> }
+  </div> }
+</keu-modal>

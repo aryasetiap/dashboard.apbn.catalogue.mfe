@@ -13,3 +13,18 @@ export {
   defineRemoteDashboardApbnCataloguePartialPosturApbnElement,
   defineRemoteDashboardApbnCataloguePartialAsumsiApbnElement,
 } from './partial-elements';
+
+export {
+  defineRemoteDashboardApbnCataloguePartialInflasiElement,
+  defineRemoteDashboardApbnCataloguePartialPertumbuhanElement,
+  defineRemoteDashboardApbnCataloguePartialMoneterKursElement,
+  defineRemoteDashboardApbnCataloguePartialPerdaganganIndonesiaElement,
+  defineRemoteDashboardApbnCataloguePartialKomoditasElement,
+  defineRemoteDashboardApbnCataloguePartialPasarSbnElement,
+  defineRemoteDashboardApbnCataloguePartialRingkasanMakroekonomiElement,
+  defineRemoteDashboardApbnCataloguePartialKetenagakerjaanKemiskinanElement,
+  defineRemoteDashboardApbnCataloguePartialEkonomiGlobalElement,
+  defineRemoteDashboardApbnCataloguePartialMoneterAsElement,
+  defineRemoteDashboardApbnCataloguePartialStabilitasKeuanganElement,
+  defineRemoteDashboardApbnCataloguePartialPerdaganganGlobalElement,
+} from './partial-elements';
