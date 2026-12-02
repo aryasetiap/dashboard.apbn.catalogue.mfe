@@ -162,7 +162,10 @@ interface RevenuePotensiGolonganApiResponse {
 @Injectable({ providedIn: 'root' })
 export class CatalogueService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = (environment.apiUrl || '/api').replace(/\/+$/, '');
+  /** Getter, not a field: do not re-freeze what environment.apiUrl resolves lazily. */
+  private get apiUrl(): string {
+    return (environment.apiUrl || '/api').replace(/\/+$/, '');
+  }
 
   readonly isLoading = signal(false);
   readonly isLoadingStats = signal(false);
