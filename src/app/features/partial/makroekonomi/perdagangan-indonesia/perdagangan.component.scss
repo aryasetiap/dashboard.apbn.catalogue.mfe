@@ -1,0 +1,60 @@
+:host { display: block; width: 100%; height: 100%; container-type: inline-size; }
+.trade { box-sizing: border-box; display: flex; flex-direction: column; gap: .65rem; width: 100%; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; color: #24344c; }
+.trade__header { display: flex; align-items: center; gap: .65rem; }
+.trade__icon { flex: 0 0 36px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: #1768a6; background: #e5eff9; }
+.trade h2, .trade h3, .trade p { margin: 0; }
+.trade h2 { font-size: 1rem; font-weight: 700; }
+.trade h3 { font-size: .8125rem; }
+.trade__header p, .trade__caption, .trade__source, .trade__metrics span, .trade__metrics small { color: #60738e; font-size: .75rem; }
+.trade__notice { padding: .45rem .6rem; background: #f1f5f9; color: #465b78; border-radius: 6px; font-size: .75rem; }
+.trade__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.trade__metrics > div { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.trade__metrics strong { color: #1c385b; font-size: 1.2rem; }
+.trade__controls { display: flex; align-items: center; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+.trade__controls > div { display: flex; gap: .25rem; flex-wrap: wrap; }
+.trade__chart { position: relative; flex: 1 0 150px; min-height: 150px; }
+.trade__chart--line { flex-basis: 115px; min-height: 115px; }
+.trade__values { color: #465b78; font-size: .75rem; }
+.trade__values summary { cursor: pointer; }
+.trade__values p { margin-top: .5rem; font-weight: 600; }
+.trade__values ul { padding-left: 1rem; }
+.trade__state { margin: auto !important; max-width: 28rem; text-align: center; color: #60738e; font-size: .875rem; }
+summary:focus-visible { outline: 2px solid #1768a6; outline-offset: 2px; }
+@container (max-width: 400px) { .trade { padding: .75rem; } .trade__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.trade__icon { background: #e5f4f1; color: #116b68; }
+.trade__metrics > div { padding: .55rem; border-radius: 6px; background: #f0f8f7; border-top: 3px solid #147c78; overflow-wrap: anywhere; }
+.trade__metrics > div:nth-child(2) { background: #fff7ed; border-color: #b45309; }
+.trade__metrics > div:nth-child(3) { background: #eff5fa; border-color: #1768a6; }
+.trade__metrics strong { line-height: 1.25; }
+.trade__chart { flex-basis: 135px; min-height: 135px; }
+@container (max-width: 240px) { .trade__metrics { grid-template-columns: 1fr; } }
+.trade { gap: .45rem; padding: .75rem; }
+.trade__header { gap: .55rem; }
+.trade__icon { flex-basis: 32px; width: 32px; height: 32px; border-radius: 8px; }
+.trade h2 { font-size: .9375rem; line-height: 1.25; }
+.trade__metrics { gap: .45rem; }
+.trade__metrics > div { padding: .5rem .6rem; border-radius: 8px; border-top-width: 1px; }
+.trade__metrics strong { font-size: 1.125rem; }
+.trade__chart { flex: 1 1 115px; min-height: 115px; }
+.trade__chart--line { flex: 1 1 105px; min-height: 105px; }
+.trade__footer { display: flex; justify-content: flex-end; }
+.trade__controls .macro-selection-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+:host ::ng-deep .trade__controls .keu-btn--primary-tinted,
+:host ::ng-deep .trade__controls .keu-btn--primary-tinted:hover:not(:disabled),
+:host ::ng-deep .trade__controls .keu-btn--primary-tinted:active:not(:disabled) { background: #e5f4f1; color: #116b68; border-color: transparent; box-shadow: none; }
+:host ::ng-deep .trade__controls .keu-btn--primary-tinted:focus-visible { outline: 2px solid #116b68; outline-offset: 2px; box-shadow: none; }
+.trade__detail { color: #334155; font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.trade__detail h3 { margin: .75rem 0 .4rem; font-size: .8125rem; }
+.trade__detail ul { list-style: none; margin: 0 0 .6rem; padding: 0; border: 1px solid #e1e8ef; border-radius: 8px; overflow: hidden; }
+.trade__detail li { display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: .45rem .6rem; }
+.trade__detail li + li { border-top: 1px solid #e1e8ef; }
+.trade__dialog-icon { position: absolute; top: 16px; left: 20px; display: grid; place-items: center; width: 32px; height: 44px; color: #116b68; }
+.trade__dialog-icon::before { content: ''; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #e5f4f1; }
+.trade__dialog-icon keu-icon { position: relative; }
+:host ::ng-deep .trade-dialog .keu-modal__backdrop { overflow: hidden; padding: 1rem; }
+:host ::ng-deep .trade-dialog .keu-modal { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
+:host ::ng-deep .trade-dialog .keu-modal__body { overflow-y: auto; min-height: 0; }
+:host ::ng-deep .trade-dialog .keu-modal__header--dialog { display: flex; align-items: center; min-height: 44px; margin-top: 16px; padding: 0 64px; }
+:host ::ng-deep .trade-dialog .keu-modal__title { margin: 0; font-size: 1rem; }
+:host ::ng-deep .trade-dialog .keu-modal__close { top: 20px; right: 12px; width: 36px; height: 36px; }
+@container (max-width: 400px) { .trade { gap: .3rem; padding: .65rem; } .trade__metrics { gap: .3rem; } .trade__metrics > div { padding: .35rem; } .trade__chart { min-height: 95px; } }

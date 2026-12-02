@@ -1,0 +1,33 @@
+<section class="inflasi" aria-label="Inflasi Indonesia">
+  <header class="inflasi__header">
+    <span class="inflasi__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span>
+    <div><h2>Inflasi Indonesia</h2><p>Indeks harga konsumen</p></div>
+  </header>
+  @if (state() === 'loading') { <p class="inflasi__state" role="status">Memuat data inflasi…</p> }
+  @else if (state() === 'unavailable') { <p class="inflasi__state" role="status">Data inflasi belum tersedia. Sumber data masih menunggu verifikasi.</p> }
+  @else if (state() === 'error') { <p class="inflasi__state" role="status">Data inflasi tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'empty' || !observations().length) { <p class="inflasi__state" role="status">Tidak ada data inflasi untuk periode ini.</p> }
+  @else {
+    @if (state() === 'partial') { <p class="inflasi__notice" role="status">Sebagian data belum tersedia.</p> }
+    @if (state() === 'stale') { <p class="inflasi__notice" role="status">Data terakhir tersimpan; periode terbaru belum tersedia.</p> }
+    <div class="inflasi__metrics">
+      <div><span class="inflasi__metric-heading">Inflasi tahunan (YoY)<span class="inflasi__heading-period"> | {{ latest() ? formatPeriod(latest()!.period) : '—' }}</span></span><strong>{{ formatPercent(latest()?.yoy ?? null) }}</strong><small class="inflasi__period">{{ latest() ? formatPeriod(latest()!.period) : '—' }}</small><small [attr.aria-label]="'Perubahan dibanding bulan lalu: ' + yoyChange().replace(' pp', ' poin persentase')">{{ yoyChange() }} vs bulan lalu</small></div>
+      <div><span class="inflasi__metric-heading">Inflasi bulanan (MoM)<span class="inflasi__heading-period"> | {{ latest() ? formatPeriod(latest()!.period) : '—' }}</span></span><strong>{{ formatPercent(latest()?.mom ?? null) }}</strong><small class="inflasi__period">{{ latest() ? formatPeriod(latest()!.period) : '—' }}</small><small [attr.aria-label]="'Perubahan dibanding bulan lalu: ' + momChange().replace(' pp', ' poin persentase')">{{ momChange() }} vs bulan lalu</small></div>
+    </div>
+    <div class="inflasi__chart-header"><h3>Tren inflasi tahunan</h3><div role="group" aria-label="Rentang periode">
+      <keu-button [variant]="months() === 6 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMonths(6)">6 bulan@if (months() === 6) { <span class="macro-selection-status"> dipilih</span> }</keu-button>
+      <keu-button [variant]="months() === 12 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMonths(12)">12 bulan@if (months() === 12) { <span class="macro-selection-status"> dipilih</span> }</keu-button>
+    </div></div>
+    <div class="inflasi__chart"><canvas #chart role="img" aria-label="Grafik inflasi tahunan; data tersedia pada detail data"></canvas></div>
+    <div class="inflasi__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
+    @if (!data()?.example) { <p class="inflasi__source">Sumber: {{ data()?.source }}</p> }
+  }
+</section>
+<keu-modal #detailDialog class="inflasi-dialog" [visible]="detailOpen()" title="Detail inflasi" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">
+  @if (detailOpen()) { <div class="inflasi__detail">
+    <span class="inflasi__dialog-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="16"></keu-icon></span>
+    <p class="inflasi__detail-caption">Inflasi tahunan dan bulanan · {{ months() }} bulan terakhir</p>
+    <ul>@for (row of filtered(); track row.period) { <li><strong>{{ formatPeriod(row.period) }}</strong><span>YoY {{ formatPercent(row.yoy) }}</span><span>MoM {{ formatPercent(row.mom) }}</span></li> } @empty { <li>Data belum tersedia.</li> }</ul>
+    @if (data()?.source && !data()?.example) { <p class="inflasi__detail-caption">Sumber: {{ data()?.source }}</p> }
+  </div> }
+</keu-modal>

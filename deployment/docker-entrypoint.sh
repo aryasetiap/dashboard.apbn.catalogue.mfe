@@ -10,11 +10,18 @@ set -e
 
 echo "🚀 Starting Dashboard APBN Catalogue MFE..."
 
-# Set default values if not provided
-export DASHBOARD_APBN_CATALOGUE_API_URL=${DASHBOARD_APBN_CATALOGUE_API_URL:-http://localhost:5000}
+# Deliberately NO default: an unset variable must produce an empty value in
+# env.js so the app falls through to the demo URL baked into environment.ts.
+# Writing a placeholder here (it used to be http://localhost:5000) would be
+# picked up as real configuration and shadow that fallback.
+export DASHBOARD_APBN_CATALOGUE_API_URL=${DASHBOARD_APBN_CATALOGUE_API_URL:-}
 
 echo "📝 Generating runtime configuration..."
-echo "   DASHBOARD_APBN_CATALOGUE_API_URL: $DASHBOARD_APBN_CATALOGUE_API_URL"
+if [ -n "$DASHBOARD_APBN_CATALOGUE_API_URL" ]; then
+  echo "   DASHBOARD_APBN_CATALOGUE_API_URL: $DASHBOARD_APBN_CATALOGUE_API_URL"
+else
+  echo "   DASHBOARD_APBN_CATALOGUE_API_URL: (not set — using the demo URL from the build)"
+fi
 
 # Generate env.js from template
 envsubst < /etc/nginx/env.template.js > /usr/share/nginx/html/env.js

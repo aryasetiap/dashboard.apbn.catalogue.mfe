@@ -28,6 +28,66 @@
       "elementTag": "remote-dashboard-apbn-catalogue-partial-asumsi-apbn-element",
       "defineExport": "defineRemoteDashboardApbnCataloguePartialAsumsiApbnElement",
       "description": "Asumsi APBN table widget."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-inflasi-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialInflasiElement",
+      "description": "Inflasi Indonesia prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-pertumbuhan-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialPertumbuhanElement",
+      "description": "Pertumbuhan Ekonomi Indonesia prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-moneter-kurs-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialMoneterKursElement",
+      "description": "Moneter dan Nilai Tukar prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-perdagangan-indonesia-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialPerdaganganIndonesiaElement",
+      "description": "Perdagangan Indonesia prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-komoditas-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialKomoditasElement",
+      "description": "Harga Komoditas Strategis prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-pasar-sbn-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialPasarSbnElement",
+      "description": "Pasar Keuangan dan SBN prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-ringkasan-makroekonomi-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialRingkasanMakroekonomiElement",
+      "description": "Ringkasan Indikator Makroekonomi prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-ketenagakerjaan-kemiskinan-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialKetenagakerjaanKemiskinanElement",
+      "description": "Ketenagakerjaan dan Kemiskinan prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-ekonomi-global-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialEkonomiGlobalElement",
+      "description": "Ekonomi Global dan Outlook prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-moneter-as-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialMoneterAsElement",
+      "description": "Moneter AS dan Pasar Global prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-stabilitas-keuangan-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialStabilitasKeuanganElement",
+      "description": "Stabilitas Sektor Keuangan prototype; live data is not yet integrated."
+    },
+    {
+      "elementTag": "remote-dashboard-apbn-catalogue-partial-perdagangan-global-element",
+      "defineExport": "defineRemoteDashboardApbnCataloguePartialPerdaganganGlobalElement",
+      "description": "Perdagangan Global prototype; live data is not yet integrated."
     }
   ],
   "name": "Dashboard APBN Catalogue",

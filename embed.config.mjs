@@ -40,5 +40,54 @@ export default defineEmbed({
       elementTag: 'remote-dashboard-apbn-catalogue-partial-asumsi-apbn-element',
       description: 'Asumsi APBN table widget.',
     },
+
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-inflasi-element',
+      description: 'Inflasi Indonesia prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-pertumbuhan-element',
+      description: 'Pertumbuhan Ekonomi Indonesia prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-moneter-kurs-element',
+      description: 'Moneter dan Nilai Tukar prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-perdagangan-indonesia-element',
+      description: 'Perdagangan Indonesia prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-komoditas-element',
+      description: 'Harga Komoditas Strategis prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-pasar-sbn-element',
+      description: 'Pasar Keuangan dan SBN prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-ringkasan-makroekonomi-element',
+      description: 'Ringkasan Indikator Makroekonomi prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-ketenagakerjaan-kemiskinan-element',
+      description: 'Ketenagakerjaan dan Kemiskinan prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-ekonomi-global-element',
+      description: 'Ekonomi Global dan Outlook prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-moneter-as-element',
+      description: 'Moneter AS dan Pasar Global prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-stabilitas-keuangan-element',
+      description: 'Stabilitas Sektor Keuangan prototype; live data is not yet integrated.',
+    },
+    {
+      elementTag: 'remote-dashboard-apbn-catalogue-partial-perdagangan-global-element',
+      description: 'Perdagangan Global prototype; live data is not yet integrated.',
+    },
   ],
 });

@@ -1,0 +1,55 @@
+:host { display: block; width: 100%; height: 100%; container-type: inline-size; }
+.social { box-sizing: border-box; display: flex; flex-direction: column; gap: .65rem; width: 100%; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; color: #24344c; }
+.social__header { display: flex; align-items: center; gap: .65rem; }
+.social__icon { flex: 0 0 36px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: #1768a6; background: #e5eff9; }
+.social h2, .social h3, .social p { margin: 0; } .social h2 { font-size: 1rem; font-weight: 700; } .social h3 { font-size: .8125rem; }
+.social__header p, .social__source, .social__series p { color: #60738e; font-size: .75rem; }
+.social__notice { padding: .45rem .6rem; background: #f1f5f9; color: #465b78; border-radius: 6px; font-size: .75rem; }
+.social__controls { display: flex; align-items: center; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+.social__controls > div { display: flex; gap: .25rem; flex-wrap: wrap; }
+.social__series { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.social__series strong { color: #1c385b; font-size: 1.2rem; }
+.social__chart { position: relative; height: 120px; min-height: 120px; }
+.social__values { color: #465b78; font-size: .75rem; } .social__values summary { cursor: pointer; } .social__values p { margin-top: .5rem; font-weight: 600; } .social__values ul { columns: 2; padding-left: 1rem; }
+.social__state { margin: auto !important; max-width: 28rem; text-align: center; color: #60738e; font-size: .875rem; }
+summary:focus-visible { outline: 2px solid #1768a6; outline-offset: 2px; }
+@container (max-width: 400px) { .social { padding: .75rem; } .social__values ul { columns: 1; } }
+
+.social__icon { background: #e4f3f1; color: #116b68; }
+.social__series { padding: .65rem; border: 1px solid #dfe8ef; border-top: 3px solid #1768a6; border-radius: 6px; background: #f8fafc; }
+.social__series + .social__series { border-top-color: #a16207; background: #fffbf2; }
+.social__series strong { line-height: 1.2; }
+.social { gap: .45rem; padding: .75rem; }
+.social__header { gap: .55rem; }
+.social__icon { flex-basis: 32px; width: 32px; height: 32px; border-radius: 8px; }
+.social h2 { font-size: .9375rem; line-height: 1.25; }
+.social__metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.social__metric { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; min-width: 0; padding: .4rem .5rem; border: 1px solid transparent; border-left: 2px solid transparent; border-radius: 8px; background: #edf4fc; color: #314866; font: inherit; text-align: left; cursor: pointer; }
+.social__metric + .social__metric { background: #fff7e6; }
+.social__metric span, .social__metric small { font-size: .75rem; }
+.social__metric strong { color: #1c385b; font-size: 1.125rem; }
+.social__metric--selected { border-left-color: #6597ad; }
+.social__metric:focus-visible { outline: 2px solid #1768a6; outline-offset: 2px; }
+.social__chart { flex: 1 1 105px; height: auto; min-height: 105px; }
+.social__footer { display: flex; justify-content: flex-end; }
+.social .macro-selection-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+:host ::ng-deep .social__controls .keu-btn--primary-tinted,
+:host ::ng-deep .social__controls .keu-btn--primary-tinted:hover:not(:disabled),
+:host ::ng-deep .social__controls .keu-btn--primary-tinted:active:not(:disabled) { background: #e9f1f8; color: #174b78; border-color: transparent; box-shadow: none; }
+:host ::ng-deep .social__controls .keu-btn:focus-visible { outline: 2px solid #174b78; outline-offset: 2px; box-shadow: none; }
+.social__detail { color: #334155; font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.social__detail h3 { margin: .75rem 0 .4rem; font-size: .8125rem; }
+.social__detail ul { list-style: none; margin: .6rem 0; padding: 0; border: 1px solid #e1e8ef; border-radius: 8px; overflow: hidden; }
+.social__detail li { display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: .45rem .6rem; }
+.social__detail li + li { border-top: 1px solid #e1e8ef; }
+.social__dialog-icon { position: absolute; top: 16px; left: 20px; display: grid; place-items: center; width: 32px; height: 44px; color: #116b68; }
+.social__dialog-icon::before { content: ''; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #e4f3f1; }
+.social__dialog-icon keu-icon { position: relative; }
+:host ::ng-deep .social-dialog .keu-modal__backdrop { overflow: hidden; padding: 1rem; }
+:host ::ng-deep .social-dialog .keu-modal { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
+:host ::ng-deep .social-dialog .keu-modal__body { overflow-y: auto; min-height: 0; }
+:host ::ng-deep .social-dialog .keu-modal__header--dialog { display: flex; align-items: center; min-height: 44px; margin-top: 16px; padding: 0 64px; }
+:host ::ng-deep .social-dialog .keu-modal__title { margin: 0; font-size: 1rem; }
+:host ::ng-deep .social-dialog .keu-modal__close { top: 20px; right: 12px; width: 36px; height: 36px; }
+@container (max-width: 400px) { .social { gap: .3rem; padding: .65rem; } .social__metric { padding: .35rem; } .social__chart { min-height: 90px; } }
+@container (max-width: 240px) { .social__metrics { grid-template-columns: 1fr; } }

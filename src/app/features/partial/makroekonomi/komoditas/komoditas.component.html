@@ -1,0 +1,34 @@
+<section class="commodity" aria-label="Harga komoditas strategis">
+  <header class="commodity__header"><span class="commodity__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Harga Komoditas Strategis</h2><p>Tren harga benchmark global</p></div></header>
+  @if (state() === 'loading') { <p class="commodity__state" role="status">Memuat data komoditas…</p> }
+  @else if (state() === 'unavailable') { <p class="commodity__state" role="status">Data komoditas belum tersedia. Sumber data masih menunggu verifikasi.</p> }
+  @else if (state() === 'error') { <p class="commodity__state" role="status">Data komoditas tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'empty' || !data()?.series?.length) { <p class="commodity__state" role="status">Tidak ada data komoditas untuk ditampilkan.</p> }
+  @else {
+    @if (state() === 'partial') { <p class="commodity__notice" role="status">Sebagian data belum tersedia.</p> }
+    @if (state() === 'stale') { <p class="commodity__notice" role="status">Periode data terbaru belum tersedia.</p> }
+    <div class="commodity__metrics" role="group" aria-label="Pilih komoditas">
+      @for (item of data()?.series; track item.id) {
+        <button type="button" class="commodity__metric" [class.commodity__metric--selected]="selectedId() === item.id" [attr.aria-pressed]="selectedId() === item.id" (click)="selectCommodity(item.id)"><span class="commodity__metric-label">{{ item.label }}</span>
+          @if (rowsFor(item).length) { <strong>{{ formatValue(rowsFor(item).at(-1)?.value) }} <small>{{ item.unit }}</small></strong><small>{{ formatPeriod(rowsFor(item).at(-1)!.period) }}</small> }
+          @else { <strong>Belum tersedia</strong> }
+        </button>
+      }
+    </div>
+    <div class="commodity__controls"><h3>Tren {{ selected()?.label }}</h3><div role="group" aria-label="Rentang periode"><keu-button [variant]="months() === 6 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMonths(6)">6 bulan@if (months() === 6) { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [variant]="months() === 12 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMonths(12)">12 bulan@if (months() === 12) { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div>
+    @if (rows().length) { <p class="commodity__caption">{{ data()?.example ? selected()?.label : selected()?.benchmark }} · {{ selected()?.unit }} · {{ selected()?.frequency }}</p><div class="commodity__chart"><canvas #trend role="img" aria-label="Grafik harga komoditas; nilai tersedia pada detail data"></canvas></div> }
+    @else { <p class="commodity__empty" role="status">Seri komoditas ini belum tersedia.</p> }
+    <div class="commodity__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
+    @if (!data()?.example) { <p class="commodity__source">Sumber: {{ data()?.source }}</p> }
+  }
+</section>
+<keu-modal #detailDialog class="commodity-dialog" [visible]="detailOpen()" title="Detail komoditas" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">
+  @if (detailOpen()) { <div class="commodity__detail">
+    <span class="commodity__dialog-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="16"></keu-icon></span>
+    <h3>{{ selected()?.label }} · {{ selected()?.unit }}</h3>
+    <p>Benchmark: {{ selected()?.benchmark || 'Belum tersedia' }} · {{ selected()?.frequency }}</p>
+    <p>Perubahan bulanan: {{ formatValue(percentageChange(observations())) }}{{ percentageChange(observations()) === null ? '' : '%' }}</p>
+    <ul>@for (row of rows(); track row.period) { <li><span>{{ formatPeriod(row.period) }}</span><strong>{{ formatValue(row.value) }}</strong></li> } @empty { <li>Belum ada observasi.</li> }</ul>
+    @if (data()?.source && !data()?.example) { <p>Sumber: {{ data()?.source }}</p> }
+  </div> }
+</keu-modal>
