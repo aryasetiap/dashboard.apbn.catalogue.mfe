@@ -64,8 +64,7 @@ export class InflasiComponent {
     this.data.set(null);
     try {
       const token = getShellAuthContext().accessToken;
-      const local = !environment.production && sessionStorage.getItem('dashboardApbnUseLocalApi') === 'true';
-      const base = local ? 'http://localhost:5001/api/dashboard-apbn-catalogue' : environment.apiUrl;
+      const base = environment.production ? environment.apiUrl : 'http://localhost:5001/api/dashboard-apbn-catalogue';
       const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/inflasi`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit',
       });

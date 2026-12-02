@@ -47,6 +47,7 @@ describe('Inflasi W03', () => {
     const base = Injector.create({ providers: [] });
     const widget = runInInjectionContext(base, () => new InflasiComponent());
     await vi.waitFor(() => expect(widget.state()).toBe('error'));
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:5001/api/dashboard-apbn-catalogue/makroekonomi/inflasi');
     await widget.load();
     expect(widget.state()).toBe('ready');
     expect(widget.latest()?.mom).toBe(-0.04);

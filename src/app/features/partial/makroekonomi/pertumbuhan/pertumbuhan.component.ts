@@ -77,8 +77,7 @@ export class PertumbuhanComponent {
     this.data.set(null);
     const token = getShellAuthContext().accessToken;
     try {
-      const local = !environment.production && sessionStorage.getItem('dashboardApbnUseLocalApi') === 'true';
-      const base = local ? 'http://localhost:5001/api/dashboard-apbn-catalogue' : environment.apiUrl;
+      const base = environment.production ? environment.apiUrl : 'http://localhost:5001/api/dashboard-apbn-catalogue';
       const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/pertumbuhan`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit',
       });
