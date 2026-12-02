@@ -124,8 +124,7 @@ export const defineRemoteDashboardApbnCataloguePartialAsumsiApbnElement = create
 });
 
 
-import { InflasiComponent, INFLASI_PREVIEW_DATA } from '../../features/partial/makroekonomi/inflasi/inflasi.component';
-import { inflationPreview } from '../../features/partial/makroekonomi/inflasi/inflasi-preview';
+import { InflasiComponent } from '../../features/partial/makroekonomi/inflasi/inflasi.component';
 import { PertumbuhanComponent } from '../../features/partial/makroekonomi/pertumbuhan/pertumbuhan.component';
 import { MoneterKursComponent, MONETARY_PREVIEW_DATA } from '../../features/partial/makroekonomi/moneter-kurs/moneter-kurs.component';
 import { monetaryPreview } from '../../features/partial/makroekonomi/moneter-kurs/moneter-kurs-preview';
@@ -147,7 +146,6 @@ import { usMonetaryPreview } from '../../features/partial/makroekonomi/moneter-a
 export const defineRemoteDashboardApbnCataloguePartialInflasiElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-inflasi-element',
   component: InflasiComponent,
-  providers: [{ provide: INFLASI_PREVIEW_DATA, useValue: inflationPreview }],
   onFirstMount: loadRemoteStyles,
 });
 

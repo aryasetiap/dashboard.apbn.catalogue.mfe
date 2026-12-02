@@ -1,7 +1,10 @@
 import { Component, DestroyRef, ElementRef, HostListener, InjectionToken, ViewChild, computed, inject, signal } from '@angular/core';
 import { KeuButtonComponent, KeuIconComponent, KeuModalComponent } from '@danarakca/keu-ui';
 import { Chart, LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip } from 'chart.js';
-import { changePoints, formatPercent, formatPeriod, InflationData, InflationState, normalizeObservations } from './inflasi.model';
+import { changePoints, formatPercent, formatPeriod, InflationData, InflationState, normalizeObservations, parseInflationResponse } from './inflasi.model';
+
+import { getShellAuthContext } from '../../../../core/auth/shell-auth-context';
+import { environment } from '../../../../../environments/environment';
 
 export const INFLASI_PREVIEW_DATA = new InjectionToken<InflationData>('W03 development preview');
 
@@ -17,6 +20,7 @@ export class InflasiComponent {
   @ViewChild('detailDialog', { read: ElementRef }) detailDialog?: ElementRef<HTMLElement>;
   readonly detailOpen = signal(false);
   private readonly destroyRef = inject(DestroyRef);
+  private request?: AbortController;
   private readonly preview = inject(INFLASI_PREVIEW_DATA, { optional: true });
   readonly data = signal<InflationData | null>(this.preview);
   readonly state = signal<InflationState>(this.preview ? 'ready' : 'unavailable');
@@ -47,7 +51,37 @@ export class InflasiComponent {
     });
   }
 
-  constructor() { this.destroyRef.onDestroy(() => { this.chart?.destroy(); this.chart = null; }); }
+  constructor() {
+    if (!this.preview) void this.load();
+    this.destroyRef.onDestroy(() => { this.request?.abort(); this.chart?.destroy(); this.chart = null; });
+  }
+
+  async load(): Promise<void> {
+    this.request?.abort();
+    const request = new AbortController();
+    this.request = request;
+    this.state.set('loading');
+    this.data.set(null);
+    try {
+      const token = getShellAuthContext().accessToken;
+      const local = !environment.production && sessionStorage.getItem('dashboardApbnUseLocalApi') === 'true';
+      const base = local ? 'http://localhost:5001/api/dashboard-apbn-catalogue' : environment.apiUrl;
+      const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/inflasi`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit',
+      });
+      if (!response.ok) throw new Error('Request failed');
+      const body = await response.json();
+      const data = body?.success ? parseInflationResponse(body.data) : null;
+      if (!data) throw new Error('Invalid response');
+      if (request.signal.aborted) return;
+      const rows = normalizeObservations(data.observations);
+      this.data.set(data);
+      this.state.set(!rows.some(row => row.yoy !== null || row.mom !== null) ? 'empty' :
+        rows.some(row => row.yoy === null || row.mom === null) ? 'partial' : 'ready');
+    } catch {
+      if (!request.signal.aborted) this.state.set('error');
+    }
+  }
 
   openDetails(): void {
     this.lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
