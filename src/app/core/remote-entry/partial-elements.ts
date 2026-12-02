@@ -126,8 +126,7 @@ export const defineRemoteDashboardApbnCataloguePartialAsumsiApbnElement = create
 
 import { InflasiComponent } from '../../features/partial/makroekonomi/inflasi/inflasi.component';
 import { PertumbuhanComponent } from '../../features/partial/makroekonomi/pertumbuhan/pertumbuhan.component';
-import { MoneterKursComponent, MONETARY_PREVIEW_DATA } from '../../features/partial/makroekonomi/moneter-kurs/moneter-kurs.component';
-import { monetaryPreview } from '../../features/partial/makroekonomi/moneter-kurs/moneter-kurs-preview';
+import { MoneterKursComponent } from '../../features/partial/makroekonomi/moneter-kurs/moneter-kurs.component';
 import { PerdaganganComponent, TRADE_PREVIEW_DATA } from '../../features/partial/makroekonomi/perdagangan-indonesia/perdagangan.component';
 import { tradePreview } from '../../features/partial/makroekonomi/perdagangan-indonesia/perdagangan-preview';
 import { KomoditasComponent, COMMODITY_PREVIEW_DATA } from '../../features/partial/makroekonomi/komoditas/komoditas.component';
@@ -158,7 +157,6 @@ export const defineRemoteDashboardApbnCataloguePartialPertumbuhanElement = creat
 export const defineRemoteDashboardApbnCataloguePartialMoneterKursElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-moneter-kurs-element',
   component: MoneterKursComponent,
-  providers: [{ provide: MONETARY_PREVIEW_DATA, useValue: monetaryPreview }],
   onFirstMount: loadRemoteStyles,
 });
 
