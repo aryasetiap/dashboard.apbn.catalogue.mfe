@@ -41,7 +41,7 @@ Status: **Prototype First, Integration Incrementally**; prototipe W01–W12 tela
 | W04 Moneter/kurs | P1 | Dibuat | [x] | [x] | [x] | [ ] | E02/E03/E04 |
 | W05 Perdagangan Indonesia | P1 | Dibuat | [x] | [x] | [x] | [ ] | E01; E04/E09/E21 pendukung |
 | W06 Komoditas | P1 | Dibuat | [x] | [x] | [x] | [ ] | E16/E17; CPO Narwhal tertinggal |
-| W07 Pasar/SBN | P1 | Dibuat | [x] | [x] | [ ] | [ ] | E06/E18; E12/E19/E20 sesuai seri |
+| W07 Pasar/SBN | P1 | Dibuat | [x] | [x] | [ ] | [ ] | FRED DGS10 + BI SDDS lokal; yield SBN/asing belum tersedia |
 | W08 Pekerjaan/kemiskinan | P2 | Dibuat | [x] | [x] | [ ] | [ ] | E01; E09 pendukung |
 | W09 Ekonomi global | P2 | Dibuat | [x] | [x] | [ ] | [ ] | E09; E10/E11/E14 sesuai seri |
 | W10 Moneter AS | P2 | Dibuat | [x] | [x] | [ ] | [ ] | E12; E20 pendukung |
@@ -74,6 +74,10 @@ Bagian ini mempertahankan catatan saat pengujian dilakukan. Pernyataan lama meng
 **Pembaruan W06 Narwhal:** pengguna mengonfirmasi endpoint lokal berhasil mengembalikan empat seri FRED. Emas World Bank Pink Sheet melalui Narwhal kini juga tervalidasi dengan 12 observasi dan dihubungkan pada API; masih perlu diperiksa pada shell. CPO Narwhal terakhir November 2026, sedangkan Kemendag sudah menetapkan Desember 2026, sehingga CPO tetap kosong hingga freshness tervalidasi. Data integrated dan Release ready tetap terbuka.
 
 **Keputusan CPO berikutnya:** pengguna menyetujui penggunaan Narwhal meskipun publikasinya tertinggal. Pengguna mengonfirmasi enam seri, grafik, dan rincian CPO tampil di shell melalui API lokal. Interaction completed tetap dicentang berdasarkan verifikasi interaksi pengguna; Data integrated juga dicentang, sedangkan Release ready menunggu gate rilis. Atas arahan pengguna, keterangan periode berakhir dan tanggal berlaku tambahan dihilangkan dari tampilan; bulan observasi tetap tampil, dan keterlambatan sumber tetap dicatat di laporan endpoint.
+
+**W07 discovery 2 Desember 2026:** FRED DGS10 dan unduhan histori IHSG BI SDDS berhasil diuji dari .NET lokal. Dokumen kepemilikan nonresiden DJPPR tersedia melalui BI tetapi discovery terbaru dan histori otomatis belum terbukti. Yield 10Y pada ADB bersumber terutama dari Bloomberg dengan pembatasan penggunaan; feed berizin dan histori masih perlu dipastikan. Plan integrasi bertahap dapat disusun, tetapi data inti belum seluruhnya siap; Interaction completed tetap tercentang sesuai verifikasi UI sebelumnya, Data integrated dan Release ready tetap terbuka. Lihat laporan endpoint untuk unit, tanggal, bukti dan gate.
+
+**W07 implementasi lokal 2 Desember 2026:** API APBN dan MFE memakai endpoint `makroekonomi/pasar-sbn`. Uji service lokal membaca FRED DGS10 (260 observasi harian, terakhir 30 November 2026 4,93%) dan IHSG BI SDDS (239 observasi, terakhir 30 November 2026 5.394,30 poin). Pengguna mengonfirmasi data tampil di shell melalui API lokal; **Interaction completed** tetap dicentang berdasarkan verifikasi interaksi sebelumnya. Yield SBN 10Y, kepemilikan asing, dan utang pemerintah belum tersedia; spread tidak dihitung tanpa tanggal observasi yang sama. Uji mapping/cache/kegagalan parsial backend dan 64 tes MFE lulus; setelah perbaikan field nilai kosong, 4 tes W07 lulus. Build API serta MFE development/production lulus pada implementasi awal. **Data integrated** dan **Release ready** tetap terbuka karena cakupan data belum lengkap dan hak penayangan IHSG serta akses deployment belum diverifikasi.
 
 **W06 discovery 2 Desember 2026:** file harga bulanan World Bank berhasil diakses .NET 10 lokal dan memuat 12 bulan untuk Brent, batubara Australia, nikel LME, emas, dan gas Henry Hub; lima seri kandidat dicocokkan ke PDF Oktober 2026. Seri Palm oil World Bank untuk 2026 menggunakan RBD Malaysia, sehingga tidak boleh dilabeli CPO mentah. Sumber CPO atau keputusan perubahan label, benchmark coal/gas, hak penggunaan, dan akses deployment masih terbuka; lihat laporan endpoint. Data integrated dan release tetap terbuka.
 
