@@ -127,8 +127,7 @@ export const defineRemoteDashboardApbnCataloguePartialAsumsiApbnElement = create
 import { InflasiComponent } from '../../features/partial/makroekonomi/inflasi/inflasi.component';
 import { PertumbuhanComponent } from '../../features/partial/makroekonomi/pertumbuhan/pertumbuhan.component';
 import { MoneterKursComponent } from '../../features/partial/makroekonomi/moneter-kurs/moneter-kurs.component';
-import { PerdaganganComponent, TRADE_PREVIEW_DATA } from '../../features/partial/makroekonomi/perdagangan-indonesia/perdagangan.component';
-import { tradePreview } from '../../features/partial/makroekonomi/perdagangan-indonesia/perdagangan-preview';
+import { PerdaganganComponent } from '../../features/partial/makroekonomi/perdagangan-indonesia/perdagangan.component';
 import { KomoditasComponent, COMMODITY_PREVIEW_DATA } from '../../features/partial/makroekonomi/komoditas/komoditas.component';
 import { commodityPreview } from '../../features/partial/makroekonomi/komoditas/komoditas-preview';
 import { PasarSbnComponent, MARKET_PREVIEW_DATA } from '../../features/partial/makroekonomi/pasar-sbn/pasar-sbn.component';
@@ -163,7 +162,6 @@ export const defineRemoteDashboardApbnCataloguePartialMoneterKursElement = creat
 export const defineRemoteDashboardApbnCataloguePartialPerdaganganIndonesiaElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-perdagangan-indonesia-element',
   component: PerdaganganComponent,
-  providers: [{ provide: TRADE_PREVIEW_DATA, useValue: tradePreview }],
   onFirstMount: loadRemoteStyles,
 });
 
