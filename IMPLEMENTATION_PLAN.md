@@ -40,7 +40,7 @@ Status: **Prototype First, Integration Incrementally**; prototipe W01–W12 tela
 | W03 Inflasi | P1 | Dibuat | [x] | [x] | [x] | [ ] | E01 terintegrasi lokal; E09 pendukung |
 | W04 Moneter/kurs | P1 | Dibuat | [x] | [x] | [x] | [ ] | E02/E03/E04 |
 | W05 Perdagangan Indonesia | P1 | Dibuat | [x] | [x] | [x] | [ ] | E01; E04/E09/E21 pendukung |
-| W06 Komoditas | P1 | Dibuat | [x] | [x] | [ ] | [ ] | E16/E17 |
+| W06 Komoditas | P1 | Dibuat | [x] | [x] | [x] | [ ] | E16/E17; CPO Narwhal tertinggal |
 | W07 Pasar/SBN | P1 | Dibuat | [x] | [x] | [ ] | [ ] | E06/E18; E12/E19/E20 sesuai seri |
 | W08 Pekerjaan/kemiskinan | P2 | Dibuat | [x] | [x] | [ ] | [ ] | E01; E09 pendukung |
 | W09 Ekonomi global | P2 | Dibuat | [x] | [x] | [ ] | [ ] | E09; E10/E11/E14 sesuai seri |
@@ -68,6 +68,16 @@ Bagian ini mempertahankan catatan saat pengujian dilakukan. Pernyataan lama meng
 **W05 implementasi lokal 2 Desember 2026:** API dan MFE telah dihubungkan ke sumber aktual; uji langsung service menghasilkan Oktober 2026 ekspor 27,8344, impor 26,182 dan neraca 1,6524 miliar USD, serta tiga rincian sumber BI/BPS/World Bank. Tes service dan regresi MFE lulus. Pengguna mengonfirmasi data aktual tampil di shell melalui API lokal; Data integrated dicentang untuk integrasi lokal.
 
 **W05 status integrasi:** API mengambil ekspor, impor, neraca resmi dan transaksi berjalan BPS, cadangan devisa BI, serta rasio tahunan World Bank; MFE memanggil API tanpa fixture. Uji service langsung, 63 tes MFE, dan build development kedua repository lulus. Pengguna memverifikasi tampilan data aktual di shell melalui API lokal. Release tetap terbuka; mitra/HS belum terintegrasi.
+
+**W06 integrasi parsial, 2 Desember 2026:** API lokal mengambil empat seri aktual melalui FRED: Brent EIA, batu bara Australia IMF, nikel IMF, dan gas Henry Hub IMF. Metadata dan 12 observasi per seri terbaca dari proses .NET; uji parser, cache dan kegagalan parsial lulus, demikian juga 64 tes MFE serta build API dan build MFE development/production. MFE telah diarahkan ke API; pengujian shell dan keenam seri aktual belum selesai, sehingga Data integrated dan Release ready tetap terbuka. Catatan lama di bawah adalah riwayat dan tidak menggambarkan implementasi terkini.
+
+**Pembaruan W06 Narwhal:** pengguna mengonfirmasi endpoint lokal berhasil mengembalikan empat seri FRED. Emas World Bank Pink Sheet melalui Narwhal kini juga tervalidasi dengan 12 observasi dan dihubungkan pada API; masih perlu diperiksa pada shell. CPO Narwhal terakhir November 2026, sedangkan Kemendag sudah menetapkan Desember 2026, sehingga CPO tetap kosong hingga freshness tervalidasi. Data integrated dan Release ready tetap terbuka.
+
+**Keputusan CPO berikutnya:** pengguna menyetujui penggunaan Narwhal meskipun publikasinya tertinggal. Pengguna mengonfirmasi enam seri, grafik, dan rincian CPO tampil di shell melalui API lokal. Interaction completed tetap dicentang berdasarkan verifikasi interaksi pengguna; Data integrated juga dicentang, sedangkan Release ready menunggu gate rilis. Atas arahan pengguna, keterangan periode berakhir dan tanggal berlaku tambahan dihilangkan dari tampilan; bulan observasi tetap tampil, dan keterlambatan sumber tetap dicatat di laporan endpoint.
+
+**W06 discovery 2 Desember 2026:** file harga bulanan World Bank berhasil diakses .NET 10 lokal dan memuat 12 bulan untuk Brent, batubara Australia, nikel LME, emas, dan gas Henry Hub; lima seri kandidat dicocokkan ke PDF Oktober 2026. Seri Palm oil World Bank untuk 2026 menggunakan RBD Malaysia, sehingga tidak boleh dilabeli CPO mentah. Sumber CPO atau keputusan perubahan label, benchmark coal/gas, hak penggunaan, dan akses deployment masih terbuka; lihat laporan endpoint. Data integrated dan release tetap terbuka.
+
+**Keputusan CPO W06:** pengguna memilih harga referensi CPO Kemendag Indonesia dalam USD/ton. Publikasi resmi November/Desember 2026 dapat ditemukan dan dibaca, namun cara pengambilan histori 12 bulan serta pembaruan otomatis yang andal belum terbukti; CPO tetap blocker tersendiri. Harga referensi tersebut digunakan untuk pungutan ekspor dan bukan spot. Lima seri World Bank dapat direncanakan secara independen; benchmark, hak penggunaan, dan pengujian deployment tetap terbuka.
 
 **W06 dalam verifikasi:** elemen `remote-oa-catalogue-komoditas-element` menyediakan lima seri simulasi berlabel, pilihan komoditas, tren, filter 6/12 bulan dan rincian; gas alam tetap belum tersedia karena benchmark belum dipetakan. Perubahan bulanan hanya dihitung dari dua nilai berurutan yang tersedia dan pembanding bukan nol. Preview menyuntikkan fixture; build normal tetap unavailable. Tes otomatis: 18 file / 66 tes lulus; build development dan production berhasil, dan pencarian marker fixture W06 pada JS/JSON produksi tidak menemukan kecocokan. Browser otomatis tidak tersedia, sehingga verifikasi visual dan keyboard pada browser mandiri maupun shell belum dilakukan; status prototype dan interaksi tetap terbuka. Integrasi E16/E17, benchmark gas dan ukuran grid akhir belum diverifikasi.
 
