@@ -128,8 +128,7 @@ import { InflasiComponent } from '../../features/partial/makroekonomi/inflasi/in
 import { PertumbuhanComponent } from '../../features/partial/makroekonomi/pertumbuhan/pertumbuhan.component';
 import { MoneterKursComponent } from '../../features/partial/makroekonomi/moneter-kurs/moneter-kurs.component';
 import { PerdaganganComponent } from '../../features/partial/makroekonomi/perdagangan-indonesia/perdagangan.component';
-import { KomoditasComponent, COMMODITY_PREVIEW_DATA } from '../../features/partial/makroekonomi/komoditas/komoditas.component';
-import { commodityPreview } from '../../features/partial/makroekonomi/komoditas/komoditas-preview';
+import { KomoditasComponent } from '../../features/partial/makroekonomi/komoditas/komoditas.component';
 import { PasarSbnComponent, MARKET_PREVIEW_DATA } from '../../features/partial/makroekonomi/pasar-sbn/pasar-sbn.component';
 import { marketPreview } from '../../features/partial/makroekonomi/pasar-sbn/pasar-sbn-preview';
 import { RingkasanComponent, SUMMARY_PREVIEW_DATA } from '../../features/partial/makroekonomi/ringkasan/ringkasan.component';
@@ -168,7 +167,6 @@ export const defineRemoteDashboardApbnCataloguePartialPerdaganganIndonesiaElemen
 export const defineRemoteDashboardApbnCataloguePartialKomoditasElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-komoditas-element',
   component: KomoditasComponent,
-  providers: [{ provide: COMMODITY_PREVIEW_DATA, useValue: commodityPreview }],
   onFirstMount: loadRemoteStyles,
 });
 

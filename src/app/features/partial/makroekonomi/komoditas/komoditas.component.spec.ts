@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
-import { formatValue, normalizeCommodity, percentageChange } from './komoditas.model';
+import { formatValue, normalizeCommodity, percentageChange, parseCommodityResponse } from './komoditas.model';
 import { commodityPreview } from './komoditas-preview';
 
 const charts = vi.hoisted(() => ({ instances: [] as any[] }));
@@ -42,16 +42,26 @@ describe('Harga komoditas W06', () => {
     expect(percentageChange(rows)).toBeNull();
     expect(percentageChange([{ period: '2026-01', value: 100 }, { period: '2026-02', value: 80 }])).toBe(-20);
     expect(percentageChange([{ period: '2026-01', value: 0 }, { period: '2026-02', value: 1 }])).toBeNull();
+    expect(percentageChange([{ period: '2025-12', value: 100 }, { period: '2026-02', value: 80 }])).toBeNull();
     expect(formatValue(NaN)).toBe('—');
   });
   it('uses complete example data including the gas series', () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     const normal = create(false); const preview = create();
-    expect(normal.instance.state()).toBe('unavailable'); expect(normal.instance.data()).toBeNull();
+    expect(normal.instance.state()).toBe('loading'); expect(normal.instance.data()).toBeNull();
     expect(preview.instance.data()?.example).toBe(true);
     expect(preview.instance.state()).toBe('ready');
     preview.instance.selectCommodity('gas'); expect(preview.instance.rows()).toHaveLength(12);
     expect(preview.instance.selected()?.unit).toBe('USD/MMBtu');
-    normal.destroy(); preview.destroy();
+    normal.destroy(); preview.destroy(); vi.unstubAllGlobals();
+  });
+  it('loads actual series independently and preserves unavailable cards', async () => {
+    const payload = { source: 'FRED', series: [{ id: 'coal', label: 'Batu bara', benchmark: 'Australia', unit: 'USD/ton', frequency: 'bulanan', source: 'FRED', observations: [{ period: '2026-01', value: 100 }, { period: '2026-03', value: 80 }] }, { id: 'cpo', label: 'CPO', benchmark: 'Kemendag', unit: 'USD/ton', frequency: 'bulanan', source: 'Kemendag', observations: [] }] };
+    expect(percentageChange(normalizeCommodity(parseCommodityResponse(payload)!.series[0].observations))).toBeNull();
+    expect(parseCommodityResponse({ ...payload, series: [payload.series[0], payload.series[0]] })).toBeNull();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, data: payload }) }));
+    const widget = create(false); await vi.waitFor(() => expect(widget.instance.state()).toBe('partial'));
+    expect(widget.instance.data()?.series[1].observations).toEqual([]); widget.destroy(); vi.unstubAllGlobals();
   });
   it('updates the selected series and period and cleans up charts independently', () => {
     charts.instances.length = 0; const first = create(); const second = create();
