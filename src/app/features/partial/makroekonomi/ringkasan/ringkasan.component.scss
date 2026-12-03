@@ -5,6 +5,7 @@
 .summary h2, .summary p { margin: 0; } .summary h2 { font-size: 1rem; font-weight: 700; }
 .summary__header p, .summary__item span, .summary__item small { color: #60738e; font-size: .75rem; }
 .summary__notice { padding: .45rem .6rem; background: #f1f5f9; color: #465b78; border-radius: 6px; font-size: .75rem; }
+.summary__notice { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .summary__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
 .summary__item { display: block; min-width: 0; overflow-wrap: anywhere; }
 :host ::ng-deep .summary__item .keu-btn { width: 100%; height: 100%; padding: .5rem; border: 1px solid #e2e8f0; border-radius: 8px; text-align: left; white-space: normal; }
@@ -70,6 +71,7 @@
 :host ::ng-deep .summary__item .keu-btn { min-height: 0; overflow: hidden; }
 :host ::ng-deep .summary__item .keu-btn__content { justify-content: center; }
 .summary__item .summary__period { display: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary__item .summary__source { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container summary-card (min-height: 100px) {
   .summary__item .summary__heading-period { display: none; }
   .summary__item .summary__period { display: block; }

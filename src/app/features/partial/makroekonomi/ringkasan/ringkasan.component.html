@@ -1,20 +1,16 @@
 <section class="summary" aria-label="Ringkasan indikator makroekonomi">
   <header class="summary__header"><span class="summary__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Ringkasan Indikator Makroekonomi</h2><p>Indikator utama Indonesia</p></div></header>
-  @if (state() === 'loading') { <p class="summary__notice" role="status">Memuat indikator makroekonomi…</p> }
-  @else if (state() === 'error') { <p class="summary__notice" role="status">Indikator tidak dapat dimuat. Coba kembali nanti.</p> }
-  @else if (state() === 'empty') { <p class="summary__notice" role="status">Tidak ada indikator untuk ditampilkan.</p> }
-  @else {
-    @if (state() === 'unavailable') { <p class="summary__notice" role="status">Data aktual belum tersedia. Sumber masih menunggu verifikasi.</p> }
-    @if (state() === 'partial') { <p class="summary__notice" role="status">Sebagian indikator belum tersedia.</p> }
-    @if (state() === 'stale') { <p class="summary__notice" role="status">Sebagian data terbaru belum tersedia.</p> }
-    <div class="summary__grid">@for (item of indicators(); track item.id) {
-      <keu-button class="summary__item" variant="ghost" size="sm" (clicked)="open(item)"><span class="summary__item-heading" [attr.title]="item.label + ' | ' + (item.value === null ? 'Belum tersedia' : item.period)"><span class="summary__label">{{ item.label }}</span><span class="summary__heading-period"><span aria-hidden="true"> | </span>{{ item.value === null ? 'Belum tersedia' : item.period }}</span></span>
-        <strong>{{ summaryValue(item.value) }} <small>{{ item.unit }}</small></strong>
-        <span class="summary__period" [attr.title]="item.value === null ? 'Belum tersedia' : item.period">{{ item.value === null ? 'Belum tersedia' : item.period }}</span>
-        <small class="summary__change" [attr.title]="item.change || 'Perubahan belum tersedia'">{{ item.change || 'Perubahan belum tersedia' }}</small>
-      </keu-button>
-    }</div>
-  }
+  @if (state() === 'loading') { <p class="summary__notice" role="status">Memuat indikator makroekonomi?</p> }
+  @else if (state() === 'error') { <div class="summary__notice" role="status"><span>Indikator tidak dapat dimuat.</span><keu-button variant="ghost" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
+  @else if (state() === 'empty') { <p class="summary__notice" role="status">Belum ada observasi yang dapat ditampilkan.</p> }
+  <div class="summary__grid">@for (item of indicators(); track item.id) {
+    <keu-button class="summary__item" variant="ghost" size="sm" (clicked)="open(item)"><span class="summary__item-heading" [attr.title]="item.label + ' | ' + (item.value === null ? 'Belum tersedia' : item.period)"><span class="summary__label">{{ item.label }}</span><span class="summary__heading-period"><span aria-hidden="true"> | </span>{{ item.value === null ? 'Belum tersedia' : item.period }}</span></span>
+      <strong>{{ summaryValue(item.value) }} <small>{{ item.unit }}</small></strong>
+      <span class="summary__period" [attr.title]="item.value === null ? 'Belum tersedia' : item.period">{{ item.value === null ? 'Belum tersedia' : item.period }}</span>
+      <small class="summary__change" [attr.title]="item.change || 'Perubahan belum tersedia'">{{ item.change || 'Perubahan belum tersedia' }}</small>
+      <small class="summary__source" [attr.title]="item.source + (item.benchmark ? ' ? ' + item.benchmark : '')">{{ item.source }}@if (item.benchmark) { ? {{ item.benchmark }} }</small>
+    </keu-button>
+  }</div>
 </section>
 <keu-modal class="summary-dialog" [visible]="!!selected()" title="Detail indikator" icon="none" variant="dialog" width="min(480px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && close()" (cancel)="close()">
   @if (selected(); as item) {
@@ -26,7 +22,8 @@
       <dl class="summary__detail-list">
         <div><dt>Periode</dt><dd>{{ item.period }}</dd></div>
         @if (item.change) { <div><dt>Perubahan</dt><dd>{{ item.change }}</dd></div> }
-        @if (!data()?.example) { <div><dt>Sumber</dt><dd>{{ item.source }}</dd></div> }
+        <div><dt>Sumber</dt><dd>{{ item.source }}</dd></div>
+        @if (item.benchmark) { <div><dt>Benchmark</dt><dd>{{ item.benchmark }}</dd></div> }
         <div><dt>Status</dt><dd>{{ item.value === null ? 'Belum tersedia' : 'Tersedia' }}</dd></div>
       </dl>
     </div>

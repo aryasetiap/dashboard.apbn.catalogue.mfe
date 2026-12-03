@@ -130,8 +130,7 @@ import { MoneterKursComponent } from '../../features/partial/makroekonomi/monete
 import { PerdaganganComponent } from '../../features/partial/makroekonomi/perdagangan-indonesia/perdagangan.component';
 import { KomoditasComponent } from '../../features/partial/makroekonomi/komoditas/komoditas.component';
 import { PasarSbnComponent } from '../../features/partial/makroekonomi/pasar-sbn/pasar-sbn.component';
-import { RingkasanComponent, SUMMARY_PREVIEW_DATA } from '../../features/partial/makroekonomi/ringkasan/ringkasan.component';
-import { summaryPreview } from '../../features/partial/makroekonomi/ringkasan/ringkasan-preview';
+import { RingkasanComponent } from '../../features/partial/makroekonomi/ringkasan/ringkasan.component';
 import { SosialComponent } from '../../features/partial/makroekonomi/ketenagakerjaan-kemiskinan/sosial.component';
 import { GlobalComponent, GLOBAL_PREVIEW_DATA } from '../../features/partial/makroekonomi/ekonomi-global/global.component';
 import { globalPreview } from '../../features/partial/makroekonomi/ekonomi-global/global-preview';
@@ -175,7 +174,7 @@ export const defineRemoteDashboardApbnCataloguePartialPasarSbnElement = createPa
 
 export const defineRemoteDashboardApbnCataloguePartialRingkasanMakroekonomiElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-ringkasan-makroekonomi-element', component: RingkasanComponent,
-  providers: [{ provide: SUMMARY_PREVIEW_DATA, useValue: summaryPreview }], onFirstMount: loadRemoteStyles,
+  onFirstMount: loadRemoteStyles,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialKetenagakerjaanKemiskinanElement = createPartialElement({

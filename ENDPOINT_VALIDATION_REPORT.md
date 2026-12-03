@@ -1,5 +1,12 @@
 # Endpoint Validation Report — 12 Widget Makroekonomi MFE
 
+## W01 Ringkasan ? integrasi lokal parsial, 3 Desember 2026
+
+MFE W01 mengambil data secara paralel dari API APBN `pertumbuhan`, `inflasi`, `moneter-kurs`, dan `komoditas`. Pemetaan mengambil observasi valid terbaru untuk PDB YoY, inflasi YoY, BI-Rate, JISDOR, dan seri Brent; sumber, periode, dan unit per indikator dipertahankan. Yield SBN 10Y tetap kosong. Integrasi W01 gabungan masih menunggu konfirmasi tampilan di shell; verifikasi sumber pada W02/W03/W04/W06 tidak otomatis membuktikan gabungan W01.
+
+SBN 10Y tetap blocker. Tabel BI SDDS Tabel 15 (`https://www.bi.go.id/id/statistik/ekonomi-keuangan/sski/Documents/Tabel_15.pdf`) adalah kandidat resmi berkala, tetapi belum diuji sebagai data feed otomatis dan kesesuaian frekuensi/definisi untuk kartu W01 belum dibuktikan. Bonds API mendokumentasikan seri Indonesia 10Y (`https://bonds-api.com/blog/indonesia-10-year-bond-yield`), tetapi request lokal tanpa key sebelumnya memperoleh HTTP 401; histori, benchmark, lisensi dan biaya belum tervalidasi. Sumber ADB/PHEI dan batasnya dirinci pada bagian W07. Tidak ada kandidat ini yang digunakan sebagai pengganti nilai SBN.
+
+
 Tanggal pemeriksaan: 30 November 2026 (Asia/Jakarta). Status dokumen: **discovery awal; bukan persetujuan integrasi produksi**. Acuan: `PRD_Penambahan_12_Widget_Makroekonomi_Core_APBN_MFE_Only.md`, `AUDIT_TAHAP_0_WIDGET_MAKROEKONOMI_MFE_ONLY.md`, workbook asli dan kondisi repository. Rencana lanjutan: `IMPLEMENTATION_PLAN.md`.
 ## Pembaruan validasi BI — 2 Desember 2026
 
