@@ -35,7 +35,9 @@ summary:focus-visible { outline: 2px solid #1768a6; outline-offset: 2px; }
 .growth__metric strong { font-size: 1.125rem; }
 .growth__trend { flex: 1 1 110px; min-height: 110px; }
 .growth__bars { flex: 1 1 120px; min-height: 120px; }
-.growth__footer { display: flex; justify-content: flex-end; }
+.growth__footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.growth__footer .growth__source { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.growth__footer keu-button { flex: 0 0 auto; margin-left: auto; }
 .growth__chart-header .macro-selection-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 :host ::ng-deep .growth__chart-header .keu-btn--primary-tinted,
 :host ::ng-deep .growth__chart-header .keu-btn--primary-tinted:hover:not(:disabled),

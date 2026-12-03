@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
-import { alignedSpread } from './pasar-sbn.model';
+import { alignedSpread, parseMarketResponse } from './pasar-sbn.model';
 import { marketPreview } from './pasar-sbn-preview';
 
 const charts = vi.hoisted(() => ({ instances: [] as any[] }));
@@ -43,10 +43,23 @@ describe('Pasar keuangan W07', () => {
     expect(alignedSpread(sbn, [{ date: '2026-01-03', value: NaN }])).toBeNull();
     expect(alignedSpread([{ date: '2026-01-02', value: 3 }], [{ date: '2026-01-02', value: 4 }])?.value).toBe(-100);
   });
-  it('defaults to unavailable without the preview fixture', () => {
+  it('loads real API data outside preview and validates the response contract', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
     const normal = create(false); const preview = create();
-    expect(normal.instance.state()).toBe('unavailable'); expect(normal.instance.data()).toBeNull();
-    expect(preview.instance.data()?.example).toBe(true); normal.destroy(); preview.destroy();
+    expect(normal.instance.state()).toBe('loading'); expect(normal.instance.data()).toBeNull();
+    expect(preview.instance.data()?.example).toBe(true);
+    const parsed = parseMarketResponse({ source: 'FRED dan BI', series: [
+      { id: 'sbn', label: 'SBN', unit: '%', frequency: 'harian', source: 'Belum tersedia', observations: [] },
+      { id: 'ihsg', label: 'IHSG', unit: 'poin', frequency: 'harian', source: 'BI', observations: [{ date: '2026-11-30', value: 5394.3 }] },
+      { id: 'foreign', label: 'Asing', unit: 'triliun Rp', frequency: 'bulanan', source: 'Belum tersedia', observations: [] },
+      { id: 'ust', label: 'UST', unit: '%', frequency: 'harian', source: 'FRED', observations: [{ date: '2026-11-26' }, { date: '2026-11-30', value: null }] },
+    ], debt: { unit: 'triliun Rp', date: '', source: 'Belum tersedia' } });
+    expect(parsed?.series[1].observations[0].value).toBe(5394.3);
+    expect(parsed?.series[3].observations.map(row => row.value)).toEqual([null, null]);
+    expect(parsed?.debt.value).toBeNull();
+    expect(parseMarketResponse({ source: 'x', series: [], debt: { value: NaN, unit: 'x', date: '', source: 'x' } })).toBeNull();
+    normal.destroy(); preview.destroy(); vi.unstubAllGlobals();
   });
   it('switches series and periods and cleans up instances independently', () => {
     charts.instances.length = 0; const first = create(); const second = create();

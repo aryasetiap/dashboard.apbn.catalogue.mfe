@@ -1,7 +1,9 @@
 import { Component, DestroyRef, ElementRef, HostListener, InjectionToken, ViewChild, computed, inject, signal } from '@angular/core';
 import { KeuButtonComponent, KeuIconComponent, KeuModalComponent } from '@danarakca/keu-ui';
 import { CategoryScale, Chart, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
-import { MonetaryData, MonetaryState, displayDate, displayNumber, normalizeObservations } from './moneter-kurs.model';
+import { MonetaryData, MonetaryState, displayDate, displayNumber, normalizeObservations, parseMonetaryResponse } from './moneter-kurs.model';
+import { getShellAuthContext } from '../../../../core/auth/shell-auth-context';
+import { environment } from '../../../../../environments/environment';
 
 export const MONETARY_PREVIEW_DATA = new InjectionToken<MonetaryData>('W04 development preview');
 Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip);
@@ -11,12 +13,13 @@ Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointEle
 export class MoneterKursComponent {
   private readonly preview = inject(MONETARY_PREVIEW_DATA, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
+  private request?: AbortController;
   private chart: Chart<'line'> | null = null;
   private lastFocus: HTMLElement | null = null;
   @ViewChild('detailDialog', { read: ElementRef }) detailDialog?: ElementRef<HTMLElement>;
   readonly detailOpen = signal(false);
   readonly data = signal<MonetaryData | null>(this.preview);
-  readonly state = signal<MonetaryState>(this.preview ? 'ready' : 'unavailable');
+  readonly state = signal<MonetaryState>(this.preview ? 'ready' : 'loading');
   readonly series = signal<'exchange' | 'rate'>('exchange');
   readonly count = signal(12);
   readonly rows = computed(() => {
@@ -33,10 +36,37 @@ export class MoneterKursComponent {
   @ViewChild('trend') set trendCanvas(element: ElementRef<HTMLCanvasElement> | undefined) {
     this.chart?.destroy(); this.chart = null;
     if (!element) return;
-    this.chart = new Chart(element.nativeElement, { type: 'line', data: { labels: [], datasets: [{ label: '', data: [], borderColor: '#1768a6', backgroundColor: '#1768a6', borderWidth: 2, pointRadius: 2, spanGaps: false }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 4, maxRotation: 0 } }, y: { ticks: { maxTicksLimit: 4 } } } } });
+    this.chart = new Chart(element.nativeElement, { type: 'line', data: { labels: [], datasets: [{ label: '', data: [], borderColor: '#1768a6', backgroundColor: '#1768a6', borderWidth: 2, pointRadius: 1, pointHoverRadius: 3, pointHitRadius: 8, spanGaps: false }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 4, maxRotation: 0 } }, y: { ticks: { maxTicksLimit: 4 } } } } });
     this.updateChart();
   }
-  constructor() { this.destroyRef.onDestroy(() => { this.chart?.destroy(); this.chart = null; }); }
+  constructor() {
+    if (!this.preview) void this.load();
+    this.destroyRef.onDestroy(() => { this.request?.abort(); this.chart?.destroy(); this.chart = null; });
+  }
+  async load(): Promise<void> {
+    this.request?.abort();
+    const request = new AbortController();
+    this.request = request;
+    this.state.set('loading'); this.data.set(null);
+    try {
+      const token = getShellAuthContext().accessToken;
+      const base = environment.production ? environment.apiUrl : 'http://localhost:5001/api/dashboard-apbn-catalogue';
+      const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/moneter-kurs`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit',
+      });
+      if (!response.ok) throw new Error('Request failed');
+      const body = await response.json();
+      const data = body?.success ? parseMonetaryResponse(body.data) : null;
+      if (!data) throw new Error('Invalid response');
+      if (request.signal.aborted) return;
+      this.data.set(data);
+      const complete = data.metrics.every(item => item.value !== null) && data.exchange.length > 0 && data.rate.length > 0;
+      this.state.set(!data.metrics.some(item => item.value !== null) && !data.exchange.length && !data.rate.length ? 'empty' : complete ? 'ready' : 'partial');
+      this.updateChart();
+    } catch {
+      if (!request.signal.aborted) this.state.set('error');
+    }
+  }
   openDetails(): void {
     this.lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.detailOpen.set(true);

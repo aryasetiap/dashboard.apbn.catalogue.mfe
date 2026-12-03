@@ -1,7 +1,9 @@
 import { Component, DestroyRef, ElementRef, HostListener, InjectionToken, ViewChild, computed, inject, signal } from '@angular/core';
 import { KeuButtonComponent, KeuIconComponent, KeuModalComponent } from '@danarakca/keu-ui';
 import { CategoryScale, Chart, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
-import { CommodityData, CommoditySeries, CommodityState, formatPeriod, formatValue, normalizeCommodity, percentageChange } from './komoditas.model';
+import { CommodityData, CommoditySeries, CommodityState, formatPeriod, formatValue, normalizeCommodity, percentageChange, parseCommodityResponse } from './komoditas.model';
+import { getShellAuthContext } from '../../../../core/auth/shell-auth-context';
+import { environment } from '../../../../../environments/environment';
 
 export const COMMODITY_PREVIEW_DATA = new InjectionToken<CommodityData>('W06 development preview');
 Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip);
@@ -14,9 +16,10 @@ export class KomoditasComponent {
   readonly detailOpen = signal(false);
   private readonly preview = inject(COMMODITY_PREVIEW_DATA, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
+  private request?: AbortController;
   private chart: Chart<'line'> | null = null;
   readonly data = signal<CommodityData | null>(this.preview);
-  readonly state = signal<CommodityState>(this.preview ? (this.preview.series.every(series => series.observations.some(row => row.value !== null && Number.isFinite(row.value))) ? 'ready' : 'partial') : 'unavailable');
+  readonly state = signal<CommodityState>(this.preview ? (this.preview.series.every(series => series.observations.some(row => row.value !== null && Number.isFinite(row.value))) ? 'ready' : 'partial') : 'loading');
   readonly selectedId = signal('brent');
   readonly months = signal(12);
   readonly selected = computed(() => this.data()?.series.find(series => series.id === this.selectedId()));
@@ -33,7 +36,24 @@ export class KomoditasComponent {
     this.chart = new Chart(element.nativeElement, { type: 'line', data: { labels: [], datasets: [{ label: '', data: [], borderColor: '#1768a6', backgroundColor: '#1768a6', borderWidth: 2, pointRadius: 2, spanGaps: false }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 4, maxRotation: 0 } }, y: { ticks: { maxTicksLimit: 4 } } } } });
     this.updateChart();
   }
-  constructor() { this.destroyRef.onDestroy(() => { this.chart?.destroy(); this.chart = null; }); }
+  constructor() { if (!this.preview) void this.load(); this.destroyRef.onDestroy(() => { this.request?.abort(); this.chart?.destroy(); this.chart = null; }); }
+  async load(): Promise<void> {
+    this.request?.abort(); const request = new AbortController(); this.request = request;
+    this.state.set('loading'); this.data.set(null);
+    try {
+      const token = getShellAuthContext().accessToken;
+      const base = environment.production ? environment.apiUrl : 'http://localhost:5001/api/dashboard-apbn-catalogue';
+      const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/komoditas`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit' });
+      if (!response.ok) throw new Error('Request failed');
+      const body = await response.json(); const data = body?.success ? parseCommodityResponse(body.data) : null;
+      if (!data) throw new Error('Invalid response');
+      if (request.signal.aborted) return;
+      this.data.set(data);
+      const populated = data.series.filter(s => s.observations.some(row => row.value !== null)).length;
+      this.state.set(!populated ? 'empty' : populated === data.series.length ? 'ready' : 'partial');
+      this.updateChart();
+    } catch { if (!request.signal.aborted) this.state.set('error'); }
+  }
   openDetails(): void {
     this.lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.detailOpen.set(true);

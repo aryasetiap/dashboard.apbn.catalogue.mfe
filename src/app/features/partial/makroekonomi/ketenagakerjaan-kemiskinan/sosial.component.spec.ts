@@ -1,7 +1,7 @@
-import '@angular/compiler';
+﻿import '@angular/compiler';
 import { ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeSurveys, surveyLabel, surveyValue } from './sosial.model';
+import { normalizeSurveys, surveyLabel, surveyValue, parseSocialResponse } from './sosial.model';
 import { socialPreview } from './sosial-preview';
 
 const charts = vi.hoisted(() => ({ instances: [] as any[] }));
@@ -39,17 +39,22 @@ describe('Ketenagakerjaan dan kemiskinan W08', () => {
     widget.instance.onEscape(); vi.runAllTimers(); expect(widget.instance.detailOpen()).toBe(false); expect(trigger.focus).toHaveBeenCalledOnce();
     widget.destroy(); vi.unstubAllGlobals(); vi.useRealTimers();
   });
-  it('sorts surveys, inserts missing periods and preserves invalid values as gaps', () => {
-    const rows = normalizeSurveys([{ period: '2026-S2', value: 5 }, { period: '2025-S2', value: NaN }, { period: '2026-S3', value: 2 }]);
-    expect(rows).toEqual([{ period: '2025-S2', value: null }, { period: '2026-S1', value: null }, { period: '2026-S2', value: 5 }]);
-    expect(surveyLabel(rows[2].period)).toBe('Semester 2 2026'); expect(surveyValue(null)).toBe('—');
+  it('sorts surveys without inventing periods and accepts omitted values', () => {
+    const rows = normalizeSurveys([{ period: '2026-08', value: 5 }, { period: '2025-11', value: NaN }, { period: '2026-13', value: 2 }]);
+    expect(rows).toEqual([{ period: '2025-11', value: null }, { period: '2026-08', value: 5 }]);
+    expect(surveyLabel(rows[1].period)).toBe('Agustus 2026'); expect(surveyValue(null)).toBe('\u2014');
+    expect(surveyValue(4.75)).toBe('4,75%'); expect(surveyValue(8.07)).toBe('8,07%');
+    expect(parseSocialResponse({ source: 'BPS', unemployment: [{ period: '2026-08' }], poverty: [] })?.unemployment[0].value).toBeNull();
+    expect(parseSocialResponse({ source: 'BPS', unemployment: [], poverty: [], iloUnemployment: [{ period: '2025', value: 3.237 }] })?.iloUnemployment?.[0].period).toBe('2025');
+    expect(parseSocialResponse({ source: 'BPS', unemployment: [{ period: '2026-13', value: 1 }], poverty: [] })).toBeNull();
   });
-  it('defaults to unavailable and keeps each survey independent', () => {
-    const normal = create(false); const preview = create();
-    expect(normal.instance.state()).toBe('unavailable'); expect(normal.instance.data()).toBeNull();
-    preview.instance.data.set({ ...socialPreview, poverty: [] });
-    expect(preview.instance.poverty()).toEqual([]); expect(preview.instance.unemployment()).toHaveLength(8);
-    normal.destroy(); preview.destroy();
+  it('loads API data independently and retries failures', async () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true, json: async () => ({ success: true, data: { source: 'BPS', unemployment: [], poverty: [{ period: '2026-03', value: 8.07 }] } }) });
+    vi.stubGlobal('fetch', fetchMock);
+    const widget = create(false); await vi.waitFor(() => expect(widget.instance.state()).toBe('error'));
+    await widget.instance.load(); expect(widget.instance.state()).toBe('partial'); expect(widget.instance.selected()).toBe('poverty');
+    expect(widget.instance.poverty()[0].value).toBe(8.07); widget.destroy(); vi.unstubAllGlobals();
   });
   it('filters both graphs and destroys each instance independently', () => {
     charts.instances.length = 0; const first = create(); const second = create();
@@ -62,3 +67,4 @@ describe('Ketenagakerjaan dan kemiskinan W08', () => {
     expect(charts.instances[2].destroy).not.toHaveBeenCalled(); second.destroy();
   });
 });
+

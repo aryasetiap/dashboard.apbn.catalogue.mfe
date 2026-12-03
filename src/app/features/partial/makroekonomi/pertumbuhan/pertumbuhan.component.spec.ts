@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
 import { growthPreview } from './pertumbuhan-preview';
-import { normalizeQuarters, quarterLabel } from './pertumbuhan.model';
+import { normalizeQuarters, parseGrowthResponse, quarterLabel } from './pertumbuhan.model';
 
 const charts = vi.hoisted(() => ({ instances: [] as any[] }));
 vi.mock('chart.js', () => {
@@ -60,13 +60,48 @@ describe('Pertumbuhan W02', () => {
     expect(quarterLabel(rows[2].period)).toBe('Triwulan 2 2026');
   });
 
-  it('defaults to unavailable and only uses simulation when a preview provider is present', () => {
+  it('loads data through the API when no preview provider is present', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, data: { ...growthPreview, example: false } }) });
+    vi.stubGlobal('fetch', fetchMock);
     const normal = create(false); const preview = create();
-    expect(normal.instance.state()).toBe('unavailable');
-    expect(normal.instance.data()).toBeNull();
+    expect(normal.instance.state()).toBe('loading');
+    await vi.waitFor(() => expect(normal.instance.state()).toBe('ready'));
+    expect(normal.instance.data()?.example).toBe(false);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:5001/api/dashboard-apbn-catalogue/makroekonomi/pertumbuhan');
     expect(preview.instance.state()).toBe('ready');
     expect(preview.instance.data()?.example).toBe(true);
     normal.destroy(); preview.destroy();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the shell session on authentication failure and supports retry', async () => {
+    const token = 'test-shell-token';
+    (window as any).__shellAuthContext = { accessToken: token };
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: false, status: 401 })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ success: true, data: growthPreview }) });
+    vi.stubGlobal('fetch', fetchMock);
+    const widget = create(false);
+    await vi.waitFor(() => expect(widget.instance.state()).toBe('error'));
+    expect((window as any).__shellAuthContext.accessToken).toBe(token);
+    await widget.instance.load();
+    expect(widget.instance.state()).toBe('ready');
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(`Bearer ${token}`);
+    widget.destroy(); delete (window as any).__shellAuthContext; vi.unstubAllGlobals();
+  });
+
+  it('rejects malformed data and preserves zero, negative and missing values', () => {
+    expect(parseGrowthResponse({ source: 'BPS', observations: [], expenditure: { period: '2026-Q3' } })).toBeNull();
+    const data = parseGrowthResponse({ source: 'BPS', observations: [{ period: '2026-Q1', yoy: 0 }, { period: '2026-Q2', yoy: -5.32 }, { period: '2026-Q3', yoy: null }], expenditure: null });
+    expect(data?.observations.map(row => row.yoy)).toEqual([0, -5.32, null]);
+  });
+
+  it('shows partial data when observations or components are missing', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, data: { source: 'BPS', observations: [{ period: '2026-Q1', yoy: 0 }, { period: '2026-Q2', yoy: null }], expenditure: null } }) }));
+    const widget = create(false);
+    await vi.waitFor(() => expect(widget.instance.state()).toBe('partial'));
+    expect(widget.instance.latest()?.period).toBe('2026-Q1');
+    widget.destroy(); vi.unstubAllGlobals();
   });
 
   it('filters trend without changing component data and cleans up each chart instance', () => {

@@ -34,6 +34,7 @@
             "target": "remote-dashboard-apbn-catalogue:serve-original:development",
             "rebuildDelay": 500,
             "dev": true,
+            "buildNotifications": { "enable": false },
             "cacheExternalArtifacts": false,
             "port": 0
           }

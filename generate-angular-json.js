@@ -38,6 +38,7 @@ const angularJson = {
             "target": `${projectName}:serve-original:development`,
             "rebuildDelay": 500,
             "dev": true,
+            "buildNotifications": { "enable": false },
             "cacheExternalArtifacts": false,
             "port": 0
           }

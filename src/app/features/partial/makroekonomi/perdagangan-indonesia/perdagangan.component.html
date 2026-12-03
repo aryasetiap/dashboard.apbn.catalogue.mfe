@@ -2,7 +2,7 @@
   <header class="trade__header"><span class="trade__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Perdagangan dan Sektor Eksternal</h2><p>Indonesia · perdagangan barang</p></div></header>
   @if (state() === 'loading') { <p class="trade__state" role="status">Memuat data perdagangan…</p> }
   @else if (state() === 'unavailable') { <p class="trade__state" role="status">Data perdagangan belum tersedia. Sumber data masih menunggu verifikasi.</p> }
-  @else if (state() === 'error') { <p class="trade__state" role="status">Data perdagangan tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'error') { <div class="trade__state" role="status"><p>Data perdagangan tidak dapat dimuat.</p><keu-button variant="primary-tinted" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
   @else if (state() === 'empty' || !observations().length) { <p class="trade__state" role="status">Tidak ada data perdagangan untuk ditampilkan.</p> }
   @else {
     @if (state() === 'partial') { <p class="trade__notice" role="status">Sebagian data belum tersedia.</p> }
@@ -15,14 +15,16 @@
     <div class="trade__controls"><h3>Grafik</h3><div role="group" aria-label="Pilih grafik"><keu-button [variant]="chartView() === 'trade' ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="chartView.set('trade')">Ekspor & impor@if (chartView() === 'trade') { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [variant]="chartView() === 'balance' ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="chartView.set('balance')">Neraca@if (chartView() === 'balance') { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div>
     <div class="trade__controls"><h3>Periode</h3><div role="group" aria-label="Rentang periode"><keu-button [variant]="months() === 6 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMonths(6)">6 bulan@if (months() === 6) { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [variant]="months() === 12 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMonths(12)">12 bulan@if (months() === 12) { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div>
     @if (chartView() === 'trade') {
-    <p class="trade__caption">Ekspor dan impor · miliar USD · dasar penilaian sama pada periode yang sama</p>
+    <p class="trade__caption">Ekspor dan impor · miliar USD · ekspor FOB ? impor CIF</p>
     <div class="trade__chart"><canvas #bars role="img" aria-label="Grafik ekspor dan impor; nilai tersedia pada detail data"></canvas></div>
     } @else {
     <h3>Tren neraca perdagangan · miliar USD</h3>
     <div class="trade__chart trade__chart--line"><canvas #line role="img" aria-label="Grafik neraca perdagangan; nilai tersedia pada detail data"></canvas></div>
     }
-    <div class="trade__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
-    @if (!data()?.example) { <p class="trade__source">Sumber: {{ data()?.source }}</p> }
+    <div class="trade__footer">
+      @if (!data()?.example) { <p class="trade__source">Sumber: {{ data()?.source }}</p> }
+      <keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button>
+    </div>
   }
 </section>
 <keu-modal #detailDialog class="trade-dialog" [visible]="detailOpen()" title="Detail perdagangan" icon="none" variant="dialog" width="min(620px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">
