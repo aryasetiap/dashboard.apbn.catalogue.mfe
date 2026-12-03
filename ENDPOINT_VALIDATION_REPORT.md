@@ -49,6 +49,12 @@ Sheet `Description` mencatat perubahan spesifikasi Palm oil beberapa kali dan se
 
 ## Pembaruan status prototipe — 1 Desember 2026
 
+### W08 integrasi lokal — 3 Desember 2026
+
+Estimasi pengangguran ILO tahunan Indonesia `SL.UEM.TOTL.ZS` tersedia melalui API World Bank. Uji backend lokal menghasilkan 2025 sebesar 3,237%; pengguna mengonfirmasi nilai 3,24% tampil pada rincian shell sebagai estimasi model tahunan ILO melalui World Bank, terpisah dari TPT survei BPS. Hak penggunaan untuk rilis masih terbuka.
+
+API BPS domain `0000` variabel `2562` memakai wilayah `9999` INDONESIA dan label bulan survei Februari/Mei/Agustus/November untuk TPT. Variabel `184` memakai kategori `3` Kota+Desa dan label Maret/September untuk persentase penduduk miskin. Uji service lokal menghasilkan TPT Agustus 2026 4,75% dan kemiskinan Maret 2026 8,07%. Riwayat triwulanan awal tidak lengkap; periode yang tidak tersedia tidak dibuat-buat. Backend mengambil kedua sumber independen dengan cache, dan widget memakai API dengan filter observasi. Pengujian shell serta kelengkapan gate rilis belum selesai.
+
 ### W07 implementasi integrasi lokal — 2 Desember 2026
 
 Endpoint API APBN `GET /api/dashboard-apbn-catalogue/makroekonomi/pasar-sbn` kini membaca FRED DGS10 dan file BI SDDS IHSG secara terpisah. Uji service .NET dengan konfigurasi lokal menghasilkan 260 observasi yield UST 10Y harian (terakhir 30 November 2026, 4,93%) dan 239 observasi IHSG harian untuk rentang 12 bulan (terakhir 30 November 2026, 5.394,30 poin). Parser Excel memeriksa sheet `Stock Exchanges Indices`, header `Month/Date`/`CSPI`, tanggal dan nilai; pengujian kontrak, schema berubah, nilai FRED `.` sebagai null, cache serta kegagalan parsial lulus. MFE W07 memanggil API melalui token shell; pengguna mengonfirmasi data tampil melalui shell dan API lokal setelah pembaca respons diperbaiki untuk field nilai kosong yang tidak dikirim API. Yield SBN 10Y, kepemilikan asing dan utang tetap belum tersedia, sehingga spread SBN–UST tidak dihitung dan **Data integrated** tetap terbuka. Hak penggunaan/penayangan IHSG dan akses sumber di deployment juga belum disetujui.

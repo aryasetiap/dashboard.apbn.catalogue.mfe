@@ -2,15 +2,15 @@
   <header class="social__header"><span class="social__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Ketenagakerjaan dan Kemiskinan</h2><p>Indikator survei Indonesia</p></div></header>
   @if (state() === 'loading') { <p class="social__state" role="status">Memuat data survei…</p> }
   @else if (state() === 'unavailable') { <p class="social__state" role="status">Data survei belum tersedia. Sumber data masih menunggu verifikasi.</p> }
-  @else if (state() === 'error') { <p class="social__state" role="status">Data survei tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'error') { <div class="social__state" role="status"><p>Data survei tidak dapat dimuat.</p><keu-button variant="primary-tinted" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
   @else if (state() === 'empty' || (!unemployment().length && !poverty().length)) { <p class="social__state" role="status">Tidak ada data survei untuk ditampilkan.</p> }
   @else {
     @if (state() === 'partial' || !unemployment().length || !poverty().length) { <p class="social__notice" role="status">Sebagian data belum tersedia.</p> }
     @if (state() === 'stale') { <p class="social__notice" role="status">Periode data terbaru belum tersedia.</p> }
-    <div class="social__controls"><h3>Periode survei</h3><div role="group" aria-label="Rentang periode survei"><keu-button [variant]="periods() === 4 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectPeriods(4)">4 semester@if (periods() === 4) { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [variant]="periods() === 8 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectPeriods(8)">8 semester@if (periods() === 8) { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div>
+    <div class="social__controls"><h3>Periode survei</h3><div role="group" aria-label="Rentang periode survei"><keu-button [variant]="periods() === 4 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectPeriods(4)">4 observasi@if (periods() === 4) { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [variant]="periods() === 8 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectPeriods(8)">8 observasi@if (periods() === 8) { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div>
     <div class="social__metrics" role="group" aria-label="Pilih indikator survei">
-      <button type="button" class="social__metric" [class.social__metric--selected]="selected() === 'unemployment'" [attr.aria-pressed]="selected() === 'unemployment'" (click)="selected.set('unemployment')"><span>Tingkat Pengangguran Terbuka (TPT)</span><strong>{{ surveyValue(unemployment().at(-1)?.value) }}</strong><small>{{ unemployment().length ? surveyLabel(unemployment().at(-1)!.period) : 'Belum tersedia' }}</small></button>
-      <button type="button" class="social__metric" [class.social__metric--selected]="selected() === 'poverty'" [attr.aria-pressed]="selected() === 'poverty'" (click)="selected.set('poverty')"><span>Persentase penduduk miskin</span><strong>{{ surveyValue(poverty().at(-1)?.value) }}</strong><small>{{ poverty().length ? surveyLabel(poverty().at(-1)!.period) : 'Belum tersedia' }}</small></button>
+      <button type="button" class="social__metric" [class.social__metric--selected]="selected() === 'unemployment'" [attr.aria-pressed]="selected() === 'unemployment'" (click)="selected.set('unemployment')"><span>Tingkat Pengangguran Terbuka (TPT) · triwulanan</span><strong>{{ surveyValue(unemployment().at(-1)?.value) }}</strong><small>{{ unemployment().length ? surveyLabel(unemployment().at(-1)!.period) : 'Belum tersedia' }}</small></button>
+      <button type="button" class="social__metric" [class.social__metric--selected]="selected() === 'poverty'" [attr.aria-pressed]="selected() === 'poverty'" (click)="selected.set('poverty')"><span>Persentase penduduk miskin · semesteran</span><strong>{{ surveyValue(poverty().at(-1)?.value) }}</strong><small>{{ poverty().length ? surveyLabel(poverty().at(-1)!.period) : 'Belum tersedia' }}</small></button>
     </div>
     <h3>Tren {{ selected() === 'unemployment' ? 'TPT' : 'penduduk miskin' }}</h3>
     @if (selected() === 'unemployment') {
@@ -19,14 +19,14 @@
       @if (poverty().length) { <div class="social__chart"><canvas #povertyGraph role="img" aria-label="Tren penduduk miskin; data tersedia pada rincian"></canvas></div> } @else { <p role="status">Data kemiskinan belum tersedia.</p> }
     }
     <div class="social__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
-    @if (!data()?.iloUnemployment?.length) { <p class="social__source">{{ data()?.example ? '' : 'Sumber: ' + data()?.source + ' · ' }}Perbandingan ILO belum tersedia</p> }
+    <p class="social__source">Sumber: {{ data()?.source }}@if (!data()?.iloUnemployment?.length) { · Estimasi ILO belum tersedia }</p>
   }
 </section>
 <keu-modal #detailDialog class="social-dialog" [visible]="detailOpen()" title="Detail data survei" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">
   @if (detailOpen()) { <div class="social__detail"><span class="social__dialog-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="16"></keu-icon></span>
     <h3>TPT</h3><ul>@for (row of unemployment().slice(-periods()); track row.period) { <li><span>{{ surveyLabel(row.period) }}</span><strong>{{ surveyValue(row.value) }}</strong></li> } @empty { <li>Belum tersedia.</li> }</ul>
     <h3>Penduduk miskin</h3><ul>@for (row of poverty().slice(-periods()); track row.period) { <li><span>{{ surveyLabel(row.period) }}</span><strong>{{ surveyValue(row.value) }}</strong></li> } @empty { <li>Belum tersedia.</li> }</ul>
-    @if (data()?.iloUnemployment?.length) { <h3>Perbandingan pengangguran internasional</h3><ul>@for (row of data()?.iloUnemployment; track row.period) { <li><span>{{ surveyLabel(row.period) }}</span><strong>{{ surveyValue(row.value) }}</strong></li> }</ul><p>Definisi dan cakupan dapat berbeda dari TPT.</p> }
+    @if (data()?.iloUnemployment?.length) { <h3>Estimasi pengangguran ILO (tahunan)</h3><ul>@for (row of data()?.iloUnemployment; track row.period) { <li><span>{{ row.period }}</span><strong>{{ surveyValue(row.value) }}</strong></li> }</ul><p>Sumber: estimasi model ILO melalui World Bank. Metode dan periode berbeda dari survei TPT BPS.</p> }
     @if (data()?.source && !data()?.example) { <p>Sumber: {{ data()?.source }}</p> }
   </div> }
 </keu-modal>

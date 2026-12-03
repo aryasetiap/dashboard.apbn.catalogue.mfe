@@ -132,8 +132,7 @@ import { KomoditasComponent } from '../../features/partial/makroekonomi/komodita
 import { PasarSbnComponent } from '../../features/partial/makroekonomi/pasar-sbn/pasar-sbn.component';
 import { RingkasanComponent, SUMMARY_PREVIEW_DATA } from '../../features/partial/makroekonomi/ringkasan/ringkasan.component';
 import { summaryPreview } from '../../features/partial/makroekonomi/ringkasan/ringkasan-preview';
-import { SosialComponent, SOCIAL_PREVIEW_DATA } from '../../features/partial/makroekonomi/ketenagakerjaan-kemiskinan/sosial.component';
-import { socialPreview } from '../../features/partial/makroekonomi/ketenagakerjaan-kemiskinan/sosial-preview';
+import { SosialComponent } from '../../features/partial/makroekonomi/ketenagakerjaan-kemiskinan/sosial.component';
 import { GlobalComponent, GLOBAL_PREVIEW_DATA } from '../../features/partial/makroekonomi/ekonomi-global/global.component';
 import { globalPreview } from '../../features/partial/makroekonomi/ekonomi-global/global-preview';
 import { MoneterAsComponent, US_MONETARY_PREVIEW_DATA } from '../../features/partial/makroekonomi/moneter-as/moneter-as.component';
@@ -181,7 +180,7 @@ export const defineRemoteDashboardApbnCataloguePartialRingkasanMakroekonomiEleme
 
 export const defineRemoteDashboardApbnCataloguePartialKetenagakerjaanKemiskinanElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-ketenagakerjaan-kemiskinan-element', component: SosialComponent,
-  providers: [{ provide: SOCIAL_PREVIEW_DATA, useValue: socialPreview }], onFirstMount: loadRemoteStyles,
+  onFirstMount: loadRemoteStyles,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialEkonomiGlobalElement = createPartialElement({
