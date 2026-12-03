@@ -5,7 +5,7 @@
   </header>
   @if (state() === 'loading') { <p class="inflasi__state" role="status">Memuat data inflasi…</p> }
   @else if (state() === 'unavailable') { <p class="inflasi__state" role="status">Data inflasi belum tersedia. Sumber data masih menunggu verifikasi.</p> }
-  @else if (state() === 'error') { <div class="inflasi__state" role="status">Data inflasi tidak dapat dimuat. <keu-button variant="ghost" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
+  @else if (state() === 'error') { <div class="inflasi__state" role="status"><p>Data inflasi tidak dapat dimuat.</p><keu-button variant="primary-tinted" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
   @else if (state() === 'empty' || !observations().length) { <p class="inflasi__state" role="status">Tidak ada data inflasi untuk periode ini.</p> }
   @else {
     @if (state() === 'partial') { <p class="inflasi__notice" role="status">Sebagian data belum tersedia.</p> }

@@ -2,7 +2,7 @@
   <header class="commodity__header"><span class="commodity__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Harga Komoditas Strategis</h2><p>Tren harga benchmark global</p></div></header>
   @if (state() === 'loading') { <p class="commodity__state" role="status">Memuat data komoditas…</p> }
   @else if (state() === 'unavailable') { <p class="commodity__state" role="status">Data komoditas belum tersedia. Sumber data masih menunggu verifikasi.</p> }
-  @else if (state() === 'error') { <div class="commodity__state" role="status">Data komoditas tidak dapat dimuat. <keu-button variant="ghost" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
+  @else if (state() === 'error') { <div class="commodity__state" role="status"><p>Data komoditas tidak dapat dimuat.</p><keu-button variant="primary-tinted" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
   @else if (state() === 'empty' || !data()?.series?.length) { <p class="commodity__state" role="status">Tidak ada data komoditas untuk ditampilkan.</p> }
   @else {
     @if (state() === 'partial') { <p class="commodity__notice" role="status">Sebagian data belum tersedia.</p> }

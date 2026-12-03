@@ -2,7 +2,7 @@
   <header class="trade__header"><span class="trade__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Perdagangan dan Sektor Eksternal</h2><p>Indonesia · perdagangan barang</p></div></header>
   @if (state() === 'loading') { <p class="trade__state" role="status">Memuat data perdagangan…</p> }
   @else if (state() === 'unavailable') { <p class="trade__state" role="status">Data perdagangan belum tersedia. Sumber data masih menunggu verifikasi.</p> }
-  @else if (state() === 'error') { <div class="trade__state" role="status">Data perdagangan tidak dapat dimuat. <keu-button variant="ghost" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
+  @else if (state() === 'error') { <div class="trade__state" role="status"><p>Data perdagangan tidak dapat dimuat.</p><keu-button variant="primary-tinted" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
   @else if (state() === 'empty' || !observations().length) { <p class="trade__state" role="status">Tidak ada data perdagangan untuk ditampilkan.</p> }
   @else {
     @if (state() === 'partial') { <p class="trade__notice" role="status">Sebagian data belum tersedia.</p> }
