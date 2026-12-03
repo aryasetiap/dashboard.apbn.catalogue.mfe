@@ -19,8 +19,10 @@
     <h3>Spread yield UST 10Y–2Y · bps</h3>
     @if (spread().length) { <div class="us__chart"><canvas #spreadGraph role="img" aria-label="Tren spread yield UST; data tersedia pada rincian"></canvas></div> } @else { <p class="us__empty" role="status">Data spread belum tersedia.</p> }
     }
-    <div class="us__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
-    @if (!data()?.example) { <p class="us__source">Sumber: {{ data()?.source }} · DXY belum tersedia</p> }
+    <div class="us__footer">
+      @if (!data()?.example) { <p class="us__source">Sumber: {{ data()?.source }} · DXY belum tersedia</p> }
+      <keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button>
+    </div>
   }
 </section>
 <keu-modal #detailDialog class="us-dialog" [visible]="detailOpen()" title="Detail moneter AS" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">

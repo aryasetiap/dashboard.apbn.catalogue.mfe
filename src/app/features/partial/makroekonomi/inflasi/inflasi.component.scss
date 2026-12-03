@@ -57,7 +57,9 @@ summary:focus-visible { outline: 2px solid #1768a6; outline-offset: 2px; }
 }
 @container (max-width: 240px) { .inflasi__metrics { min-height: 148px; } }
 .inflasi__chart { flex: 1 0 105px; min-height: 105px; }
-.inflasi__footer { display: flex; justify-content: flex-end; }
+.inflasi__footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.inflasi__footer .inflasi__source { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.inflasi__footer keu-button { flex: 0 0 auto; margin-left: auto; }
 .inflasi__detail { color: #334155; font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
 .inflasi__detail-caption { margin: 0 0 .5rem; color: #60738e; }
 .inflasi__detail h3 { margin: .75rem 0 .4rem; font-size: .8125rem; }
