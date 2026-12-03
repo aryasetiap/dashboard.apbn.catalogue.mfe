@@ -12,8 +12,10 @@
     <div class="global__filters"><span>Indikator grafik</span><div role="group" aria-label="Pilih indikator">@for (item of metrics; track item.id) { <keu-button [variant]="metric() === item.id ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMetric(item.id)">{{ item.label }}@if (metric() === item.id) { <span class="macro-selection-status"> dipilih</span> }</keu-button> }</div></div>
     <h3>Perbandingan {{ selectedMetric().label }} · {{ year() }}</h3><p class="global__caption">{{ selectedMetric().unit }} · biru: aktual · jingga: estimasi · biru muda: proyeksi</p>
     <div class="global__chart"><canvas #comparisonChart role="img" aria-label="Grafik perbandingan negara; nilai dan status tersedia pada tabel dan rincian"></canvas></div>
-    <div class="global__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
-    @if (!data()?.example) { <p class="global__source">Sumber: {{ data()?.source }} · Data IMF dan OECD belum tersedia</p> }
+    <div class="global__footer">
+      @if (!data()?.example) { <p class="global__source">Sumber: {{ data()?.source }} · Data IMF dan OECD belum tersedia</p> }
+      <keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button>
+    </div>
   }
 </section>
 <keu-modal #detailDialog class="global-dialog" [visible]="detailOpen()" title="Detail ekonomi global" icon="none" variant="dialog" width="min(620px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">

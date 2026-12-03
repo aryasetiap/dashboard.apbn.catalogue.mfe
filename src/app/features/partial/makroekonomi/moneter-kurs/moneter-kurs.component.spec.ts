@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
-import { displayDate, displayNumber, normalizeObservations } from './moneter-kurs.model';
+import { displayDate, displayNumber, normalizeObservations, parseMonetaryResponse } from './moneter-kurs.model';
 import { monetaryPreview } from './moneter-kurs-preview';
 
 const charts = vi.hoisted(() => ({ instances: [] as any[] }));
@@ -26,9 +26,26 @@ describe('Moneter dan nilai tukar W04', () => {
     expect(displayDate('2026-02-30')).toBe('—');
   });
   it('uses preview only when injected', () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetchMock);
     const normal = create(false); const preview = create();
-    expect(normal.instance.state()).toBe('unavailable'); expect(normal.instance.data()).toBeNull();
-    expect(preview.instance.data()?.example).toBe(true); normal.destroy(); preview.destroy();
+    expect(normal.instance.state()).toBe('loading'); expect(normal.instance.data()).toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:5001/api/dashboard-apbn-catalogue/makroekonomi/moneter-kurs', expect.any(Object));
+    expect(preview.instance.data()?.example).toBe(true); normal.destroy(); preview.destroy(); vi.unstubAllGlobals();
+  });
+  it('renders actual metrics when an unavailable nullable value is omitted', async () => {
+    const response = { source: 'Bank Indonesia', example: false,
+      metrics: [{ label: 'BI-Rate', value: 6, unit: '%', date: '2026-11-18' }, { label: 'JISDOR', value: 18392, unit: 'Rp/USD', date: '2026-12-01' }, { label: 'Cadangan devisa', unit: 'miliar USD', date: '' }],
+      exchange: [{ date: '2026-12-01', value: 18392 }], rate: [{ date: '2026-11-18', value: 6 }], details: [] };
+    expect(parseMonetaryResponse(response)?.metrics[1].value).toBe(18392);
+    expect(parseMonetaryResponse(response)?.metrics[2].value).toBeNull();
+    expect(parseMonetaryResponse({ ...response, exchange: [{ date: 'bad-date', value: 1 }] })).toBeNull();
+    expect(parseMonetaryResponse({ ...response, metrics: [{ ...response.metrics[0], value: Number.NaN }] })).toBeNull();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, data: response }) }));
+    const widget = create(false);
+    await vi.waitFor(() => expect(widget.instance.state()).toBe('partial'));
+    expect(widget.instance.data()?.metrics[2].value).toBeNull();
+    widget.destroy(); vi.unstubAllGlobals();
   });
   it('filters observations and series independently and destroys each chart', () => {
     charts.instances.length = 0; const first = create(); const second = create();

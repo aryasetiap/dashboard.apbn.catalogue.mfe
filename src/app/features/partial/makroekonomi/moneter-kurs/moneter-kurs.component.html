@@ -2,7 +2,7 @@
   <header class="monetary__header"><span class="monetary__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span><div><h2>Moneter dan Nilai Tukar</h2><p>Indikator moneter Indonesia</p></div></header>
   @if (state() === 'loading') { <p class="monetary__state" role="status">Memuat data moneter…</p> }
   @else if (state() === 'unavailable') { <p class="monetary__state" role="status">Data moneter belum tersedia. Sumber data masih menunggu verifikasi.</p> }
-  @else if (state() === 'error') { <p class="monetary__state" role="status">Data moneter tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'error') { <div class="monetary__state" role="status"><p>Data moneter tidak dapat dimuat.</p><keu-button variant="primary-tinted" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
   @else if (state() === 'empty' || !data()) { <p class="monetary__state" role="status">Tidak ada data moneter untuk ditampilkan.</p> }
   @else {
     @if (state() === 'partial') { <p class="monetary__notice" role="status">Sebagian data belum tersedia.</p> }
@@ -11,8 +11,10 @@
     <div class="monetary__toolbar"><div class="monetary__controls"><h3>Tren {{ series() === 'exchange' ? 'nilai tukar' : 'BI-Rate' }}</h3><div role="group" aria-label="Pilih indikator"><keu-button [class.monetary__selected]="series() === 'exchange'" [variant]="series() === 'exchange' ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectSeries('exchange')">JISDOR@if (series() === 'exchange') { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [class.monetary__selected]="series() === 'rate'" [variant]="series() === 'rate' ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectSeries('rate')">BI-Rate@if (series() === 'rate') { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div>
     <div class="monetary__controls"><span>Periode</span><div role="group" aria-label="Pilih periode hingga observasi terakhir"><keu-button [variant]="count() === 6 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectCount(6)">6 bulan@if (count() === 6) { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [variant]="count() === 12 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectCount(12)">12 bulan@if (count() === 12) { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div></div>
     @if (rows().length) { <div class="monetary__chart"><canvas #trend role="img" aria-label="Grafik tren moneter; nilai tersedia pada detail data"></canvas></div> } @else { <p class="monetary__empty">Data tren untuk indikator ini belum tersedia.</p> }
-    <div class="monetary__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
-    @if (!data()?.example) { <p class="monetary__source">Sumber: {{ data()?.source }}</p> }
+    <div class="monetary__footer">
+      @if (!data()?.example) { <p class="monetary__source">Sumber: {{ data()?.source }}</p> }
+      <keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button>
+    </div>
   }
 </section>
 <keu-modal #detailDialog class="monetary-dialog" [visible]="detailOpen()" title="Detail moneter" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">

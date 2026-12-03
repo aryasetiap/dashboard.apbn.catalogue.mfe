@@ -5,7 +5,7 @@
   </header>
   @if (state() === 'loading') { <p class="growth__state" role="status">Memuat data pertumbuhan ekonomi…</p> }
   @else if (state() === 'unavailable') { <p class="growth__state" role="status">Data pertumbuhan ekonomi belum tersedia. Sumber data masih menunggu verifikasi.</p> }
-  @else if (state() === 'error') { <p class="growth__state" role="status">Data pertumbuhan ekonomi tidak dapat dimuat. Coba kembali nanti.</p> }
+  @else if (state() === 'error') { <div class="growth__state" role="status"><p>Data pertumbuhan ekonomi tidak dapat dimuat.</p><keu-button variant="primary-tinted" size="sm" (clicked)="load()">Coba lagi</keu-button></div> }
   @else if (state() === 'empty' || !observations().length) { <p class="growth__state" role="status">Tidak ada data pertumbuhan untuk periode ini.</p> }
   @else {
     @if (state() === 'partial') { <p class="growth__notice" role="status">Sebagian data belum tersedia.</p> }
@@ -27,8 +27,10 @@
       <div class="growth__bars"><canvas #expenditure role="img" aria-label="Grafik pertumbuhan komponen pengeluaran YoY; data tersedia pada rincian"></canvas></div>
     } @else { <p class="growth__empty">Data komponen pengeluaran belum tersedia.</p> }
     }
-    <div class="growth__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
-    @if (!data()?.example) { <p class="growth__source">Sumber: {{ data()?.source }}</p> }
+    <div class="growth__footer">
+      @if (!data()?.example) { <p class="growth__source">Sumber: {{ data()?.source }}</p> }
+      <keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button>
+    </div>
   }
 </section>
 <keu-modal #detailDialog class="growth-dialog" [visible]="detailOpen()" title="Detail pertumbuhan" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">

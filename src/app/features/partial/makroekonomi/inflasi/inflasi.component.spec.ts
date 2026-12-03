@@ -19,7 +19,7 @@ vi.mock('chart.js', () => {
 import { InflasiComponent, INFLASI_PREVIEW_DATA } from './inflasi.component';
 
 function component() {
-  const injector = Injector.create({ providers: [] });
+  const injector = Injector.create({ providers: [{ provide: INFLASI_PREVIEW_DATA, useValue: inflationPreview }] });
   const instance = runInInjectionContext(injector, () => new InflasiComponent());
   instance.data.set(inflationPreview);
   instance.state.set('ready');
@@ -41,16 +41,17 @@ describe('Inflasi W03', () => {
     expect(changePoints(2.4, null)).toBe('—');
   });
 
-  it('starts unavailable without a provider and uses only an explicit preview provider', () => {
+  it('loads API data and retries after an error', async () => {
+    const fetchMock = vi.fn().mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce({ ok: true, json: async () => ({ success: true, data: { source: 'BPS', observations: [{ period: '2026-11', yoy: 3.01, mom: -0.04 }] } }) });
+    vi.stubGlobal('fetch', fetchMock);
     const base = Injector.create({ providers: [] });
-    const standard = runInInjectionContext(base, () => new InflasiComponent());
-    expect(standard.state()).toBe('unavailable');
-    expect(standard.data()).toBeNull();
-    const preview = Injector.create({ providers: [{ provide: INFLASI_PREVIEW_DATA, useValue: inflationPreview }] });
-    const example = runInInjectionContext(preview, () => new InflasiComponent());
-    expect(example.state()).toBe('ready');
-    expect(example.data()?.example).toBe(true);
-    base.destroy(); preview.destroy();
+    const widget = runInInjectionContext(base, () => new InflasiComponent());
+    await vi.waitFor(() => expect(widget.state()).toBe('error'));
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:5001/api/dashboard-apbn-catalogue/makroekonomi/inflasi');
+    await widget.load();
+    expect(widget.state()).toBe('ready');
+    expect(widget.latest()?.mom).toBe(-0.04);
+    base.destroy(); vi.unstubAllGlobals();
   });
 
   it('filters data and destroys charts independently on unmount', () => {

@@ -13,8 +13,10 @@
       </button> }</div>
     <div class="stability__controls"><h3>Tren {{ selected()?.label }}</h3><div role="group" aria-label="Periode hingga observasi terakhir"><keu-button [variant]="months() === 6 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMonths(6)">6 bulan@if (months() === 6) { <span class="macro-selection-status"> dipilih</span> }</keu-button><keu-button [variant]="months() === 12 ? 'primary-tinted' : 'ghost'" size="sm" (clicked)="selectMonths(12)">12 bulan@if (months() === 12) { <span class="macro-selection-status"> dipilih</span> }</keu-button></div></div>
     @if (rows().length) { <p class="stability__caption">{{ selected()?.unit }} · {{ selected()?.frequency }} · {{ selected()?.scope }}</p><div class="stability__chart"><canvas #trendGraph role="img" aria-label="Tren indikator stabilitas keuangan; data tersedia pada rincian"></canvas></div> } @else { <p class="stability__empty" role="status">Seri ini belum tersedia.</p> }
-    <div class="stability__footer"><keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button></div>
-    @if (!data()?.example) { <p class="stability__source">Asuransi, dana pensiun, simpanan yang dijamin, dan data lintas negara BIS belum tersedia.</p> }
+    <div class="stability__footer">
+      @if (!data()?.example) { <p class="stability__source">Asuransi, dana pensiun, simpanan yang dijamin, dan data lintas negara BIS belum tersedia.</p> }
+      <keu-button variant="ghost" size="sm" (clicked)="openDetails()">Detail data →</keu-button>
+    </div>
   }
 </section>
 <keu-modal #detailDialog class="stability-dialog" [visible]="detailOpen()" title="Detail stabilitas keuangan" icon="none" variant="dialog" width="min(520px, calc(100vw - 32px))" bodyPadding="8px 20px 20px" [showActions]="false" (visibleChange)="!$event && closeDetails()" (cancel)="closeDetails()">

@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeTrade, tradeBalance, formatTrade } from './perdagangan.model';
+import { normalizeTrade, tradeBalance, formatTrade, parseTradeResponse } from './perdagangan.model';
 import { tradePreview } from './perdagangan-preview';
 
 const charts = vi.hoisted(() => ({ instances: [] as any[] }));
@@ -56,10 +56,19 @@ describe('Perdagangan Indonesia W05', () => {
     expect(tradeBalance({ period: '2026-03', exports: 3.3, imports: 2.2 })).toBe(1.1);
     expect(formatTrade(null)).toBe('—'); expect(formatTrade(-1)).toBe('-1,00');
   });
-  it('defaults to unavailable without a preview provider', () => {
+  it('fetches the API without a preview provider', () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     const normal = create(false); const preview = create();
-    expect(normal.instance.state()).toBe('unavailable'); expect(normal.instance.data()).toBeNull();
-    expect(preview.instance.data()?.example).toBe(true); normal.destroy(); preview.destroy();
+    expect(normal.instance.state()).toBe('loading'); expect(normal.instance.data()).toBeNull();
+    expect(preview.instance.data()?.example).toBe(true); normal.destroy(); preview.destroy(); vi.unstubAllGlobals();
+  });
+  it('uses official balance, preserves missing values and loads partial results', async () => {
+    const payload = { source: 'BPS', observations: [{ period: '2026-05', exports: 23.2035, imports: 24.8137, balance: -1.6102 }], details: [{ label: 'Cadangan devisa', unit: 'miliar USD', period: '', source: 'BI' }] };
+    expect(tradeBalance(parseTradeResponse(payload)?.observations[0])).toBe(-1.6102);
+    expect(parseTradeResponse({ ...payload, observations: [{ period: '2026-13' }] })).toBeNull();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, data: payload }) }));
+    const widget = create(false); await vi.waitFor(() => expect(widget.instance.state()).toBe('partial'));
+    expect(widget.instance.data()?.details[0].value).toBeNull(); widget.destroy(); vi.unstubAllGlobals();
   });
   it('filters both charts and destroys them without affecting other instances', () => {
     charts.instances.length = 0; const first = create(); const second = create();

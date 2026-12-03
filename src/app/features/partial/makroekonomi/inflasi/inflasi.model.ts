@@ -53,3 +53,15 @@ export function formatPeriod(period: string): string {
   const [year, month] = period.split('-').map(Number);
   return new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
+
+export function parseInflationResponse(value: unknown): InflationData | null {
+  if (!value || typeof value !== 'object') return null;
+  const data = value as Record<string, unknown>;
+  if (typeof data['source'] !== 'string' || !Array.isArray(data['observations'])) return null;
+  const observations: InflationObservation[] = [];
+  for (const item of data['observations']) {
+    if (!item || typeof item !== 'object' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(item.period)) return null;
+    observations.push({ period: item.period, yoy: finite(item.yoy), mom: finite(item.mom) });
+  }
+  return { source: data['source'], example: false, observations };
+}
