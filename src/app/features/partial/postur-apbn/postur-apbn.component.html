@@ -1,0 +1,78 @@
+<section class="postur-widget" aria-label="Postur APBN">
+  <header class="postur-header">
+    <span class="postur-header__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="17"></keu-icon></span>
+    <h2>Postur APBN @if (data(); as item) { {{ item.tahunAnggaran }} }</h2>
+    <span class="postur-header__unit">Triliun rupiah</span>
+  </header>
+  @if (state() === 'loading') {
+    <div class="postur-state" role="status">Memuat data APBN...</div>
+  } @else if (state() === 'no-token') {
+    <div class="postur-state" role="status"><span>Menunggu autentikasi dari shell.</span><keu-button variant="neutral-outline" size="sm" (clicked)="load()">Coba lagi</keu-button></div>
+  } @else if (state() === 'unauthorized') {
+    <div class="postur-state" role="alert"><span>Akses ke data APBN belum tersedia untuk sesi ini.</span><keu-button variant="neutral-outline" size="sm" (clicked)="load()">Coba lagi</keu-button></div>
+  } @else if (state() === 'error') {
+    <div class="postur-state" role="alert"><span>Data APBN belum dapat dimuat.</span><keu-button variant="neutral-outline" size="sm" (clicked)="load()">Coba lagi</keu-button></div>
+  } @else if (state() === 'empty') {
+    <div class="postur-state" role="status"><span>Data APBN belum tersedia.</span><keu-button variant="neutral-outline" size="sm" (clicked)="load()">Coba lagi</keu-button></div>
+  } @else if (data(); as item) {
+    @let revenue = row('A_pendapatan_negara');
+    @let spending = row('B_belanja_negara');
+    @let balance = row('C_keseimbangan_primer');
+    @let deficit = row('D_surplus_defisit');
+    @let pdb = row('D_pct_thd_pdb');
+    <div class="postur-content">
+      <div class="postur-metric postur-metric--revenue">
+        <div class="postur-metric__heading"><strong>Pendapatan Negara</strong><strong>{{ percentage(revenue) }}{{ percentage(revenue) === '—' ? '' : '%' }}</strong></div>
+        @if (revenue && revenue.apbn !== null && revenue.apbn !== 0 && revenue.percent !== null) { <div class="postur-progress" role="progressbar" aria-label="Capaian pendapatan negara" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="width(revenue.percent)" [attr.aria-valuetext]="format(revenue.percent) + ' persen'"><span [style.width.%]="width(revenue.percent)"></span></div> }
+        <p><strong>{{ value(revenue?.realisasi) }}</strong> dari {{ value(revenue?.apbn) }}</p>
+      </div>
+      <div class="postur-metric postur-metric--spending">
+        <div class="postur-metric__heading"><strong>Belanja Negara</strong><strong>{{ percentage(spending) }}{{ percentage(spending) === '—' ? '' : '%' }}</strong></div>
+        @if (spending && spending.apbn !== null && spending.apbn !== 0 && spending.percent !== null) { <div class="postur-progress" role="progressbar" aria-label="Capaian belanja negara" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="width(spending.percent)" [attr.aria-valuetext]="format(spending.percent) + ' persen'"><span [style.width.%]="width(spending.percent)"></span></div> }
+        <p><strong>{{ value(spending?.realisasi) }}</strong> dari {{ value(spending?.apbn) }}</p>
+      </div>
+      <div class="postur-summary">
+        <div><span>Keseimbangan primer</span><strong [class.negative]="balance?.realisasi != null && balance!.realisasi! < 0">{{ value(balance?.realisasi) }}</strong></div>
+        <div><span>Surplus / Defisit</span><strong [class.negative]="deficit?.realisasi != null && deficit!.realisasi! < 0">{{ value(deficit?.realisasi) }}</strong></div>
+        <div><span>% terhadap PDB</span><strong [class.negative]="pdb?.realisasi != null && pdb!.realisasi! < 0">{{ value(pdb?.realisasi, 2) }}</strong></div>
+      </div>
+    </div>
+    @if (item.warnings.length) { <p class="postur-warning" role="status">{{ item.warnings.join(' ') }}</p> }
+    <footer class="postur-footer"><span>Per {{ item.asOfDate }}</span><keu-button class="postur-details" variant="ghost" size="sm" trailingIcon="chevron-right" (clicked)="open()">Rincian</keu-button></footer>
+  }
+</section>
+
+<keu-modal class="postur-dialog" [visible]="isOpen()" [title]="'Postur APBN ' + (data()?.tahunAnggaran ?? '')" icon="none" variant="dialog" width="min(760px, calc(100vw - 32px))" bodyPadding="8px 20px 12px" [showActions]="false" (visibleChange)="!$event && close()" (cancel)="close()">
+  <section class="postur-modal">
+    <span class="postur-modal__header-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span>
+    @if (data(); as item) {
+      <p class="postur-modal__meta">Triliun rupiah · per {{ item.asOfDate }}</p>
+      <div class="postur-table-wrap">
+        <table class="postur-table">
+          <thead><tr><th scope="col">Uraian</th><th scope="col">APBN</th><th scope="col">Real.</th><th scope="col">% APBN</th></tr></thead>
+          <tbody>
+            @for (row of rows(); track row.key) {
+              <tr [class.postur-table__group]="row.level === 'section'" [class.postur-table__deficit]="row.key === 'D_surplus_defisit'">
+                <th scope="row" [class.postur-table__child]="row.level === 'group'" [class.postur-table__item]="row.level === 'item'">
+                  @if (row.level === 'section') {
+                    <span class="postur-table__icon" [class.postur-table__icon--spending]="row.key === 'B_belanja_negara'" [class.postur-table__icon--deficit]="row.key === 'D_surplus_defisit'" aria-hidden="true"><keu-icon [name]="row.key === 'A_pendapatan_negara' ? 'trending-up' : row.key === 'B_belanja_negara' ? 'trending-down' : row.key === 'C_keseimbangan_primer' ? 'scale' : 'alert-circle'" [size]="13"></keu-icon></span>
+                  }
+                  {{ row.uraian }}
+                </th>
+                <td [class.negative]="row.apbn !== null && row.apbn < 0">{{ format(row.apbn, row.isPdb ? 2 : 1) }}</td>
+                <td [class.negative]="row.realisasi !== null && row.realisasi < 0">{{ format(row.realisasi, row.isPdb ? 2 : 1) }}</td>
+                <td>
+                  @if (percentage(row) !== '—') {
+                    <span class="postur-table__badge" [class.postur-table__badge--red]="row.percent !== null && row.percent < 0">{{ percentage(row) }}</span>
+                  } @else { <span class="postur-table__empty">—</span> }
+                </td>
+              </tr>
+            } @empty { <tr><td colspan="4">Rincian belum tersedia.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+      <p class="postur-modal__note">— Data tidak tersedia dari API atau persentase tidak dapat dihitung karena pagu nol.</p>
+      @if (item.warnings.length) { <p class="postur-modal__note" role="status">{{ item.warnings.join(' ') }}</p> }
+    }
+  </section>
+</keu-modal>
