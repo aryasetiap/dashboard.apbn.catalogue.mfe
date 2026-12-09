@@ -1,0 +1,153 @@
+{
+  "status": "success",
+  "thang": "2026",
+  "as_of": "2026-11-30",
+  "data": {
+    "2026": {
+      "A_pendapatan_negara": {
+        "uraian": "A. PENDAPATAN NEGARA",
+        "kode_akun": "",
+        "no": "A",
+        "apbn": 3153580500000000,
+        "realisasi": 2882868410986375,
+        "pct_thd_apbn": 91.42,
+        "apbn_excel": null
+      },
+      "i_penerimaan_perpajakan": {
+        "uraian": "Penerimaan Perpajakan",
+        "kode_akun": "",
+        "no": "i",
+        "apbn": 2693714300000000,
+        "realisasi": 2282364063372897,
+        "pct_thd_apbn": 84.73,
+        "apbn_excel": null
+      },
+      "i_1_penerimaan_pajak": {
+        "uraian": "Penerimaan Pajak",
+        "kode_akun": "41 kecuali 4115, 412",
+        "no": "1",
+        "apbn": 2601248000000000,
+        "realisasi": 1989178269877641,
+        "pct_thd_apbn": 76.47,
+        "apbn_excel": 2601248000000000
+      },
+      "i_2_kepabeanan_cukai": {
+        "uraian": "Kepabeanan & Cukai",
+        "kode_akun": "4115, 412",
+        "no": "2",
+        "apbn": 92466300000000,
+        "realisasi": 293185793495256,
+        "pct_thd_apbn": 317.07,
+        "apbn_excel": 92466300000000
+      },
+      "ii_pnbp": {
+        "uraian": "PNBP",
+        "kode_akun": "42",
+        "no": "II",
+        "apbn": 459199900000000,
+        "realisasi": 598139330470318,
+        "pct_thd_apbn": 130.26,
+        "apbn_excel": 459199900000000
+      },
+      "iii_penerimaan_hibah": {
+        "uraian": "Penerimaan Hibah",
+        "kode_akun": "43",
+        "no": "III",
+        "apbn": 666300000000,
+        "realisasi": 2365017143160,
+        "pct_thd_apbn": 354.95,
+        "apbn_excel": 666300000000
+      },
+      "B_belanja_negara": {
+        "uraian": "B. BELANJA NEGARA",
+        "kode_akun": "",
+        "no": "B",
+        "apbn": 3842728400000000,
+        "realisasi": 3375463918451363,
+        "pct_thd_apbn": 87.84,
+        "apbn_excel": null
+      },
+      "I_belanja_pemerintah_pusat": {
+        "uraian": "Belanja Pemerintah Pusat",
+        "kode_akun": "",
+        "no": "I",
+        "apbn": 3149733400000000,
+        "realisasi": 2666763719777552,
+        "pct_thd_apbn": 84.67,
+        "apbn_excel": null
+      },
+      "I_1_belanja_kl": {
+        "uraian": "Belanja KL",
+        "kode_akun": "51, 52, 53, 57 (non 999)",
+        "no": "1",
+        "apbn": 1510546800000000,
+        "realisasi": 1436709266074575,
+        "pct_thd_apbn": 95.11,
+        "apbn_excel": 1510546800000000
+      },
+      "I_2_belanja_non_kl": {
+        "uraian": "Belanja non KL",
+        "kode_akun": "51–58 (kddept 999)",
+        "no": "2",
+        "apbn": 1639186600000000,
+        "realisasi": 1230054453702977,
+        "pct_thd_apbn": 75.04,
+        "apbn_excel": 1639186600000000
+      },
+      "II_transfer_ke_daerah": {
+        "uraian": "Transfer ke Daerah",
+        "kode_akun": "6",
+        "no": "II",
+        "apbn": 692995000000000,
+        "realisasi": 708700198673811,
+        "pct_thd_apbn": 102.27,
+        "apbn_excel": 692995000000000
+      },
+      "C_keseimbangan_primer": {
+        "uraian": "C. KESEIMBANGAN PRIMER",
+        "kode_akun": "A-(B-54)",
+        "no": "C",
+        "apbn": -89707000000000,
+        "realisasi": 53567413960357,
+        "pct_thd_apbn": -59.71,
+        "apbn_excel": null
+      },
+      "D_surplus_defisit": {
+        "uraian": "D. SURPLUS (DEFISIT)",
+        "kode_akun": "A-B",
+        "no": "D",
+        "apbn": -689147900000000,
+        "realisasi": -492595507464988,
+        "pct_thd_apbn": 71.48,
+        "apbn_excel": null
+      },
+      "D_pct_thd_pdb": {
+        "uraian": "% terhadap PDB",
+        "kode_akun": "",
+        "no": "",
+        "apbn": -2.68,
+        "realisasi": -1.91,
+        "pct_thd_apbn": null,
+        "apbn_excel": null
+      },
+      "E_pembiayaan_anggaran": {
+        "uraian": "E. PEMBIAYAAN ANGGARAN",
+        "kode_akun": "(71+72)*-1",
+        "no": "E",
+        "apbn": 689147900000000,
+        "realisasi": 664591615109353,
+        "pct_thd_apbn": 96.44,
+        "apbn_excel": 689147900000000
+      }
+    }
+  },
+  "source": {
+    "2026": {
+      "pagu_excel_loaded": true,
+      "pagu_excel_missing_keys": []
+    }
+  },
+  "cache": {
+    "stale": false
+  }
+}

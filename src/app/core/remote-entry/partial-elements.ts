@@ -16,7 +16,7 @@ import { provideZonelessChangeDetection, NgZone } from '@angular/core';
 import { authInterceptor } from '../interceptors/auth.interceptor';
 
 // Import partial components
-import { PosturApbnWidgetComponent } from '../../features/partial/postur-apbn/postur-apbn-widget.component';
+import { PosturApbnComponent } from '../../features/partial/postur-apbn/postur-apbn.component';
 import { AsumsiApbnWidgetComponent } from '../../features/partial/asumsi-apbn/asumsi-apbn-widget.component';
 
 /**
@@ -103,11 +103,11 @@ function createPartialElement(config: {
 
 /**
  * Postur APBN Widget partial element.
- * Renders the Postur APBN table as an embeddable widget.
+ * Renders the Postur APBN summary and details as an embeddable widget.
  */
 export const defineRemoteDashboardApbnCataloguePartialPosturApbnElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-postur-apbn-element',
-  component: PosturApbnWidgetComponent,
+  component: PosturApbnComponent,
   providers: [provideHttpClient(withInterceptors([authInterceptor]))],
   onFirstMount: loadRemoteStyles,
 });

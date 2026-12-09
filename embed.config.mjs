@@ -34,7 +34,7 @@ export default defineEmbed({
     // Partial elements (widgets) - from features/partial/
     {
       elementTag: 'remote-dashboard-apbn-catalogue-partial-postur-apbn-element',
-      description: 'Postur APBN table widget.',
+      description: 'Postur APBN summary and details widget.',
     },
     {
       elementTag: 'remote-dashboard-apbn-catalogue-partial-asumsi-apbn-element',
