@@ -6,6 +6,7 @@ export interface PosturDetailRow {
   realisasi: number | null;
   percent: number | null;
   isPdb: boolean;
+  catatan?: string | null;
 }
 
 export interface PosturData {
@@ -73,4 +74,22 @@ export function formatPostur(value: number | null, decimals = 1): string {
   if (value === null || !Number.isFinite(value)) return '—';
   const formatted = new Intl.NumberFormat('id-ID', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Math.abs(value));
   return value < 0 ? `(${formatted})` : formatted;
+}
+
+export function parsePosturSummary(value: unknown): PosturData {
+  const snapshot = object(value);
+  if (!snapshot || typeof snapshot['tahunAnggaran'] !== 'number' || !Number.isInteger(snapshot['tahunAnggaran'])) throw new Error('Invalid snapshot');
+  const entries = [
+    ['A_pendapatan_negara', 'Pendapatan Negara', 'pendapatanApbn', 'pendapatanRealisasi', 'pendapatanPersen', 'pendapatanCatatan'],
+    ['B_belanja_negara', 'Belanja Negara', 'belanjaApbn', 'belanjaRealisasi', 'belanjaPersen', 'belanjaCatatan'],
+    ['C_keseimbangan_primer', 'Keseimbangan primer', '', 'keseimbanganPrimer', '', 'keseimbanganCatatan'],
+    ['D_surplus_defisit', 'Surplus / Defisit', '', 'surplusDefisit', '', 'defisitCatatan'],
+    ['D_pct_thd_pdb', '% terhadap PDB', '', 'persenPdb', '', 'pdbCatatan'],
+  ];
+  const rows: PosturDetailRow[] = entries.map(([key, uraian, apbn, realisasi, persen, catatan]) => ({
+    key, uraian, level: 'section', isPdb: key === 'D_pct_thd_pdb',
+    apbn: number(snapshot[apbn]), realisasi: number(snapshot[realisasi]), percent: number(snapshot[persen]),
+    catatan: typeof snapshot[catatan] === 'string' ? snapshot[catatan] as string : null,
+  }));
+  return { tahunAnggaran: String(snapshot['tahunAnggaran']), asOfDate: formatDate(snapshot['tanggal']), rows, warnings: [] };
 }

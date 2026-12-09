@@ -20,28 +20,31 @@
     @let balance = row('C_keseimbangan_primer');
     @let deficit = row('D_surplus_defisit');
     @let pdb = row('D_pct_thd_pdb');
-    <div class="postur-content">
+    <div class="postur-content" [class.postur-content--notes]="!canViewDetails()">
       <div class="postur-metric postur-metric--revenue">
         <div class="postur-metric__heading"><strong>Pendapatan Negara</strong><strong>{{ percentage(revenue) }}{{ percentage(revenue) === '—' ? '' : '%' }}</strong></div>
         @if (revenue && revenue.apbn !== null && revenue.apbn !== 0 && revenue.percent !== null) { <div class="postur-progress" role="progressbar" aria-label="Capaian pendapatan negara" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="width(revenue.percent)" [attr.aria-valuetext]="format(revenue.percent) + ' persen'"><span [style.width.%]="width(revenue.percent)"></span></div> }
         <p><strong>{{ value(revenue?.realisasi) }}</strong> dari {{ value(revenue?.apbn) }}</p>
+        @if (revenue?.catatan) { <p class="postur-note">{{ revenue?.catatan }}</p> }
       </div>
       <div class="postur-metric postur-metric--spending">
         <div class="postur-metric__heading"><strong>Belanja Negara</strong><strong>{{ percentage(spending) }}{{ percentage(spending) === '—' ? '' : '%' }}</strong></div>
         @if (spending && spending.apbn !== null && spending.apbn !== 0 && spending.percent !== null) { <div class="postur-progress" role="progressbar" aria-label="Capaian belanja negara" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="width(spending.percent)" [attr.aria-valuetext]="format(spending.percent) + ' persen'"><span [style.width.%]="width(spending.percent)"></span></div> }
         <p><strong>{{ value(spending?.realisasi) }}</strong> dari {{ value(spending?.apbn) }}</p>
+        @if (spending?.catatan) { <p class="postur-note">{{ spending?.catatan }}</p> }
       </div>
       <div class="postur-summary">
-        <div><span>Keseimbangan primer</span><strong [class.negative]="balance?.realisasi != null && balance!.realisasi! < 0">{{ value(balance?.realisasi) }}</strong></div>
-        <div><span>Surplus / Defisit</span><strong [class.negative]="deficit?.realisasi != null && deficit!.realisasi! < 0">{{ value(deficit?.realisasi) }}</strong></div>
-        <div><span>% terhadap PDB</span><strong [class.negative]="pdb?.realisasi != null && pdb!.realisasi! < 0">{{ value(pdb?.realisasi, 2) }}</strong></div>
+        <div><span>Keseimbangan primer</span><strong [class.negative]="balance?.realisasi != null && balance!.realisasi! < 0">{{ value(balance?.realisasi) }}</strong>@if (balance?.catatan) { <p class="postur-note">{{ balance?.catatan }}</p> }</div>
+        <div><span>Surplus / Defisit</span><strong [class.negative]="deficit?.realisasi != null && deficit!.realisasi! < 0">{{ value(deficit?.realisasi) }}</strong>@if (deficit?.catatan) { <p class="postur-note">{{ deficit?.catatan }}</p> }</div>
+        <div><span>% terhadap PDB</span><strong [class.negative]="pdb?.realisasi != null && pdb!.realisasi! < 0">{{ value(pdb?.realisasi, 2) }}</strong>@if (pdb?.catatan) { <p class="postur-note">{{ pdb?.catatan }}</p> }</div>
       </div>
     </div>
     @if (item.warnings.length) { <p class="postur-warning" role="status">{{ item.warnings.join(' ') }}</p> }
-    <footer class="postur-footer"><span>Per {{ item.asOfDate }}</span><keu-button class="postur-details" variant="ghost" size="sm" trailingIcon="chevron-right" (clicked)="open()">Rincian</keu-button></footer>
+    <footer class="postur-footer"><span>Per {{ item.asOfDate }}</span>@if (canViewDetails()) { <keu-button class="postur-details" variant="ghost" size="sm" trailingIcon="chevron-right" (clicked)="open()">Rincian</keu-button> }</footer>
   }
 </section>
 
+@if (canViewDetails()) {
 <keu-modal class="postur-dialog" [visible]="isOpen()" [title]="'Postur APBN ' + (data()?.tahunAnggaran ?? '')" icon="none" variant="dialog" width="min(760px, calc(100vw - 32px))" bodyPadding="8px 20px 12px" [showActions]="false" (visibleChange)="!$event && close()" (cancel)="close()">
   <section class="postur-modal">
     <span class="postur-modal__header-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span>
@@ -76,3 +79,4 @@
     }
   </section>
 </keu-modal>
+}

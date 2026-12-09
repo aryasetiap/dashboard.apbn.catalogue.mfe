@@ -61,3 +61,8 @@
 @container (max-height: 300px) { .postur-widget { padding: 8px; gap: 4px; } .postur-content { gap: 4px; } .postur-metric { padding: 5px 9px; gap: 3px; } .postur-summary > div { padding: 4px 6px; } }
 @media (max-height: 700px) and (min-width: 541px) { .postur-table th, .postur-table td { padding-top: 2px; padding-bottom: 2px; } .postur-modal__meta { margin-bottom: 5px; } .postur-modal__note { margin-top: 5px; padding-top: 4px; padding-bottom: 4px; } }
 @media (max-width: 540px) { .postur-table thead { display: none; } .postur-table, .postur-table tbody, .postur-table tr { display: block; } .postur-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #e2e8f0; } .postur-table tr:last-child { border-bottom: 0; } .postur-table tbody th { grid-column: 1 / -1; padding-bottom: 3px; } .postur-table td { padding: 3px 8px 8px; border: 0; text-align: left; overflow-wrap: anywhere; } .postur-table td::before { display: block; color: #64748b; font-size: 0.65rem; font-weight: 400; } .postur-table td:nth-child(2)::before { content: 'APBN'; } .postur-table td:nth-child(3)::before { content: 'Realisasi'; } .postur-table td:nth-child(4)::before { content: '% APBN'; } }
+
+.postur-content--notes { overflow-y: auto; flex: 1; }
+.postur-content--notes .postur-metric { flex: none; min-height: max-content; }
+.postur-content--notes .postur-summary { grid-template-columns: 1fr; }
+.postur-content .postur-note { overflow: visible; margin: 0; white-space: normal; overflow-wrap: anywhere; font-size: 0.7rem; line-height: 1.35; color: #334155; }

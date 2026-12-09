@@ -8,9 +8,9 @@ import agDipaFixture from './postur-apbn-ag-dipa.fixture.json';
 import { PosturApbnComponent } from './postur-apbn.component';
 import { formatPostur, parsePostur } from './postur-apbn.model';
 
-function createComponent(handle: ReturnType<typeof vi.fn>): PosturApbnComponent {
+function createComponent(handle: ReturnType<typeof vi.fn>, access: unknown = { success: true, data: { access: 'atasan' } }): PosturApbnComponent {
   const injector = Injector.create({ providers: [
-    { provide: HttpBackend, useValue: { handle } },
+    { provide: HttpBackend, useValue: { handle: (request: { url: string }) => request.url.endsWith('/akses-atasan') ? ((access as any)?.data?.access === 'pegawai' ? throwError(() => new HttpErrorResponse({ status: 403 })) : (access as any)?.data?.access === 'unknown' ? throwError(() => new HttpErrorResponse({ status: 401 })) : of(new HttpResponse({ body: access }))) : request.url.endsWith('/postur-apbn') ? of(new HttpResponse({ body: access })) : handle(request) } },
     { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
     { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
   ] });
@@ -122,6 +122,42 @@ describe('Postur APBN i-account', () => {
     expect(component.data()?.tahunAnggaran).toBe('2027');
     expect(component.data()?.asOfDate).toBe('1 Januari 2027');
     expect(() => parsePostur(fixture, '2027')).toThrow();
+  });
+  it('uses the employee snapshot and never requests details', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    const handle = vi.fn();
+    const component = createComponent(handle, { success: true, data: { access: 'pegawai', snapshot: {
+      tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanApbn: 3153.6, pendapatanRealisasi: 2955.2,
+      pendapatanPersen: 93.7, pendapatanCatatan: '<b>catatan</b>', belanjaApbn: 3842.7,
+      belanjaRealisasi: 3488.1, belanjaPersen: 90.8, keseimbanganPrimer: 17.8, surplusDefisit: -532.9, persenPdb: -2.07,
+    } } });
+    expect(component.state()).toBe('ready');
+    expect(component.data()?.asOfDate).toBe('9 Desember 2026');
+    expect(component.row('A_pendapatan_negara')?.catatan).toBe('<b>catatan</b>');
+    expect(component.value(component.row('D_surplus_defisit')?.realisasi)).toBe('(532,9)');
+    expect(component.canViewDetails()).toBe(false);
+    component.open(); expect(component.isOpen()).toBe(false);
+    expect(handle).not.toHaveBeenCalled();
+  });
+  it('handles missing snapshot and unexpected access without calling AG-DIPA', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    const handle = vi.fn();
+    expect(createComponent(handle, { success: true, data: { access: 'pegawai', snapshot: null } }).state()).toBe('empty');
+    expect(createComponent(handle, { success: true, data: { access: 'unknown' } }).state()).toBe('unauthorized');
+    expect(handle).not.toHaveBeenCalled();
+  });
+  it('only falls back to summary on a forbidden leader policy', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    const calls: string[] = [];
+    const injector = Injector.create({ providers: [
+      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { calls.push(request.url); return throwError(() => new HttpErrorResponse({ status: 503 })); } } },
+      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
+      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
+    ] });
+    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.state()).toBe('error');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain('/akses-atasan');
   });
   it('closes the detail with Escape and returns focus', () => {
     vi.useFakeTimers();

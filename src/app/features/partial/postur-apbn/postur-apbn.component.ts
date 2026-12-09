@@ -3,8 +3,9 @@ import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http
 import { Component, DestroyRef, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { KeuButtonComponent, KeuIconComponent, KeuModalComponent } from '@danarakca/keu-ui';
+import { environment } from '../../../../environments/environment';
 import { getShellAuthContext } from '../../../core/auth/shell-auth-context';
-import { PosturData, PosturDetailRow, formatPostur, parsePostur } from './postur-apbn.model';
+import { PosturData, PosturDetailRow, formatPostur, parsePostur, parsePosturSummary } from './postur-apbn.model';
 
 const API_URL = 'https://demo-coreapbn.kemenkeu.go.id/api/ag-dipa/api/dashboard-i-account/i-account';
 type State = 'loading' | 'ready' | 'empty' | 'no-token' | 'unauthorized' | 'error';
@@ -23,6 +24,7 @@ export class PosturApbnComponent {
   readonly state = signal<State>('loading');
   readonly data = signal<PosturData | null>(null);
   readonly isOpen = signal(false);
+  readonly canViewDetails = signal(false);
   readonly rows = computed(() => {
     const data = this.data();
     return data?.rows ?? [];
@@ -34,22 +36,49 @@ export class PosturApbnComponent {
     const id = ++this.requestId;
     const token = getShellAuthContext().accessToken;
     this.data.set(null);
+    this.isOpen.set(false);
+    this.canViewDetails.set(false);
     if (!token) { this.state.set('no-token'); return; }
-    const now = new Date();
-    const year = String(now.getFullYear());
-    const date = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     this.state.set('loading');
-    this.http.get<unknown>(API_URL, { params: { thang: year, tglpost: date }, headers: { Authorization: `Bearer ${token}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const headers = { Authorization: `Bearer ${token}` };
+    const base = `${environment.apiUrl.replace(/\/+$/, '')}/postur-apbn`;
+    this.http.get<{ success: boolean }>(`${base}/akses-atasan`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         if (id !== this.requestId) return;
-        try {
-          const data = parsePostur(response, year);
-          this.data.set(data);
-          this.state.set(data ? 'ready' : 'empty');
-        } catch { this.state.set('error'); }
+        if (!response?.success) { this.state.set('error'); return; }
+        const now = new Date();
+        const year = String(now.getFullYear());
+        const date = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        this.http.get<unknown>(API_URL, { params: { thang: year, tglpost: date }, headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: result => {
+            if (id !== this.requestId) return;
+            try {
+              const data = parsePostur(result, year);
+              this.data.set(data); this.canViewDetails.set(!!data); this.state.set(data ? 'ready' : 'empty');
+            } catch { this.state.set('error'); }
+          },
+          error: error => this.handleError(error, id),
+        });
       },
-      error: (error: HttpErrorResponse) => { if (id === this.requestId) this.state.set(error.status === 401 || error.status === 403 ? 'unauthorized' : 'error'); },
+      error: (error: HttpErrorResponse) => {
+        if (id !== this.requestId) return;
+        if (error.status !== 403) { this.handleError(error, id); return; }
+        this.http.get<{ success: boolean; data: { snapshot: unknown } }>(base, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: response => {
+            if (id !== this.requestId) return;
+            if (!response?.success || !response.data) { this.state.set('error'); return; }
+            try {
+              const data = response.data.snapshot == null ? null : parsePosturSummary(response.data.snapshot);
+              this.data.set(data); this.state.set(data ? 'ready' : 'empty');
+            } catch { this.state.set('error'); }
+          },
+          error: failure => this.handleError(failure, id),
+        });
+      },
     });
+  }
+  private handleError(error: HttpErrorResponse, id: number): void {
+    if (id === this.requestId) this.state.set(error.status === 401 || error.status === 403 ? 'unauthorized' : 'error');
   }
   @HostListener('window:shell:permissions-loaded') onPermissionsLoaded(): void { if (this.state() === 'no-token') this.load(); }
   row(key: string): PosturDetailRow | undefined { return this.rows().find(item => item.key === key); }
@@ -57,7 +86,7 @@ export class PosturApbnComponent {
   percentage(row: PosturDetailRow | undefined): string { return !row || row.apbn === 0 || row.apbn === null ? '—' : this.format(row.percent); }
   value(value: number | null | undefined, decimals = 1): string { return this.format(value ?? null, decimals); }
   open(): void {
-    if (!this.data()) return;
+    if (!this.canViewDetails() || !this.data()) return;
     this.lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.isOpen.set(true);
     setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.postur-dialog .keu-modal__close')?.focus());
