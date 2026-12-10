@@ -213,6 +213,31 @@ describe('Postur APBN i-account', () => {
     component.loadDetails();
     expect(calls.filter(url => url.includes('/dashboard-i-account/')).length).toBe(2);
   });
+  it('groups each edit field once and closes the calendar before the edit dialog', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
+    const component = createComponent(vi.fn());
+    expect(component.editGroups.flatMap(group => group.fields.map(field => field.key))).toEqual(component.editFields.map(field => field.key));
+    const closeDropdown = vi.fn();
+    (component as unknown as { editDatepicker: unknown }).editDatepicker = { dropdownOpen: true, closeDropdown };
+    component.editOpen.set(true);
+    component.onEscape();
+    expect(closeDropdown).toHaveBeenCalledOnce();
+    expect(component.editOpen()).toBe(true);
+  });
+  it('closes the calendar on a pointer outside it, but keeps it open for calendar interaction', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
+    const component = createComponent(vi.fn());
+    const datepicker = {};
+    (component as any).host.nativeElement.querySelector = () => datepicker;
+    const closeDropdown = vi.fn();
+    (component as any).editDatepicker = { dropdownOpen: true, closeDropdown };
+    component.editOpen.set(true);
+    component.onEditPointerDown({ composedPath: () => [datepicker] } as unknown as PointerEvent);
+    expect(closeDropdown).not.toHaveBeenCalled();
+    component.onEditPointerDown({ composedPath: () => [{}] } as unknown as PointerEvent);
+    expect(closeDropdown).toHaveBeenCalledOnce();
+    expect(component.editOpen()).toBe(true);
+  });
   it('closes the detail with Escape and returns focus', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 30, 10, 0));

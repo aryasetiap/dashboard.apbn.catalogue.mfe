@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { KeuButtonComponent, KeuIconComponent, KeuModalComponent, KeuInputComponent, KeuTextareaComponent } from '@danarakca/keu-ui';
+import { KeuButtonComponent, KeuIconComponent, KeuModalComponent, KeuInputComponent, KeuTextareaComponent, KeuDatepickerComponent } from '@danarakca/keu-ui';
 import { environment } from '../../../../environments/environment';
 import { getShellAuthContext } from '../../../core/auth/shell-auth-context';
 import { PosturData, PosturDetailRow, formatPostur, parsePostur, parsePosturSummary } from './postur-apbn.model';
@@ -13,10 +13,11 @@ type State = 'loading' | 'ready' | 'empty' | 'no-token' | 'unauthorized' | 'erro
 
 @Component({
   selector: 'app-postur-apbn', standalone: true,
-  imports: [CommonModule, FormsModule, KeuButtonComponent, KeuIconComponent, KeuModalComponent, KeuInputComponent, KeuTextareaComponent],
+  imports: [CommonModule, FormsModule, KeuButtonComponent, KeuIconComponent, KeuModalComponent, KeuInputComponent, KeuTextareaComponent, KeuDatepickerComponent],
   templateUrl: './postur-apbn.component.html', styleUrl: './postur-apbn.component.scss',
 })
 export class PosturApbnComponent {
+  @ViewChild(KeuDatepickerComponent) private editDatepicker?: KeuDatepickerComponent;
   private readonly http = new HttpClient(inject(HttpBackend));
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -47,6 +48,14 @@ export class PosturApbnComponent {
     { key: 'persenPdb', label: '% terhadap PDB', type: 'number' },
     { key: 'pdbCatatan', label: 'Catatan PDB', type: 'note' },
   ];
+  readonly editGroups = [
+    { fields: this.editFields.slice(0, 2) },
+    { fields: this.editFields.slice(2, 5) },
+    { fields: this.editFields.slice(5, 8) },
+    { fields: this.editFields.slice(8, 10) },
+    { fields: this.editFields.slice(10, 12) },
+    { fields: this.editFields.slice(12, 14) },
+  ];
   readonly canViewDetails = signal(false);
   readonly isSummary = signal(false);
   readonly detailData = signal<PosturData | null>(null);
@@ -59,6 +68,17 @@ export class PosturApbnComponent {
   readonly format = formatPostur;
 
   constructor() { this.load(); }
+  ngAfterViewInit(): void {
+    const host = this.host.nativeElement;
+    const closeCalendar = (event: PointerEvent) => this.onEditPointerDown(event);
+    host.addEventListener('pointerdown', closeCalendar, true);
+    this.destroyRef.onDestroy(() => host.removeEventListener('pointerdown', closeCalendar, true));
+  }
+  onEditPointerDown(event: PointerEvent): void {
+    if (!this.editOpen() || !this.editDatepicker?.dropdownOpen) return;
+    const datepicker = this.host.nativeElement.querySelector('keu-datepicker');
+    if (datepicker && !event.composedPath().includes(datepicker)) this.editDatepicker.closeDropdown();
+  }
   load(): void {
     const id = ++this.requestId;
     ++this.detailRequestId;
@@ -203,7 +223,10 @@ export class PosturApbnComponent {
     this.isOpen.set(false);
     setTimeout(() => this.lastFocus?.focus());
   }
-  @HostListener('document:keydown.escape') onEscape(): void { if (this.editOpen()) this.closeEdit(); else this.close(); }
+  @HostListener('document:keydown.escape') onEscape(): void {
+    if (this.editOpen() && this.editDatepicker?.dropdownOpen) { this.editDatepicker.closeDropdown(); return; }
+    if (this.editOpen()) this.closeEdit(); else this.close();
+  }
   @HostListener('document:keydown.tab', ['$event']) onTab(event: Event): void {
     if (!this.isOpen() && !this.editOpen()) return;
     const selector = this.editOpen() ? '.postur-edit-dialog' : '.postur-dialog';
