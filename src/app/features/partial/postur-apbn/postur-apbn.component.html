@@ -3,6 +3,7 @@
     <span class="postur-header__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="17"></keu-icon></span>
     <h2>Postur APBN @if (data(); as item) { {{ item.tahunAnggaran }} }</h2>
     <span class="postur-header__unit">Triliun rupiah</span>
+    @if (canEdit()) { <keu-button variant="ghost" size="sm" [iconOnly]="true" leadingIcon="pencil" aria-label="Edit ringkasan Postur APBN" (clicked)="openEdit()"><span class="postur-sr-only">Edit ringkasan Postur APBN</span></keu-button> }
   </header>
   @if (state() === 'loading') {
     <div class="postur-state" role="status">Memuat data APBN...</div>
@@ -20,7 +21,7 @@
     @let balance = row('C_keseimbangan_primer');
     @let deficit = row('D_surplus_defisit');
     @let pdb = row('D_pct_thd_pdb');
-    <div class="postur-content" [class.postur-content--notes]="!canViewDetails()">
+    <div class="postur-content" [class.postur-content--notes]="isSummary() || !leaderNotesUnavailable()">
       <div class="postur-metric postur-metric--revenue">
         <div class="postur-metric__heading"><strong>Pendapatan Negara</strong><strong>{{ percentage(revenue) }}{{ percentage(revenue) === '—' ? '' : '%' }}</strong></div>
         @if (revenue && revenue.apbn !== null && revenue.apbn !== 0 && revenue.percent !== null) { <div class="postur-progress" role="progressbar" aria-label="Capaian pendapatan negara" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="width(revenue.percent)" [attr.aria-valuetext]="format(revenue.percent) + ' persen'"><span [style.width.%]="width(revenue.percent)"></span></div> }
@@ -39,22 +40,28 @@
         <div><span>% terhadap PDB</span><strong [class.negative]="pdb?.realisasi != null && pdb!.realisasi! < 0">{{ value(pdb?.realisasi, 2) }}</strong>@if (pdb?.catatan) { <p class="postur-note">{{ pdb?.catatan }}</p> }</div>
       </div>
     </div>
+    @if (leaderNotesUnavailable()) { <p class="postur-warning" role="status">Catatan insight belum dapat dimuat.</p> }
     @if (item.warnings.length) { <p class="postur-warning" role="status">{{ item.warnings.join(' ') }}</p> }
-    <footer class="postur-footer"><span>Per {{ item.asOfDate }}</span>@if (canViewDetails()) { <keu-button class="postur-details" variant="ghost" size="sm" trailingIcon="chevron-right" (clicked)="open()">Rincian</keu-button> }</footer>
+    <footer class="postur-footer"><span><keu-icon name="calendar" [size]="16" aria-hidden="true"></keu-icon> Per {{ item.asOfDate }}</span>@if (canViewDetails()) { <keu-button class="postur-details" variant="ghost" size="sm" trailingIcon="chevron-right" (clicked)="open()">Rincian</keu-button> }</footer>
   }
 </section>
 
 @if (canViewDetails()) {
-<keu-modal class="postur-dialog" [visible]="isOpen()" [title]="'Postur APBN ' + (data()?.tahunAnggaran ?? '')" icon="none" variant="dialog" width="min(760px, calc(100vw - 32px))" bodyPadding="8px 20px 12px" [showActions]="false" (visibleChange)="!$event && close()" (cancel)="close()">
+<keu-modal class="postur-dialog" [visible]="isOpen()" [title]="'Postur APBN ' + (detailData()?.tahunAnggaran ?? '')" icon="none" theme="default" variant="dialog" width="min(760px, calc(100vw - 32px))" bodyPadding="8px 20px 12px" [showActions]="false" (visibleChange)="!$event && close()" (cancel)="close()">
   <section class="postur-modal">
     <span class="postur-modal__header-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span>
-    @if (data(); as item) {
+    @if (detailState() === 'loading') {
+      <p role="status">Memuat rincian APBN...</p>
+    } @else if (detailState() === 'error' || detailState() === 'empty') {
+      <p role="alert">{{ detailState() === 'empty' ? 'Rincian APBN belum tersedia.' : 'Rincian APBN belum dapat dimuat.' }}</p>
+      <keu-button variant="primary-outline" size="sm" (clicked)="loadDetails()">Coba lagi</keu-button>
+    } @else if (detailData(); as item) {
       <p class="postur-modal__meta">Triliun rupiah · per {{ item.asOfDate }}</p>
       <div class="postur-table-wrap">
         <table class="postur-table">
           <thead><tr><th scope="col">Uraian</th><th scope="col">APBN</th><th scope="col">Real.</th><th scope="col">% APBN</th></tr></thead>
           <tbody>
-            @for (row of rows(); track row.key) {
+            @for (row of (detailData()?.rows ?? []); track row.key) {
               <tr [class.postur-table__group]="row.level === 'section'" [class.postur-table__deficit]="row.key === 'D_surplus_defisit'">
                 <th scope="row" [class.postur-table__child]="row.level === 'group'" [class.postur-table__item]="row.level === 'item'">
                   @if (row.level === 'section') {
@@ -75,8 +82,44 @@
         </table>
       </div>
       <p class="postur-modal__note">— Data tidak tersedia dari API atau persentase tidak dapat dihitung karena pagu nol.</p>
-      @if (item.warnings.length) { <p class="postur-modal__note" role="status">{{ item.warnings.join(' ') }}</p> }
+      @if (leaderNotesUnavailable()) { <p class="postur-warning" role="status">Catatan insight belum dapat dimuat.</p> }
+    @if (item.warnings.length) { <p class="postur-modal__note" role="status">{{ item.warnings.join(' ') }}</p> }
     }
   </section>
+</keu-modal>
+}
+
+@if (canEdit()) {
+<keu-modal class="postur-edit-dialog" [visible]="editOpen()" title="Edit ringkasan Postur APBN" icon="none" theme="default" variant="dialog" width="min(680px, calc(100vw - 32px))" [showActions]="false" (visibleChange)="!$event && closeEdit()" (cancel)="closeEdit()">
+  <div class="postur-edit">
+    <span class="postur-modal__header-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span>
+    @if (editError()) { <p role="alert">{{ editError() }}</p> }
+    @if (!editVersion && !editLoading()) { <keu-button variant="primary-outline" (clicked)="loadEdit()">Muat ulang</keu-button> }
+    @if (editVersion) {
+      @for (group of editGroups; track $index) {
+        <section class="postur-edit__section">
+          <div class="postur-edit__grid" [class.postur-edit__grid--double]="group.fields.length === 3">
+            @for (field of group.fields; track field.key) {
+              <div class="postur-edit__field" [class.postur-edit__field--note]="field.type === 'note'">
+                @if (field.type === 'note') {
+                  <keu-textarea [label]="field.label" [rows]="2" [maxlength]="noteMaxLength" [helperText]="(editValues[field.key]?.length ?? 0) + ' / ' + noteMaxLength + ' karakter'" [(ngModel)]="editValues[field.key]"></keu-textarea>
+                } @else if (field.type === 'date') {
+                  <keu-datepicker size="sm" [inline]="false" mode="single" locale="id" [label]="field.label" [(ngModel)]="editValues[field.key]"></keu-datepicker>
+                } @else {
+                  <keu-input size="sm" [label]="field.label" [type]="field.type" [(ngModel)]="editValues[field.key]"></keu-input>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+      <p>Persentase pendapatan dan belanja dihitung otomatis saat disimpan.</p>
+      <div class="postur-edit__actions">
+        <keu-button size="sm" variant="primary-outline" [disabled]="editLoading()" (clicked)="closeEdit()">Batal</keu-button>
+        @if (editError()) { <keu-button size="sm" variant="primary-outline" [disabled]="editLoading()" (clicked)="loadEdit()">Muat ulang</keu-button> }
+        <keu-button size="sm" variant="primary-outline" [disabled]="editLoading()" (clicked)="saveEdit()">Simpan</keu-button>
+      </div>
+    } @else if (editLoading()) { <p role="status">Memuat data...</p> }
+  </div>
 </keu-modal>
 }

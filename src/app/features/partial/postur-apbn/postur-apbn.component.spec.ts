@@ -1,4 +1,4 @@
-﻿import '@angular/compiler';
+import '@angular/compiler';
 import { HttpBackend, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { DestroyRef, ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { of, throwError } from 'rxjs';
@@ -10,7 +10,7 @@ import { formatPostur, parsePostur } from './postur-apbn.model';
 
 function createComponent(handle: ReturnType<typeof vi.fn>, access: unknown = { success: true, data: { access: 'atasan' } }): PosturApbnComponent {
   const injector = Injector.create({ providers: [
-    { provide: HttpBackend, useValue: { handle: (request: { url: string }) => request.url.endsWith('/akses-atasan') ? ((access as any)?.data?.access === 'pegawai' ? throwError(() => new HttpErrorResponse({ status: 403 })) : (access as any)?.data?.access === 'unknown' ? throwError(() => new HttpErrorResponse({ status: 401 })) : of(new HttpResponse({ body: access }))) : request.url.endsWith('/postur-apbn') ? of(new HttpResponse({ body: access })) : handle(request) } },
+    { provide: HttpBackend, useValue: { handle: (request: { url: string }) => request.url.endsWith('/akses-admin') ? throwError(() => new HttpErrorResponse({ status: 403 })) : request.url.endsWith('/akses-atasan') ? ((access as any)?.data?.access === 'pegawai' ? throwError(() => new HttpErrorResponse({ status: 403 })) : (access as any)?.data?.access === 'unknown' ? throwError(() => new HttpErrorResponse({ status: 401 })) : of(new HttpResponse({ body: access }))) : request.url.endsWith('/postur-apbn') ? of(new HttpResponse({ body: access })) : handle(request) } },
     { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
     { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
   ] });
@@ -150,7 +150,7 @@ describe('Postur APBN i-account', () => {
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
     const calls: string[] = [];
     const injector = Injector.create({ providers: [
-      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { calls.push(request.url); return throwError(() => new HttpErrorResponse({ status: 503 })); } } },
+      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { if (request.url.endsWith('/akses-admin')) return throwError(() => new HttpErrorResponse({ status: 403 })); calls.push(request.url); return throwError(() => new HttpErrorResponse({ status: 503 })); } } },
       { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
       { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
     ] });
@@ -158,6 +158,114 @@ describe('Postur APBN i-account', () => {
     expect(component.state()).toBe('error');
     expect(calls).toHaveLength(1);
     expect(calls[0]).toContain('/akses-atasan');
+  });
+  it('loads editable summary for an admin and handles a concurrent update', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    vi.stubGlobal('document', { activeElement: null });
+    vi.stubGlobal('HTMLElement', class {});
+    const requests: { method: string; url: string; body: any }[] = [];
+    const injector = Injector.create({ providers: [
+      { provide: HttpBackend, useValue: { handle: (request: { method: string; url: string; body: any }) => {
+        requests.push(request);
+        if (request.url.endsWith('/akses-admin')) return of(new HttpResponse({ body: { success: true } }));
+        if (request.url.endsWith('/akses-atasan')) return throwError(() => new HttpErrorResponse({ status: 403 }));
+        if (request.method === 'PUT') return throwError(() => new HttpErrorResponse({ status: 409 }));
+        return of(new HttpResponse({ body: { success: true, data: { snapshot: { versi: 3, tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanApbn: 100, pendapatanRealisasi: 80 } } } }));
+      } } },
+      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
+      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
+    ] });
+    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.canEdit()).toBe(true);
+    component.openEdit();
+    expect(component.editVersion).toBe(3);
+    component.editValues['pendapatanRealisasi'] = '85.5';
+    component.saveEdit();
+    const put = requests.find(request => request.method === 'PUT')!;
+    expect(put.body.versi).toBe(3);
+    expect(put.body.pendapatanRealisasi).toBe(85.5);
+    expect(component.editError()).toContain('Muat ulang');
+  });
+  it('uses saved insight text for a leader while keeping AG-DIPA figures', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    const handle = vi.fn().mockImplementation((request: { url: string }) => {
+      if (request.url.endsWith('/akses-admin')) return throwError(() => new HttpErrorResponse({ status: 403 }));
+      if (request.url.endsWith('/akses-atasan')) return of(new HttpResponse({ body: { success: true } }));
+      if (request.url.endsWith('/postur-apbn')) return of(new HttpResponse({ body: { success: true, data: { snapshot: { tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanRealisasi: 123, pendapatanCatatan: 'Insight admin' } } } }));
+      return of(new HttpResponse({ body: agDipaFixture }));
+    });
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 10));
+    const injector = Injector.create({ providers: [
+      { provide: HttpBackend, useValue: { handle } },
+      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
+      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
+    ] });
+    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Insight admin');
+    expect(component.row('A_pendapatan_negara')?.realisasi).toBe(parsePostur(agDipaFixture)?.rows[0].realisasi);
+    expect(component.detailData()?.rows[0].catatan).toBeUndefined();
+  });
+  it('prioritizes admin summary and keeps it visible when AG-DIPA details fail', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    vi.stubGlobal('document', { activeElement: null });
+    vi.stubGlobal('HTMLElement', class {});
+    const calls: string[] = [];
+    const injector = Injector.create({ providers: [
+      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => {
+        calls.push(request.url);
+        if (request.url.endsWith('/akses-admin')) return of(new HttpResponse({ body: { success: true } }));
+        if (request.url.endsWith('/postur-apbn')) return of(new HttpResponse({ body: { success: true, data: { snapshot: { versi: 1, tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanRealisasi: 42, pendapatanCatatan: 'Catatan umum' } } } }));
+        return throwError(() => new HttpErrorResponse({ status: 503 }));
+      } } },
+      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
+      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
+    ] });
+    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.canEdit()).toBe(true);
+    expect(component.isSummary()).toBe(true);
+    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Catatan umum');
+    expect(calls.some(url => url.endsWith('/akses-atasan'))).toBe(false);
+    component.open();
+    expect(component.detailState()).toBe('error');
+    expect(component.state()).toBe('ready');
+    expect(component.row('A_pendapatan_negara')?.realisasi).toBe(42);
+    component.loadDetails();
+    expect(calls.filter(url => url.includes('/dashboard-i-account/')).length).toBe(2);
+  });
+  it('rejects notes longer than the edit limit without saving', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
+    const handle = vi.fn();
+    const component = createComponent(handle);
+    component.editVersion = 1;
+    component.editValues = { tanggal: '2026-12-09', tahunAnggaran: '2026', pendapatanCatatan: 'a'.repeat(component.noteMaxLength + 1) };
+    component.saveEdit();
+    expect(component.editError()).toContain('maksimal 120 karakter');
+    expect(handle).not.toHaveBeenCalled();
+  });
+  it('groups each edit field once and closes the calendar before the edit dialog', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
+    const component = createComponent(vi.fn());
+    expect(component.editGroups.flatMap(group => group.fields.map(field => field.key))).toEqual(component.editFields.map(field => field.key));
+    const closeDropdown = vi.fn();
+    (component as unknown as { editDatepicker: unknown }).editDatepicker = { dropdownOpen: true, closeDropdown };
+    component.editOpen.set(true);
+    component.onEscape();
+    expect(closeDropdown).toHaveBeenCalledOnce();
+    expect(component.editOpen()).toBe(true);
+  });
+  it('closes the calendar on a pointer outside it, but keeps it open for calendar interaction', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
+    const component = createComponent(vi.fn());
+    const datepicker = {};
+    (component as any).host.nativeElement.querySelector = () => datepicker;
+    const closeDropdown = vi.fn();
+    (component as any).editDatepicker = { dropdownOpen: true, closeDropdown };
+    component.editOpen.set(true);
+    component.onEditPointerDown({ composedPath: () => [datepicker] } as unknown as PointerEvent);
+    expect(closeDropdown).not.toHaveBeenCalled();
+    component.onEditPointerDown({ composedPath: () => [{}] } as unknown as PointerEvent);
+    expect(closeDropdown).toHaveBeenCalledOnce();
+    expect(component.editOpen()).toBe(true);
   });
   it('closes the detail with Escape and returns focus', () => {
     vi.useFakeTimers();
