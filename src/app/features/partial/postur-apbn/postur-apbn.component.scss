@@ -66,3 +66,9 @@
 .postur-content--notes .postur-metric { flex: none; min-height: max-content; }
 .postur-content--notes .postur-summary { grid-template-columns: 1fr; }
 .postur-content .postur-note { overflow: visible; margin: 0; white-space: normal; overflow-wrap: anywhere; font-size: 0.7rem; line-height: 1.35; color: #334155; }
+
+:host ::ng-deep .postur-edit-dialog .keu-modal { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
+:host ::ng-deep .postur-edit-dialog .keu-modal__body { overflow-y: auto; min-height: 0; }
+.postur-edit { display: grid; gap: 12px; }
+.postur-edit__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.postur-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

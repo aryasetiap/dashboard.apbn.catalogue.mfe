@@ -1,8 +1,9 @@
 ﻿import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { KeuButtonComponent, KeuIconComponent, KeuModalComponent } from '@danarakca/keu-ui';
+import { KeuButtonComponent, KeuIconComponent, KeuModalComponent, KeuInputComponent, KeuTextareaComponent } from '@danarakca/keu-ui';
 import { environment } from '../../../../environments/environment';
 import { getShellAuthContext } from '../../../core/auth/shell-auth-context';
 import { PosturData, PosturDetailRow, formatPostur, parsePostur, parsePosturSummary } from './postur-apbn.model';
@@ -12,7 +13,7 @@ type State = 'loading' | 'ready' | 'empty' | 'no-token' | 'unauthorized' | 'erro
 
 @Component({
   selector: 'app-postur-apbn', standalone: true,
-  imports: [CommonModule, KeuButtonComponent, KeuIconComponent, KeuModalComponent],
+  imports: [CommonModule, FormsModule, KeuButtonComponent, KeuIconComponent, KeuModalComponent, KeuInputComponent, KeuTextareaComponent],
   templateUrl: './postur-apbn.component.html', styleUrl: './postur-apbn.component.scss',
 })
 export class PosturApbnComponent {
@@ -24,6 +25,28 @@ export class PosturApbnComponent {
   readonly state = signal<State>('loading');
   readonly data = signal<PosturData | null>(null);
   readonly isOpen = signal(false);
+  readonly canEdit = signal(false);
+  readonly editOpen = signal(false);
+  readonly editLoading = signal(false);
+  readonly editError = signal('');
+  editValues: Record<string, string> = {};
+  editVersion = 0;
+  readonly editFields = [
+    { key: 'tanggal', label: 'Tanggal data', type: 'date' },
+    { key: 'tahunAnggaran', label: 'Tahun anggaran', type: 'number' },
+    { key: 'pendapatanApbn', label: 'APBN pendapatan (triliun rupiah)', type: 'number' },
+    { key: 'pendapatanRealisasi', label: 'Realisasi pendapatan (triliun rupiah)', type: 'number' },
+    { key: 'pendapatanCatatan', label: 'Catatan pendapatan', type: 'note' },
+    { key: 'belanjaApbn', label: 'APBN belanja (triliun rupiah)', type: 'number' },
+    { key: 'belanjaRealisasi', label: 'Realisasi belanja (triliun rupiah)', type: 'number' },
+    { key: 'belanjaCatatan', label: 'Catatan belanja', type: 'note' },
+    { key: 'keseimbanganPrimer', label: 'Keseimbangan primer (triliun rupiah)', type: 'number' },
+    { key: 'keseimbanganCatatan', label: 'Catatan keseimbangan primer', type: 'note' },
+    { key: 'surplusDefisit', label: 'Surplus / defisit (triliun rupiah)', type: 'number' },
+    { key: 'defisitCatatan', label: 'Catatan surplus / defisit', type: 'note' },
+    { key: 'persenPdb', label: '% terhadap PDB', type: 'number' },
+    { key: 'pdbCatatan', label: 'Catatan PDB', type: 'note' },
+  ];
   readonly canViewDetails = signal(false);
   readonly rows = computed(() => {
     const data = this.data();
@@ -38,10 +61,12 @@ export class PosturApbnComponent {
     this.data.set(null);
     this.isOpen.set(false);
     this.canViewDetails.set(false);
+    this.canEdit.set(false);
     if (!token) { this.state.set('no-token'); return; }
     this.state.set('loading');
     const headers = { Authorization: `Bearer ${token}` };
     const base = `${environment.apiUrl.replace(/\/+$/, '')}/postur-apbn`;
+    this.http.get<{ success: boolean }>(`${base}/akses-admin`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: response => { if (id === this.requestId) this.canEdit.set(response?.success === true); }, error: () => {} });
     this.http.get<{ success: boolean }>(`${base}/akses-atasan`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         if (id !== this.requestId) return;
@@ -77,6 +102,48 @@ export class PosturApbnComponent {
       },
     });
   }
+  openEdit(): void {
+    if (!this.canEdit()) return;
+    this.lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this.editOpen.set(true);
+    this.loadEdit();
+    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.postur-edit-dialog .keu-modal__close')?.focus());
+  }
+  loadEdit(): void {
+    this.editLoading.set(true); this.editError.set(''); this.editVersion = 0;
+    const token = getShellAuthContext().accessToken;
+    this.http.get<{ success: boolean; data: { snapshot: Record<string, unknown> | null } }>(`${environment.apiUrl.replace(/\/+$/, '')}/postur-apbn`, { headers: { Authorization: `Bearer ${token}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.editLoading.set(false);
+        const snapshot = response?.data?.snapshot;
+        if (!response?.success || !snapshot || typeof snapshot['versi'] !== 'number') { this.editError.set('Data ringkasan belum tersedia.'); return; }
+        this.editVersion = snapshot['versi'];
+        this.editValues = Object.fromEntries(this.editFields.map(field => [field.key, snapshot[field.key] == null ? '' : String(snapshot[field.key])]));
+      },
+      error: () => { this.editLoading.set(false); this.editError.set('Data ringkasan belum dapat dimuat.'); },
+    });
+  }
+  saveEdit(): void {
+    if (!this.editVersion || this.editLoading()) return;
+    const values: Record<string, string | number | null> = { versi: this.editVersion };
+    for (const field of this.editFields) {
+      const value = this.editValues[field.key]?.trim() ?? '';
+      if (field.type === 'number') {
+        if (value && !Number.isFinite(Number(value))) { this.editError.set(`Nilai ${field.label} tidak valid.`); return; }
+        values[field.key] = value ? Number(value) : null;
+      } else values[field.key] = value || null;
+    }
+    if (!values['tanggal'] || !values['tahunAnggaran']) { this.editError.set('Tanggal dan tahun anggaran wajib diisi.'); return; }
+    this.editLoading.set(true); this.editError.set('');
+    this.http.put(`${environment.apiUrl.replace(/\/+$/, '')}/postur-apbn`, values, { headers: { Authorization: `Bearer ${getShellAuthContext().accessToken}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.editLoading.set(false); this.closeEdit(); this.load(); },
+      error: (error: HttpErrorResponse) => { this.editLoading.set(false); this.editError.set(error.status === 409 ? 'Data telah berubah. Muat ulang sebelum menyimpan.' : error.status === 400 ? 'Periksa kembali tanggal, tahun, dan nilai yang diisi.' : 'Data belum dapat disimpan.'); },
+    });
+  }
+  closeEdit(): void {
+    if (this.editLoading()) return;
+    this.editOpen.set(false); setTimeout(() => this.lastFocus?.focus());
+  }
   private handleError(error: HttpErrorResponse, id: number): void {
     if (id === this.requestId) this.state.set(error.status === 401 || error.status === 403 ? 'unauthorized' : 'error');
   }
@@ -96,10 +163,11 @@ export class PosturApbnComponent {
     this.isOpen.set(false);
     setTimeout(() => this.lastFocus?.focus());
   }
-  @HostListener('document:keydown.escape') onEscape(): void { this.close(); }
+  @HostListener('document:keydown.escape') onEscape(): void { if (this.editOpen()) this.closeEdit(); else this.close(); }
   @HostListener('document:keydown.tab', ['$event']) onTab(event: Event): void {
-    if (!this.isOpen()) return;
-    const focusable = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.postur-dialog [role="dialog"] button:not(:disabled), .postur-dialog [role="dialog"] [tabindex]:not([tabindex="-1"])')).filter(item => item.getClientRects().length > 0);
+    if (!this.isOpen() && !this.editOpen()) return;
+    const selector = this.editOpen() ? '.postur-edit-dialog' : '.postur-dialog';
+    const focusable = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>(`${selector} [role="dialog"] button:not(:disabled), ${selector} [role="dialog"] input:not(:disabled), ${selector} [role="dialog"] textarea:not(:disabled), ${selector} [role="dialog"] [tabindex]:not([tabindex="-1"])`)).filter(item => item.getClientRects().length > 0);
     if (!focusable.length) return;
     if ((event as KeyboardEvent).shiftKey && document.activeElement === focusable[0]) { event.preventDefault(); focusable[focusable.length - 1].focus(); }
     else if (!(event as KeyboardEvent).shiftKey && document.activeElement === focusable[focusable.length - 1]) { event.preventDefault(); focusable[0].focus(); }

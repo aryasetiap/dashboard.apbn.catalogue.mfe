@@ -3,6 +3,7 @@
     <span class="postur-header__icon" aria-hidden="true"><keu-icon name="chart-line" [size]="17"></keu-icon></span>
     <h2>Postur APBN @if (data(); as item) { {{ item.tahunAnggaran }} }</h2>
     <span class="postur-header__unit">Triliun rupiah</span>
+    @if (canEdit()) { <keu-button variant="ghost" size="sm" [iconOnly]="true" leadingIcon="pencil" aria-label="Edit ringkasan Postur APBN" (clicked)="openEdit()"><span class="postur-sr-only">Edit ringkasan Postur APBN</span></keu-button> }
   </header>
   @if (state() === 'loading') {
     <div class="postur-state" role="status">Memuat data APBN...</div>
@@ -78,5 +79,26 @@
       @if (item.warnings.length) { <p class="postur-modal__note" role="status">{{ item.warnings.join(' ') }}</p> }
     }
   </section>
+</keu-modal>
+}
+
+@if (canEdit()) {
+<keu-modal class="postur-edit-dialog" [visible]="editOpen()" title="Edit ringkasan Postur APBN" icon="none" variant="dialog" width="min(680px, calc(100vw - 32px))" [showActions]="false" (visibleChange)="!$event && closeEdit()" (cancel)="closeEdit()">
+  <div class="postur-edit">
+    @if (editError()) { <p role="alert">{{ editError() }}</p> }
+    @if (!editVersion && !editLoading()) { <keu-button variant="neutral-outline" (clicked)="loadEdit()">Muat ulang</keu-button> }
+    @if (editVersion) {
+      @for (field of editFields; track field.key) {
+        @if (field.type === 'note') { <keu-textarea [label]="field.label" [rows]="2" [(ngModel)]="editValues[field.key]"></keu-textarea> }
+        @else { <keu-input [label]="field.label" [type]="field.type" [(ngModel)]="editValues[field.key]"></keu-input> }
+      }
+      <p>Persentase pendapatan dan belanja dihitung otomatis saat disimpan.</p>
+      <div class="postur-edit__actions">
+        <keu-button variant="neutral-outline" [disabled]="editLoading()" (clicked)="closeEdit()">Batal</keu-button>
+        @if (editError()) { <keu-button variant="neutral-outline" [disabled]="editLoading()" (clicked)="loadEdit()">Muat ulang</keu-button> }
+        <keu-button variant="primary" [disabled]="editLoading()" (clicked)="saveEdit()">Simpan</keu-button>
+      </div>
+    } @else if (editLoading()) { <p role="status">Memuat data...</p> }
+  </div>
 </keu-modal>
 }

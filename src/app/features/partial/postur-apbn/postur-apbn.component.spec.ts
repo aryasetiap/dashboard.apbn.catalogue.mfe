@@ -10,7 +10,7 @@ import { formatPostur, parsePostur } from './postur-apbn.model';
 
 function createComponent(handle: ReturnType<typeof vi.fn>, access: unknown = { success: true, data: { access: 'atasan' } }): PosturApbnComponent {
   const injector = Injector.create({ providers: [
-    { provide: HttpBackend, useValue: { handle: (request: { url: string }) => request.url.endsWith('/akses-atasan') ? ((access as any)?.data?.access === 'pegawai' ? throwError(() => new HttpErrorResponse({ status: 403 })) : (access as any)?.data?.access === 'unknown' ? throwError(() => new HttpErrorResponse({ status: 401 })) : of(new HttpResponse({ body: access }))) : request.url.endsWith('/postur-apbn') ? of(new HttpResponse({ body: access })) : handle(request) } },
+    { provide: HttpBackend, useValue: { handle: (request: { url: string }) => request.url.endsWith('/akses-admin') ? throwError(() => new HttpErrorResponse({ status: 403 })) : request.url.endsWith('/akses-atasan') ? ((access as any)?.data?.access === 'pegawai' ? throwError(() => new HttpErrorResponse({ status: 403 })) : (access as any)?.data?.access === 'unknown' ? throwError(() => new HttpErrorResponse({ status: 401 })) : of(new HttpResponse({ body: access }))) : request.url.endsWith('/postur-apbn') ? of(new HttpResponse({ body: access })) : handle(request) } },
     { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
     { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
   ] });
@@ -150,7 +150,7 @@ describe('Postur APBN i-account', () => {
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
     const calls: string[] = [];
     const injector = Injector.create({ providers: [
-      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { calls.push(request.url); return throwError(() => new HttpErrorResponse({ status: 503 })); } } },
+      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { if (!request.url.endsWith('/akses-admin')) calls.push(request.url); return throwError(() => new HttpErrorResponse({ status: 503 })); } } },
       { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
       { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
     ] });
@@ -158,6 +158,33 @@ describe('Postur APBN i-account', () => {
     expect(component.state()).toBe('error');
     expect(calls).toHaveLength(1);
     expect(calls[0]).toContain('/akses-atasan');
+  });
+  it('loads editable summary for an admin and handles a concurrent update', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    vi.stubGlobal('document', { activeElement: null });
+    vi.stubGlobal('HTMLElement', class {});
+    const requests: { method: string; url: string; body: any }[] = [];
+    const injector = Injector.create({ providers: [
+      { provide: HttpBackend, useValue: { handle: (request: { method: string; url: string; body: any }) => {
+        requests.push(request);
+        if (request.url.endsWith('/akses-admin')) return of(new HttpResponse({ body: { success: true } }));
+        if (request.url.endsWith('/akses-atasan')) return throwError(() => new HttpErrorResponse({ status: 403 }));
+        if (request.method === 'PUT') return throwError(() => new HttpErrorResponse({ status: 409 }));
+        return of(new HttpResponse({ body: { success: true, data: { snapshot: { versi: 3, tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanApbn: 100, pendapatanRealisasi: 80 } } } }));
+      } } },
+      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
+      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
+    ] });
+    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.canEdit()).toBe(true);
+    component.openEdit();
+    expect(component.editVersion).toBe(3);
+    component.editValues['pendapatanRealisasi'] = '85.5';
+    component.saveEdit();
+    const put = requests.find(request => request.method === 'PUT')!;
+    expect(put.body.versi).toBe(3);
+    expect(put.body.pendapatanRealisasi).toBe(85.5);
+    expect(component.editError()).toContain('Muat ulang');
   });
   it('closes the detail with Escape and returns focus', () => {
     vi.useFakeTimers();
