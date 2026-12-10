@@ -64,7 +64,7 @@
 
 .postur-content--notes { overflow-y: auto; flex: 1; }
 .postur-content--notes .postur-metric { flex: none; min-height: max-content; }
-.postur-content--notes .postur-summary { grid-template-columns: 1fr; }
+
 .postur-content .postur-note { overflow: visible; margin: 0; white-space: normal; overflow-wrap: anywhere; font-size: 0.7rem; line-height: 1.35; color: #334155; }
 
 :host ::ng-deep .postur-edit-dialog .keu-modal { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
@@ -86,3 +86,17 @@
 :host ::ng-deep .postur-edit .keu-textarea-wrapper textarea { font-size: 0.8125rem; }
 @media (max-width: 540px) { .postur-edit__grid { grid-template-columns: minmax(0, 1fr); } .postur-edit__grid--double .postur-edit__field--note { grid-column: auto; } }
 @media (max-width: 540px) { :host ::ng-deep .postur-dialog .keu-modal__close, :host ::ng-deep .postur-edit-dialog .keu-modal__close { width: 40px; height: 40px; } }
+
+/* Keep the summary readable while the widget is resized by the dashboard. */
+.postur-content--notes { gap: 10px; }
+.postur-content--notes .postur-metric { padding: 12px; gap: 7px; }
+.postur-content--notes .postur-summary { padding-top: 10px; border-top: 1px solid #dce4ee; gap: 8px; }
+.postur-content--notes .postur-summary > div { padding: 10px; gap: 6px; }
+.postur-content--notes .postur-summary span { overflow: visible; white-space: normal; text-overflow: clip; font-weight: 600; }
+.postur-content--notes .postur-summary strong { font-size: 0.95rem; }
+.postur-footer { padding-top: 8px; border-top: 1px solid #dce4ee; }
+.postur-footer > span { display: flex; align-items: center; gap: 6px; }
+:host ::ng-deep .postur-details .keu-btn { padding: 0 10px; border-radius: 8px; background: #e5f1fc; }
+@container (max-width: 390px) {
+  .postur-content--notes .postur-summary { grid-template-columns: 1fr; }
+}

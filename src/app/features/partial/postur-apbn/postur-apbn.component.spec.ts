@@ -186,6 +186,25 @@ describe('Postur APBN i-account', () => {
     expect(put.body.pendapatanRealisasi).toBe(85.5);
     expect(component.editError()).toContain('Muat ulang');
   });
+  it('uses saved insight text for a leader while keeping AG-DIPA figures', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    const handle = vi.fn().mockImplementation((request: { url: string }) => {
+      if (request.url.endsWith('/akses-admin')) return throwError(() => new HttpErrorResponse({ status: 403 }));
+      if (request.url.endsWith('/akses-atasan')) return of(new HttpResponse({ body: { success: true } }));
+      if (request.url.endsWith('/postur-apbn')) return of(new HttpResponse({ body: { success: true, data: { snapshot: { tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanRealisasi: 123, pendapatanCatatan: 'Insight admin' } } } }));
+      return of(new HttpResponse({ body: agDipaFixture }));
+    });
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 10));
+    const injector = Injector.create({ providers: [
+      { provide: HttpBackend, useValue: { handle } },
+      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
+      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
+    ] });
+    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Insight admin');
+    expect(component.row('A_pendapatan_negara')?.realisasi).toBe(parsePostur(agDipaFixture)?.rows[0].realisasi);
+    expect(component.detailData()?.rows[0].catatan).toBeUndefined();
+  });
   it('prioritizes admin summary and keeps it visible when AG-DIPA details fail', () => {
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
     vi.stubGlobal('document', { activeElement: null });
@@ -212,6 +231,16 @@ describe('Postur APBN i-account', () => {
     expect(component.row('A_pendapatan_negara')?.realisasi).toBe(42);
     component.loadDetails();
     expect(calls.filter(url => url.includes('/dashboard-i-account/')).length).toBe(2);
+  });
+  it('rejects notes longer than the edit limit without saving', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
+    const handle = vi.fn();
+    const component = createComponent(handle);
+    component.editVersion = 1;
+    component.editValues = { tanggal: '2026-12-09', tahunAnggaran: '2026', pendapatanCatatan: 'a'.repeat(component.noteMaxLength + 1) };
+    component.saveEdit();
+    expect(component.editError()).toContain('maksimal 120 karakter');
+    expect(handle).not.toHaveBeenCalled();
   });
   it('groups each edit field once and closes the calendar before the edit dialog', () => {
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });

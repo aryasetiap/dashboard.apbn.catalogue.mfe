@@ -32,6 +32,7 @@ export class PosturApbnComponent {
   readonly editError = signal('');
   editValues: Record<string, string> = {};
   editVersion = 0;
+  readonly noteMaxLength = 120;
   readonly editFields = [
     { key: 'tanggal', label: 'Tanggal data', type: 'date' },
     { key: 'tahunAnggaran', label: 'Tahun anggaran', type: 'number' },
@@ -58,12 +59,15 @@ export class PosturApbnComponent {
   ];
   readonly canViewDetails = signal(false);
   readonly isSummary = signal(false);
+  readonly leaderNotes = signal<Record<string, string | null>>({});
+  readonly leaderNotesUnavailable = signal(false);
   readonly detailData = signal<PosturData | null>(null);
   readonly detailState = signal<'loading' | 'ready' | 'empty' | 'error'>('loading');
   private detailRequestId = 0;
   readonly rows = computed(() => {
     const data = this.data();
-    return data?.rows ?? [];
+    const notes = this.leaderNotes();
+    return data?.rows.map(row => row.key in notes ? { ...row, catatan: notes[row.key] } : row) ?? [];
   });
   readonly format = formatPostur;
 
@@ -84,6 +88,7 @@ export class PosturApbnComponent {
     ++this.detailRequestId;
     this.data.set(null); this.detailData.set(null); this.isOpen.set(false);
     this.canViewDetails.set(false); this.canEdit.set(false); this.isSummary.set(false);
+    this.leaderNotes.set({}); this.leaderNotesUnavailable.set(false);
     const token = getShellAuthContext().accessToken;
     if (!token) { this.state.set('no-token'); return; }
     this.state.set('loading');
@@ -102,7 +107,7 @@ export class PosturApbnComponent {
           next: response => {
             if (id !== this.requestId) return;
             if (!response?.success) { this.state.set('error'); return; }
-            this.canViewDetails.set(true); this.loadLeaderPreview(id, headers);
+            this.canViewDetails.set(true); this.loadLeaderPreview(id, headers); this.loadLeaderNotes(id, headers);
           },
           error: (failure: HttpErrorResponse) => {
             if (id !== this.requestId) return;
@@ -125,6 +130,19 @@ export class PosturApbnComponent {
         } catch { this.state.set('error'); }
       },
       error: error => this.handleError(error, id),
+    });
+  }
+  private loadLeaderNotes(id: number, headers: Record<string, string> = {}): void {
+    this.http.get<{ success: boolean; data: { snapshot: unknown } }>(`${this.apiBase}/postur-apbn`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        if (id !== this.requestId) return;
+        try {
+          if (!response?.success || !response.data?.snapshot) throw new Error('Notes unavailable');
+          const rows = parsePosturSummary(response.data.snapshot).rows;
+          this.leaderNotes.set(Object.fromEntries(rows.map(row => [row.key, row.catatan ?? null])));
+        } catch { this.leaderNotesUnavailable.set(true); }
+      },
+      error: () => { if (id === this.requestId) this.leaderNotesUnavailable.set(true); },
     });
   }
   private loadLeaderPreview(id: number, headers: Record<string, string>): void {
@@ -169,6 +187,7 @@ export class PosturApbnComponent {
     const values: Record<string, string | number | null> = { versi: this.editVersion };
     for (const field of this.editFields) {
       const value = this.editValues[field.key]?.trim() ?? '';
+      if (field.type === 'note' && (this.editValues[field.key]?.length ?? 0) > this.noteMaxLength) { this.editError.set(`${field.label} maksimal ${this.noteMaxLength} karakter.`); return; }
       if (field.type === 'number') {
         if (value && !Number.isFinite(Number(value))) { this.editError.set(`Nilai ${field.label} tidak valid.`); return; }
         values[field.key] = value ? Number(value) : null;

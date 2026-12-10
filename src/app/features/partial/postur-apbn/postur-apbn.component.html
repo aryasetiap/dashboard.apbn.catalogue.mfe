@@ -21,7 +21,7 @@
     @let balance = row('C_keseimbangan_primer');
     @let deficit = row('D_surplus_defisit');
     @let pdb = row('D_pct_thd_pdb');
-    <div class="postur-content" [class.postur-content--notes]="isSummary()">
+    <div class="postur-content" [class.postur-content--notes]="isSummary() || !leaderNotesUnavailable()">
       <div class="postur-metric postur-metric--revenue">
         <div class="postur-metric__heading"><strong>Pendapatan Negara</strong><strong>{{ percentage(revenue) }}{{ percentage(revenue) === '—' ? '' : '%' }}</strong></div>
         @if (revenue && revenue.apbn !== null && revenue.apbn !== 0 && revenue.percent !== null) { <div class="postur-progress" role="progressbar" aria-label="Capaian pendapatan negara" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="width(revenue.percent)" [attr.aria-valuetext]="format(revenue.percent) + ' persen'"><span [style.width.%]="width(revenue.percent)"></span></div> }
@@ -40,8 +40,9 @@
         <div><span>% terhadap PDB</span><strong [class.negative]="pdb?.realisasi != null && pdb!.realisasi! < 0">{{ value(pdb?.realisasi, 2) }}</strong>@if (pdb?.catatan) { <p class="postur-note">{{ pdb?.catatan }}</p> }</div>
       </div>
     </div>
+    @if (leaderNotesUnavailable()) { <p class="postur-warning" role="status">Catatan insight belum dapat dimuat.</p> }
     @if (item.warnings.length) { <p class="postur-warning" role="status">{{ item.warnings.join(' ') }}</p> }
-    <footer class="postur-footer"><span>Per {{ item.asOfDate }}</span>@if (canViewDetails()) { <keu-button class="postur-details" variant="ghost" size="sm" trailingIcon="chevron-right" (clicked)="open()">Rincian</keu-button> }</footer>
+    <footer class="postur-footer"><span><keu-icon name="calendar" [size]="16" aria-hidden="true"></keu-icon> Per {{ item.asOfDate }}</span>@if (canViewDetails()) { <keu-button class="postur-details" variant="ghost" size="sm" trailingIcon="chevron-right" (clicked)="open()">Rincian</keu-button> }</footer>
   }
 </section>
 
@@ -81,7 +82,8 @@
         </table>
       </div>
       <p class="postur-modal__note">— Data tidak tersedia dari API atau persentase tidak dapat dihitung karena pagu nol.</p>
-      @if (item.warnings.length) { <p class="postur-modal__note" role="status">{{ item.warnings.join(' ') }}</p> }
+      @if (leaderNotesUnavailable()) { <p class="postur-warning" role="status">Catatan insight belum dapat dimuat.</p> }
+    @if (item.warnings.length) { <p class="postur-modal__note" role="status">{{ item.warnings.join(' ') }}</p> }
     }
   </section>
 </keu-modal>
@@ -100,7 +102,7 @@
             @for (field of group.fields; track field.key) {
               <div class="postur-edit__field" [class.postur-edit__field--note]="field.type === 'note'">
                 @if (field.type === 'note') {
-                  <keu-textarea [label]="field.label" [rows]="2" [(ngModel)]="editValues[field.key]"></keu-textarea>
+                  <keu-textarea [label]="field.label" [rows]="2" [maxlength]="noteMaxLength" [helperText]="(editValues[field.key]?.length ?? 0) + ' / ' + noteMaxLength + ' karakter'" [(ngModel)]="editValues[field.key]"></keu-textarea>
                 } @else if (field.type === 'date') {
                   <keu-datepicker size="sm" [inline]="false" mode="single" locale="id" [label]="field.label" [(ngModel)]="editValues[field.key]"></keu-datepicker>
                 } @else {
