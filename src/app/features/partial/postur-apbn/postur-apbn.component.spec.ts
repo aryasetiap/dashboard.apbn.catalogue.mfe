@@ -1,4 +1,4 @@
-﻿import '@angular/compiler';
+import '@angular/compiler';
 import { HttpBackend, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { DestroyRef, ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { of, throwError } from 'rxjs';
@@ -150,7 +150,7 @@ describe('Postur APBN i-account', () => {
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
     const calls: string[] = [];
     const injector = Injector.create({ providers: [
-      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { if (!request.url.endsWith('/akses-admin')) calls.push(request.url); return throwError(() => new HttpErrorResponse({ status: 503 })); } } },
+      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { if (request.url.endsWith('/akses-admin')) return throwError(() => new HttpErrorResponse({ status: 403 })); calls.push(request.url); return throwError(() => new HttpErrorResponse({ status: 503 })); } } },
       { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
       { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
     ] });
@@ -185,6 +185,33 @@ describe('Postur APBN i-account', () => {
     expect(put.body.versi).toBe(3);
     expect(put.body.pendapatanRealisasi).toBe(85.5);
     expect(component.editError()).toContain('Muat ulang');
+  });
+  it('prioritizes admin summary and keeps it visible when AG-DIPA details fail', () => {
+    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    vi.stubGlobal('document', { activeElement: null });
+    vi.stubGlobal('HTMLElement', class {});
+    const calls: string[] = [];
+    const injector = Injector.create({ providers: [
+      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => {
+        calls.push(request.url);
+        if (request.url.endsWith('/akses-admin')) return of(new HttpResponse({ body: { success: true } }));
+        if (request.url.endsWith('/postur-apbn')) return of(new HttpResponse({ body: { success: true, data: { snapshot: { versi: 1, tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanRealisasi: 42, pendapatanCatatan: 'Catatan umum' } } } }));
+        return throwError(() => new HttpErrorResponse({ status: 503 }));
+      } } },
+      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
+      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
+    ] });
+    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.canEdit()).toBe(true);
+    expect(component.isSummary()).toBe(true);
+    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Catatan umum');
+    expect(calls.some(url => url.endsWith('/akses-atasan'))).toBe(false);
+    component.open();
+    expect(component.detailState()).toBe('error');
+    expect(component.state()).toBe('ready');
+    expect(component.row('A_pendapatan_negara')?.realisasi).toBe(42);
+    component.loadDetails();
+    expect(calls.filter(url => url.includes('/dashboard-i-account/')).length).toBe(2);
   });
   it('closes the detail with Escape and returns focus', () => {
     vi.useFakeTimers();

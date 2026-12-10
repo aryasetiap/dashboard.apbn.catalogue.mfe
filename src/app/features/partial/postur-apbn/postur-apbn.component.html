@@ -21,7 +21,7 @@
     @let balance = row('C_keseimbangan_primer');
     @let deficit = row('D_surplus_defisit');
     @let pdb = row('D_pct_thd_pdb');
-    <div class="postur-content" [class.postur-content--notes]="!canViewDetails()">
+    <div class="postur-content" [class.postur-content--notes]="isSummary()">
       <div class="postur-metric postur-metric--revenue">
         <div class="postur-metric__heading"><strong>Pendapatan Negara</strong><strong>{{ percentage(revenue) }}{{ percentage(revenue) === '—' ? '' : '%' }}</strong></div>
         @if (revenue && revenue.apbn !== null && revenue.apbn !== 0 && revenue.percent !== null) { <div class="postur-progress" role="progressbar" aria-label="Capaian pendapatan negara" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="width(revenue.percent)" [attr.aria-valuetext]="format(revenue.percent) + ' persen'"><span [style.width.%]="width(revenue.percent)"></span></div> }
@@ -46,16 +46,21 @@
 </section>
 
 @if (canViewDetails()) {
-<keu-modal class="postur-dialog" [visible]="isOpen()" [title]="'Postur APBN ' + (data()?.tahunAnggaran ?? '')" icon="none" variant="dialog" width="min(760px, calc(100vw - 32px))" bodyPadding="8px 20px 12px" [showActions]="false" (visibleChange)="!$event && close()" (cancel)="close()">
+<keu-modal class="postur-dialog" [visible]="isOpen()" [title]="'Postur APBN ' + (detailData()?.tahunAnggaran ?? '')" icon="none" theme="default" variant="dialog" width="min(760px, calc(100vw - 32px))" bodyPadding="8px 20px 12px" [showActions]="false" (visibleChange)="!$event && close()" (cancel)="close()">
   <section class="postur-modal">
     <span class="postur-modal__header-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span>
-    @if (data(); as item) {
+    @if (detailState() === 'loading') {
+      <p role="status">Memuat rincian APBN...</p>
+    } @else if (detailState() === 'error' || detailState() === 'empty') {
+      <p role="alert">{{ detailState() === 'empty' ? 'Rincian APBN belum tersedia.' : 'Rincian APBN belum dapat dimuat.' }}</p>
+      <keu-button variant="neutral-outline" size="sm" (clicked)="loadDetails()">Coba lagi</keu-button>
+    } @else if (detailData(); as item) {
       <p class="postur-modal__meta">Triliun rupiah · per {{ item.asOfDate }}</p>
       <div class="postur-table-wrap">
         <table class="postur-table">
           <thead><tr><th scope="col">Uraian</th><th scope="col">APBN</th><th scope="col">Real.</th><th scope="col">% APBN</th></tr></thead>
           <tbody>
-            @for (row of rows(); track row.key) {
+            @for (row of (detailData()?.rows ?? []); track row.key) {
               <tr [class.postur-table__group]="row.level === 'section'" [class.postur-table__deficit]="row.key === 'D_surplus_defisit'">
                 <th scope="row" [class.postur-table__child]="row.level === 'group'" [class.postur-table__item]="row.level === 'item'">
                   @if (row.level === 'section') {
@@ -83,8 +88,9 @@
 }
 
 @if (canEdit()) {
-<keu-modal class="postur-edit-dialog" [visible]="editOpen()" title="Edit ringkasan Postur APBN" icon="none" variant="dialog" width="min(680px, calc(100vw - 32px))" [showActions]="false" (visibleChange)="!$event && closeEdit()" (cancel)="closeEdit()">
+<keu-modal class="postur-edit-dialog" [visible]="editOpen()" title="Edit ringkasan Postur APBN" icon="none" theme="default" variant="dialog" width="min(680px, calc(100vw - 32px))" [showActions]="false" (visibleChange)="!$event && closeEdit()" (cancel)="closeEdit()">
   <div class="postur-edit">
+    <span class="postur-modal__header-icon" aria-hidden="true"><keu-icon name="chart-line" [size]="18"></keu-icon></span>
     @if (editError()) { <p role="alert">{{ editError() }}</p> }
     @if (!editVersion && !editLoading()) { <keu-button variant="neutral-outline" (clicked)="loadEdit()">Muat ulang</keu-button> }
     @if (editVersion) {

@@ -1,4 +1,4 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
@@ -48,6 +48,10 @@ export class PosturApbnComponent {
     { key: 'pdbCatatan', label: 'Catatan PDB', type: 'note' },
   ];
   readonly canViewDetails = signal(false);
+  readonly isSummary = signal(false);
+  readonly detailData = signal<PosturData | null>(null);
+  readonly detailState = signal<'loading' | 'ready' | 'empty' | 'error'>('loading');
+  private detailRequestId = 0;
   readonly rows = computed(() => {
     const data = this.data();
     return data?.rows ?? [];
@@ -57,51 +61,68 @@ export class PosturApbnComponent {
   constructor() { this.load(); }
   load(): void {
     const id = ++this.requestId;
+    ++this.detailRequestId;
+    this.data.set(null); this.detailData.set(null); this.isOpen.set(false);
+    this.canViewDetails.set(false); this.canEdit.set(false); this.isSummary.set(false);
     const token = getShellAuthContext().accessToken;
-    this.data.set(null);
-    this.isOpen.set(false);
-    this.canViewDetails.set(false);
-    this.canEdit.set(false);
     if (!token) { this.state.set('no-token'); return; }
     this.state.set('loading');
     const headers = { Authorization: `Bearer ${token}` };
-    const base = `${environment.apiUrl.replace(/\/+$/, '')}/postur-apbn`;
-    this.http.get<{ success: boolean }>(`${base}/akses-admin`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: response => { if (id === this.requestId) this.canEdit.set(response?.success === true); }, error: () => {} });
-    this.http.get<{ success: boolean }>(`${base}/akses-atasan`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const base = `${this.apiBase}/postur-apbn`;
+    this.http.get<{ success: boolean }>(`${base}/akses-admin`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         if (id !== this.requestId) return;
         if (!response?.success) { this.state.set('error'); return; }
-        const now = new Date();
-        const year = String(now.getFullYear());
-        const date = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        this.http.get<unknown>(API_URL, { params: { thang: year, tglpost: date }, headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-          next: result => {
-            if (id !== this.requestId) return;
-            try {
-              const data = parsePostur(result, year);
-              this.data.set(data); this.canViewDetails.set(!!data); this.state.set(data ? 'ready' : 'empty');
-            } catch { this.state.set('error'); }
-          },
-          error: error => this.handleError(error, id),
-        });
+        this.canEdit.set(true); this.canViewDetails.set(true); this.loadSummary(id, headers);
       },
       error: (error: HttpErrorResponse) => {
         if (id !== this.requestId) return;
         if (error.status !== 403) { this.handleError(error, id); return; }
-        this.http.get<{ success: boolean; data: { snapshot: unknown } }>(base, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        this.http.get<{ success: boolean }>(`${base}/akses-atasan`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: response => {
             if (id !== this.requestId) return;
-            if (!response?.success || !response.data) { this.state.set('error'); return; }
-            try {
-              const data = response.data.snapshot == null ? null : parsePosturSummary(response.data.snapshot);
-              this.data.set(data); this.state.set(data ? 'ready' : 'empty');
-            } catch { this.state.set('error'); }
+            if (!response?.success) { this.state.set('error'); return; }
+            this.canViewDetails.set(true); this.loadLeaderPreview(id, headers);
           },
-          error: failure => this.handleError(failure, id),
+          error: (failure: HttpErrorResponse) => {
+            if (id !== this.requestId) return;
+            if (failure.status === 403) this.loadSummary(id, headers);
+            else this.handleError(failure, id);
+          },
         });
       },
     });
   }
+  private loadSummary(id: number, headers: Record<string, string> = {}): void {
+    this.isSummary.set(true);
+    this.http.get<{ success: boolean; data: { snapshot: unknown } }>(`${this.apiBase}/postur-apbn`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        if (id !== this.requestId) return;
+        if (!response?.success || !response.data) { this.state.set('error'); return; }
+        try {
+          const data = response.data.snapshot == null ? null : parsePosturSummary(response.data.snapshot);
+          this.data.set(data); this.state.set(data ? 'ready' : 'empty');
+        } catch { this.state.set('error'); }
+      },
+      error: error => this.handleError(error, id),
+    });
+  }
+  private loadLeaderPreview(id: number, headers: Record<string, string>): void {
+    const now = new Date();
+    const year = String(now.getFullYear());
+    const date = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    this.http.get<unknown>(API_URL, { params: { thang: year, tglpost: date }, headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: result => {
+        if (id !== this.requestId) return;
+        try {
+          const data = parsePostur(result, year);
+          this.data.set(data); this.detailData.set(data); this.state.set(data ? 'ready' : 'empty');
+        } catch { this.state.set('error'); }
+      },
+      error: error => this.handleError(error, id),
+    });
+  }
+  private get apiBase(): string { return environment.apiUrl.replace(/\/+$/, ''); }
   openEdit(): void {
     if (!this.canEdit()) return;
     this.lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -112,7 +133,7 @@ export class PosturApbnComponent {
   loadEdit(): void {
     this.editLoading.set(true); this.editError.set(''); this.editVersion = 0;
     const token = getShellAuthContext().accessToken;
-    this.http.get<{ success: boolean; data: { snapshot: Record<string, unknown> | null } }>(`${environment.apiUrl.replace(/\/+$/, '')}/postur-apbn`, { headers: { Authorization: `Bearer ${token}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.http.get<{ success: boolean; data: { snapshot: Record<string, unknown> | null } }>(`${this.apiBase}/postur-apbn`, { headers: { Authorization: `Bearer ${token}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
         this.editLoading.set(false);
         const snapshot = response?.data?.snapshot;
@@ -135,7 +156,7 @@ export class PosturApbnComponent {
     }
     if (!values['tanggal'] || !values['tahunAnggaran']) { this.editError.set('Tanggal dan tahun anggaran wajib diisi.'); return; }
     this.editLoading.set(true); this.editError.set('');
-    this.http.put(`${environment.apiUrl.replace(/\/+$/, '')}/postur-apbn`, values, { headers: { Authorization: `Bearer ${getShellAuthContext().accessToken}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.http.put(`${this.apiBase}/postur-apbn`, values, { headers: { Authorization: `Bearer ${getShellAuthContext().accessToken}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => { this.editLoading.set(false); this.closeEdit(); this.load(); },
       error: (error: HttpErrorResponse) => { this.editLoading.set(false); this.editError.set(error.status === 409 ? 'Data telah berubah. Muat ulang sebelum menyimpan.' : error.status === 400 ? 'Periksa kembali tanggal, tahun, dan nilai yang diisi.' : 'Data belum dapat disimpan.'); },
     });
@@ -153,13 +174,32 @@ export class PosturApbnComponent {
   percentage(row: PosturDetailRow | undefined): string { return !row || row.apbn === 0 || row.apbn === null ? '—' : this.format(row.percent); }
   value(value: number | null | undefined, decimals = 1): string { return this.format(value ?? null, decimals); }
   open(): void {
-    if (!this.canViewDetails() || !this.data()) return;
+    if (!this.canViewDetails()) return;
     this.lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.isOpen.set(true);
+    if (this.detailData()) this.detailState.set('ready');
+    else this.loadDetails();
     setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.postur-dialog .keu-modal__close')?.focus());
+  }
+  loadDetails(): void {
+    if (!this.canViewDetails()) return;
+    const id = ++this.detailRequestId;
+    this.detailState.set('loading');
+    const now = new Date();
+    const year = String(now.getFullYear());
+    const date = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    this.http.get<unknown>(API_URL, { params: { thang: year, tglpost: date }, headers: { Authorization: `Bearer ${getShellAuthContext().accessToken}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: result => {
+        if (id !== this.detailRequestId) return;
+        try { const data = parsePostur(result, year); this.detailData.set(data); this.detailState.set(data ? 'ready' : 'empty'); }
+        catch { this.detailState.set('error'); }
+      },
+      error: () => { if (id === this.detailRequestId) this.detailState.set('error'); },
+    });
   }
   close(): void {
     if (!this.isOpen()) return;
+    ++this.detailRequestId;
     this.isOpen.set(false);
     setTimeout(() => this.lastFocus?.focus());
   }
