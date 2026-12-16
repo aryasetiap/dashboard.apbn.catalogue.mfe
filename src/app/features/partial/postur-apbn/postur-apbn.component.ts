@@ -8,7 +8,7 @@ import { environment } from '../../../../environments/environment';
 import { getShellAuthContext } from '../../../core/auth/shell-auth-context';
 import { PosturData, PosturDetailRow, formatPostur, parsePostur, parsePosturSummary } from './postur-apbn.model';
 
-const API_URL = 'https://demo-coreapbn.kemenkeu.go.id/api/ag-dipa/api/dashboard-i-account/i-account';
+
 type State = 'loading' | 'ready' | 'empty' | 'no-token' | 'unauthorized' | 'error';
 
 @Component({
@@ -149,7 +149,7 @@ export class PosturApbnComponent {
     const now = new Date();
     const year = String(now.getFullYear());
     const date = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    this.http.get<unknown>(API_URL, { params: { thang: year, tglpost: date }, headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.http.get<unknown>(environment.posturApbnApiUrl, { params: { thang: year, tglpost: date }, headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: result => {
         if (id !== this.requestId) return;
         try {
@@ -227,7 +227,7 @@ export class PosturApbnComponent {
     const now = new Date();
     const year = String(now.getFullYear());
     const date = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    this.http.get<unknown>(API_URL, { params: { thang: year, tglpost: date }, headers: { Authorization: `Bearer ${getShellAuthContext().accessToken}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.http.get<unknown>(environment.posturApbnApiUrl, { params: { thang: year, tglpost: date }, headers: { Authorization: `Bearer ${getShellAuthContext().accessToken}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: result => {
         if (id !== this.detailRequestId) return;
         try { const data = parsePostur(result, year); this.detailData.set(data); this.detailState.set(data ? 'ready' : 'empty'); }

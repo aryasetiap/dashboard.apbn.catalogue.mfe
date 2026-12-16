@@ -14,12 +14,13 @@
  *
  * Contract with OpenShift:
  *   - DASHBOARD_APBN_CATALOGUE_API_URL set (production) -> that URL wins.
- *   - variable not set (demo)                           -> the demo fallback
- *     below is used, so demo never needs configuring.
+ *   - variable not set                                   -> the production fallback
+ *     below is used.
  * docker-entrypoint.sh must leave the value EMPTY when the variable is unset;
  * any placeholder it writes would shadow this fallback.
  */
-const DEMO_API_URL = 'https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
+const PRODUCTION_API_URL = 'https://coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
+const PRODUCTION_POSTUR_APBN_API_URL = 'https://coreapbn.kemenkeu.go.id/api/ag-dipa/api/dashboard-i-account/i-account';
 
 export const environment = {
   production: true,
@@ -28,6 +29,14 @@ export const environment = {
     if (typeof configured === 'string' && configured.trim()) {
       return configured.trim();
     }
-    return DEMO_API_URL;
+    return PRODUCTION_API_URL;
+  },
+  get posturApbnApiUrl(): string {
+    const configured = window.env?.['dashboardApbnPosturApiUrl'];
+    return typeof configured === 'string' && configured.trim() ? configured.trim() : PRODUCTION_POSTUR_APBN_API_URL;
+  },
+  get makroekonomiApiUrl(): string {
+    const configured = window.env?.['dashboardApbnMakroekonomiApiUrl'];
+    return typeof configured === 'string' && configured.trim() ? configured.trim() : this.apiUrl;
   },
 };

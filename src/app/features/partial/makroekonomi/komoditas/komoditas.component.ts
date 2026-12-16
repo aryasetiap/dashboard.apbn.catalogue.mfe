@@ -42,7 +42,7 @@ export class KomoditasComponent {
     this.state.set('loading'); this.data.set(null);
     try {
       const token = getShellAuthContext().accessToken;
-      const base = environment.production ? environment.apiUrl : 'http://localhost:5001/api/dashboard-apbn-catalogue';
+      const base = environment.makroekonomiApiUrl;
       const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/komoditas`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit' });
       if (!response.ok) throw new Error('Request failed');
       const body = await response.json(); const data = body?.success ? parseCommodityResponse(body.data) : null;

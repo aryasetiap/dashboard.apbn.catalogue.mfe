@@ -9,6 +9,8 @@ const RUNTIME_ENV_SCRIPT_ATTR = 'data-dashboard-apbn-catalogue-runtime-env';
 function hasRuntimeApiUrl(): boolean {
   return Boolean(
     window.env?.['dashboardApbnCatalogueApiUrl'] ||
+      window.env?.['dashboardApbnPosturApiUrl'] ||
+      window.env?.['dashboardApbnMakroekonomiApiUrl'] ||
       (window.parent !== window && (window.parent as Window).env?.['dashboardApbnCatalogueApiUrl']),
   );
 }

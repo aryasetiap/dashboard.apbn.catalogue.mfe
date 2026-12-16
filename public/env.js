@@ -4,4 +4,6 @@ window['env'] = window['env'] || {};
 
 // Development defaults - these will be overridden in production
 window['env']['dashboardApbnCatalogueApiUrl'] = 'http://localhost:5000';
+window['env']['dashboardApbnPosturApiUrl'] = '';
+window['env']['dashboardApbnMakroekonomiApiUrl'] = '';
 window['env']['production'] = false;

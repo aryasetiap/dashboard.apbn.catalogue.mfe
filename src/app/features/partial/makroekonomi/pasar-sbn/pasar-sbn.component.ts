@@ -53,7 +53,7 @@ export class PasarSbnComponent {
     this.data.set(null);
     const token = getShellAuthContext().accessToken;
     try {
-      const base = environment.production ? environment.apiUrl : 'http://localhost:5001/api/dashboard-apbn-catalogue';
+      const base = environment.makroekonomiApiUrl;
       const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/pasar-sbn`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit',
       });

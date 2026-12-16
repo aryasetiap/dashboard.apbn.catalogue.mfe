@@ -50,7 +50,7 @@ export class MoneterKursComponent {
     this.state.set('loading'); this.data.set(null);
     try {
       const token = getShellAuthContext().accessToken;
-      const base = environment.production ? environment.apiUrl : 'http://localhost:5001/api/dashboard-apbn-catalogue';
+      const base = environment.makroekonomiApiUrl;
       const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/moneter-kurs`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit',
       });
