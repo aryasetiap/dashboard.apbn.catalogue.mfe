@@ -14,6 +14,7 @@ import { createApplication } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideZonelessChangeDetection, NgZone } from '@angular/core';
 import { authInterceptor } from '../interceptors/auth.interceptor';
+import { loadRuntimeEnvironment } from '../../../runtime/load-runtime-env';
 
 // Import partial components
 import { PosturApbnComponent } from '../../features/partial/postur-apbn/postur-apbn.component';
@@ -109,7 +110,7 @@ export const defineRemoteDashboardApbnCataloguePartialPosturApbnElement = create
   elementTag: 'remote-dashboard-apbn-catalogue-partial-postur-apbn-element',
   component: PosturApbnComponent,
   providers: [provideHttpClient(withInterceptors([authInterceptor]))],
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: async () => { await loadRuntimeEnvironment(); await loadRemoteStyles(); },
 });
 
 /**

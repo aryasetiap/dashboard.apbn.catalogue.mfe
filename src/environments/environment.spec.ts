@@ -8,6 +8,21 @@ describe.each([
   [development, 'https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue'],
   [production, 'https://coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue'],
 ])('runtime API URL', (environment, fallback) => {
+  it.each([
+    ['dev-satu.kemenkeu.go.id', 'demo-coreapbn.kemenkeu.go.id'],
+    ['demo-coreapbn.kemenkeu.go.id', 'demo-coreapbn.kemenkeu.go.id'],
+    ['satu.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
+    ['coreapbn.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
+  ])('routes requests on %s to %s', (hostname, apiHost) => {
+    vi.stubGlobal('window', { location: { hostname }, env: { dashboardApbnCatalogueApiUrl: 'https://other.example' } });
+    expect(environment.apiUrl).toBe(`https://${apiHost}/api/dashboard-apbn-catalogue`);
+  });
+
+  it('uses the configured URL for other hosts', () => {
+    vi.stubGlobal('window', { location: { hostname: 'localhost' }, env: { dashboardApbnCatalogueApiUrl: 'http://localhost:5000' } });
+    expect(environment.apiUrl).toBe('http://localhost:5000');
+  });
+
   it('uses the current window, then the parent, then the fallback', () => {
     const current = { env: { dashboardApbnCatalogueApiUrl: ' current ' }, parent: { env: { dashboardApbnCatalogueApiUrl: ' parent ' } } };
     vi.stubGlobal('window', current);

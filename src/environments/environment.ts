@@ -12,6 +12,8 @@
  * A getter re-reads window.env on every access, which is always after env.js
  * has landed.
  *
+ * For known shell hosts, the host selects the catalogue API.
+ * For other hosts, the runtime configuration and fallback apply.
  * Contract with OpenShift:
  *   - DASHBOARD_APBN_CATALOGUE_API_URL set (production) -> that URL wins.
  *   - variable not set (demo)                           -> the demo fallback
@@ -28,6 +30,14 @@ const LOCAL_MAKROEKONOMI_API_URL = 'http://localhost:5001/api/dashboard-apbn-cat
 export const environment = {
   production: false,
   get apiUrl(): string {
+    switch (window.location?.hostname) {
+      case 'dev-satu.kemenkeu.go.id':
+      case 'demo-coreapbn.kemenkeu.go.id':
+        return 'https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
+      case 'satu.kemenkeu.go.id':
+      case 'coreapbn.kemenkeu.go.id':
+        return 'https://coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
+    }
     const configured = window.env?.['dashboardApbnCatalogueApiUrl'];
     if (typeof configured === 'string' && configured.trim()) {
       return configured.trim();
