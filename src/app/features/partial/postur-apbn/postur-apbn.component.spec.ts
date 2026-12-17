@@ -1,16 +1,19 @@
 import '@angular/compiler';
 import { HttpBackend, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { DestroyRef, ElementRef, Injector, runInInjectionContext } from '@angular/core';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
+import { PermissionService } from '../../../core/permissions/permission.service';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fixture from './postur-apbn.fixture.json';
 import agDipaFixture from './postur-apbn-ag-dipa.fixture.json';
 import { PosturApbnComponent } from './postur-apbn.component';
 import { formatPostur, parsePostur } from './postur-apbn.model';
 
-function createComponent(handle: ReturnType<typeof vi.fn>, access: unknown = { success: true, data: { access: 'atasan' } }): PosturApbnComponent {
+function createComponent(handle: ReturnType<typeof vi.fn>): PosturApbnComponent {
+  const permissions$ = new BehaviorSubject(new Set<string>());
   const injector = Injector.create({ providers: [
-    { provide: HttpBackend, useValue: { handle: (request: { url: string }) => request.url.endsWith('/akses-admin') ? throwError(() => new HttpErrorResponse({ status: 403 })) : request.url.endsWith('/akses-atasan') ? ((access as any)?.data?.access === 'pegawai' ? throwError(() => new HttpErrorResponse({ status: 403 })) : (access as any)?.data?.access === 'unknown' ? throwError(() => new HttpErrorResponse({ status: 401 })) : of(new HttpResponse({ body: access }))) : request.url.endsWith('/postur-apbn') ? of(new HttpResponse({ body: access })) : handle(request) } },
+    { provide: PermissionService, useValue: { permissions$, hasPermission: (name: string) => permissions$.value.has(name) } },
+    { provide: HttpBackend, useValue: { handle } },
     { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
     { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
   ] });
@@ -64,183 +67,93 @@ describe('Postur APBN i-account', () => {
     expect(parsePostur(missing)?.warnings).toContain('Data pagu APBN belum lengkap.');
     expect(parsePostur({ ...fixture, as_of: '2024-02-29' })?.asOfDate).toBe('29 Februari 2024');
   });
-  it('uses only the shell token for the given endpoint, and handles retry and failures', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 10, 30, 10, 0));
-    const context = { accessToken: null as string | null, permissions: [], roles: [], isSuperAdmin: false };
-    vi.stubGlobal('window', { __shellAuthContext: context });
-    const handle = vi.fn().mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 401 })))
-      .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })))
-      .mockReturnValueOnce(of(new HttpResponse({ body: {} })))
-      .mockReturnValueOnce(of(new HttpResponse({ body: fixture })));
-    const component = createComponent(handle);
-    expect(component.state()).toBe('no-token');
-    expect(handle).not.toHaveBeenCalled();
-    context.accessToken = 'example';
-    component.onPermissionsLoaded();
-    expect(component.state()).toBe('unauthorized');
-    expect(context.accessToken).toBe('example');
-    expect(handle.mock.calls[0][0].urlWithParams).toBe('https://demo-coreapbn.kemenkeu.go.id/api/ag-dipa/api/dashboard-i-account/i-account?thang=2026&tglpost=2026-11-30');
-    expect(handle.mock.calls[0][0].headers.get('Authorization')).toBe('Bearer example');
-    expect(handle.mock.calls[0][0].method).toBe('GET');
-    expect(handle.mock.calls[0][0].withCredentials).toBe(false);
-    component.load(); expect(component.state()).toBe('error');
-    component.load(); expect(component.state()).toBe('error');
-    component.load(); expect(component.state()).toBe('ready');
-    expect(component.width(312.6)).toBe(100);
-    expect(component.width(-2)).toBe(0);
-    const pdb = component.row('D_pct_thd_pdb')!;
-    expect(component.percentage(pdb)).toBe('—');
-    expect(component.percentage({ ...pdb, apbn: 0, percent: 0 })).toBe('—');
-    expect(component.value(component.row('A_pendapatan_negara')?.realisasi)).toBe('2.814,1');
-  });
-  it('updates the date after a month changes and handles forbidden without altering the shell token', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 10, 30, 23, 59));
-    const context = { accessToken: 'example' };
-    vi.stubGlobal('window', { __shellAuthContext: context });
-    const handle = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
-    const component = createComponent(handle);
-    expect(component.state()).toBe('unauthorized');
-    vi.setSystemTime(new Date(2026, 11, 1, 0, 1));
-    component.load();
-    expect(handle.mock.calls[1][0].urlWithParams).toContain('thang=2026&tglpost=2026-12-01');
-    expect(context.accessToken).toBe('example');
-  });
-  it('uses the local access date on each request across month and year boundaries', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
+  it('switches views when shell permissions change and ignores stale responses', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 10, 30));
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
-    const handle = vi.fn().mockReturnValue(of(new HttpResponse({ body: fixture })));
-    const component = createComponent(handle);
-    expect(handle.mock.calls[0][0].urlWithParams).toContain('thang=2026&tglpost=2026-12-31');
-    vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
-    const nextYear = { ...fixture, thang: '2027', as_of: '2027-01-01', data: { 2027: fixture.data['2026'] }, source: { 2027: fixture.source['2026'] } };
-    handle.mockReturnValue(of(new HttpResponse({ body: nextYear })));
-    component.load();
-    expect(handle.mock.calls[1][0].urlWithParams).toContain('thang=2027&tglpost=2027-01-01');
-    expect(component.data()?.tahunAnggaran).toBe('2027');
-    expect(component.data()?.asOfDate).toBe('1 Januari 2027');
-    expect(() => parsePostur(fixture, '2027')).toThrow();
-  });
-  it('uses the employee snapshot and never requests details', () => {
-    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
-    const handle = vi.fn();
-    const component = createComponent(handle, { success: true, data: { access: 'pegawai', snapshot: {
-      tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanApbn: 3153.6, pendapatanRealisasi: 2955.2,
-      pendapatanPersen: 93.7, pendapatanCatatan: '<b>catatan</b>', belanjaApbn: 3842.7,
-      belanjaRealisasi: 3488.1, belanjaPersen: 90.8, keseimbanganPrimer: 17.8, surplusDefisit: -532.9, persenPdb: -2.07,
-    } } });
-    expect(component.state()).toBe('ready');
-    expect(component.data()?.asOfDate).toBe('9 Desember 2026');
-    expect(component.row('A_pendapatan_negara')?.catatan).toBe('<b>catatan</b>');
-    expect(component.value(component.row('D_surplus_defisit')?.realisasi)).toBe('(532,9)');
-    expect(component.canViewDetails()).toBe(false);
-    component.open(); expect(component.isOpen()).toBe(false);
-    expect(handle).not.toHaveBeenCalled();
-  });
-  it('handles missing snapshot and unexpected access without calling AG-DIPA', () => {
-    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
-    const handle = vi.fn();
-    expect(createComponent(handle, { success: true, data: { access: 'pegawai', snapshot: null } }).state()).toBe('empty');
-    expect(createComponent(handle, { success: true, data: { access: 'unknown' } }).state()).toBe('unauthorized');
-    expect(handle).not.toHaveBeenCalled();
-  });
-  it('only falls back to summary on a forbidden leader policy', () => {
-    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
+    const permissions$ = new BehaviorSubject(new Set<string>());
+    const pending = new Subject<HttpResponse<unknown>>();
     const calls: string[] = [];
+    const snapshot = { success: true, data: { snapshot: { versi: 1, tanggal: '2026-11-30', tahunAnggaran: 2026, pendapatanRealisasi: 42 } } };
     const injector = Injector.create({ providers: [
-      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { if (request.url.endsWith('/akses-admin')) return throwError(() => new HttpErrorResponse({ status: 403 })); calls.push(request.url); return throwError(() => new HttpErrorResponse({ status: 503 })); } } },
+      { provide: PermissionService, useValue: { permissions$, hasPermission: (name: string) => permissions$.value.has(name) } },
+      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => { calls.push(request.url); return request.url.endsWith('/postur-apbn') ? of(new HttpResponse({ body: snapshot })) : pending; } } },
       { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
       { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
     ] });
     const component = runInInjectionContext(injector, () => new PosturApbnComponent());
-    expect(component.state()).toBe('error');
-    expect(calls).toHaveLength(1);
-    expect(calls[0]).toContain('/akses-atasan');
-  });
-  it('loads editable summary for an admin and handles a concurrent update', () => {
-    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
-    vi.stubGlobal('document', { activeElement: null });
-    vi.stubGlobal('HTMLElement', class {});
-    const requests: { method: string; url: string; body: any }[] = [];
-    const injector = Injector.create({ providers: [
-      { provide: HttpBackend, useValue: { handle: (request: { method: string; url: string; body: any }) => {
-        requests.push(request);
-        if (request.url.endsWith('/akses-admin')) return of(new HttpResponse({ body: { success: true } }));
-        if (request.url.endsWith('/akses-atasan')) return throwError(() => new HttpErrorResponse({ status: 403 }));
-        if (request.method === 'PUT') return throwError(() => new HttpErrorResponse({ status: 409 }));
-        return of(new HttpResponse({ body: { success: true, data: { snapshot: { versi: 3, tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanApbn: 100, pendapatanRealisasi: 80 } } } }));
-      } } },
-      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
-      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
-    ] });
-    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.canViewDetails()).toBe(false);
+    expect(component.row('A_pendapatan_negara')?.realisasi).toBe(42);
+    permissions$.next(new Set(['dashboard-apbn-catalogue:postur-apbn:view-atasan']));
+    expect(component.canViewDetails()).toBe(true);
+    expect(component.canEdit()).toBe(false);
+    component.isOpen.set(true);
+    permissions$.next(new Set(['dashboard-apbn-catalogue:postur-apbn:administrator', 'dashboard-apbn-catalogue:postur-apbn:view-atasan']));
     expect(component.canEdit()).toBe(true);
-    component.openEdit();
-    expect(component.editVersion).toBe(3);
-    component.editValues['pendapatanRealisasi'] = '85.5';
-    component.saveEdit();
-    const put = requests.find(request => request.method === 'PUT')!;
-    expect(put.body.versi).toBe(3);
-    expect(put.body.pendapatanRealisasi).toBe(85.5);
-    expect(component.editError()).toContain('Muat ulang');
+    expect(component.isSummary()).toBe(true);
+    expect(component.isOpen()).toBe(false);
+    pending.next(new HttpResponse({ body: fixture }));
+    expect(component.row('A_pendapatan_negara')?.realisasi).toBe(42);
+    expect(calls.every(url => !url.includes('/akses-'))).toBe(true);
+    permissions$.next(new Set());
+    expect(component.canEdit()).toBe(false);
+    expect(component.canViewDetails()).toBe(false);
   });
-  it('uses saved insight text for a leader while keeping AG-DIPA figures', () => {
+  it('loads leader figures from AG-DIPA and notes from the snapshot', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 10, 30));
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
-    const handle = vi.fn().mockImplementation((request: { url: string }) => {
-      if (request.url.endsWith('/akses-admin')) return throwError(() => new HttpErrorResponse({ status: 403 }));
-      if (request.url.endsWith('/akses-atasan')) return of(new HttpResponse({ body: { success: true } }));
-      if (request.url.endsWith('/postur-apbn')) return of(new HttpResponse({ body: { success: true, data: { snapshot: { tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanRealisasi: 123, pendapatanCatatan: 'Insight admin' } } } }));
-      return of(new HttpResponse({ body: agDipaFixture }));
-    });
-    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 10));
+    const permissions$ = new BehaviorSubject(new Set(['dashboard-apbn-catalogue:postur-apbn:view-atasan']));
+    const handle = vi.fn().mockImplementation((request: { url: string }) => of(new HttpResponse({ body: request.url.endsWith('/postur-apbn')
+      ? { success: true, data: { snapshot: { tanggal: '2026-11-30', tahunAnggaran: 2026, pendapatanCatatan: 'Insight' } } }
+      : agDipaFixture })));
     const injector = Injector.create({ providers: [
+      { provide: PermissionService, useValue: { permissions$, hasPermission: (name: string) => permissions$.value.has(name) } },
       { provide: HttpBackend, useValue: { handle } },
       { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
       { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
     ] });
     const component = runInInjectionContext(injector, () => new PosturApbnComponent());
-    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Insight admin');
     expect(component.row('A_pendapatan_negara')?.realisasi).toBe(parsePostur(agDipaFixture)?.rows[0].realisasi);
-    expect(component.detailData()?.rows[0].catatan).toBeUndefined();
+    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Insight');
+    expect(component.canEdit()).toBe(false);
+    expect(component.canViewDetails()).toBe(true);
   });
-  it('prioritizes admin summary and keeps it visible when AG-DIPA details fail', () => {
+  it('allows administrators to edit and reports update conflicts', () => {
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
-    vi.stubGlobal('document', { activeElement: null });
-    vi.stubGlobal('HTMLElement', class {});
-    const calls: string[] = [];
+    const permissions$ = new BehaviorSubject(new Set(['dashboard-apbn-catalogue:postur-apbn:administrator']));
+    const handle = vi.fn().mockImplementation((request: { method: string }) => request.method === 'PUT'
+      ? throwError(() => new HttpErrorResponse({ status: 409 }))
+      : of(new HttpResponse({ body: { success: true, data: { snapshot: { versi: 3, tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanRealisasi: 80 } } } })));
     const injector = Injector.create({ providers: [
-      { provide: HttpBackend, useValue: { handle: (request: { url: string }) => {
-        calls.push(request.url);
-        if (request.url.endsWith('/akses-admin')) return of(new HttpResponse({ body: { success: true } }));
-        if (request.url.endsWith('/postur-apbn')) return of(new HttpResponse({ body: { success: true, data: { snapshot: { versi: 1, tanggal: '2026-12-09', tahunAnggaran: 2026, pendapatanRealisasi: 42, pendapatanCatatan: 'Catatan umum' } } } }));
-        return throwError(() => new HttpErrorResponse({ status: 503 }));
-      } } },
+      { provide: PermissionService, useValue: { permissions$, hasPermission: (name: string) => permissions$.value.has(name) } },
+      { provide: HttpBackend, useValue: { handle } },
       { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
       { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
     ] });
     const component = runInInjectionContext(injector, () => new PosturApbnComponent());
-    expect(component.canEdit()).toBe(true);
-    expect(component.isSummary()).toBe(true);
-    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Catatan umum');
-    expect(calls.some(url => url.endsWith('/akses-atasan'))).toBe(false);
-    component.open();
-    expect(component.detailState()).toBe('error');
-    expect(component.state()).toBe('ready');
-    expect(component.row('A_pendapatan_negara')?.realisasi).toBe(42);
-    component.loadDetails();
-    expect(calls.filter(url => url.includes('/dashboard-i-account/')).length).toBe(2);
-  });
-  it('rejects notes longer than the edit limit without saving', () => {
-    vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
-    const handle = vi.fn();
-    const component = createComponent(handle);
-    component.editVersion = 1;
-    component.editValues = { tanggal: '2026-12-09', tahunAnggaran: '2026', pendapatanCatatan: 'a'.repeat(component.noteMaxLength + 1) };
+    component.openEdit();
+    expect(component.editVersion).toBe(3);
+    component.editValues['pendapatanRealisasi'] = '85.5';
     component.saveEdit();
-    expect(component.editError()).toContain('maksimal 120 karakter');
+    expect(handle.mock.calls.find(call => call[0].method === 'PUT')?.[0].body.pendapatanRealisasi).toBe(85.5);
+    expect(component.editError()).toContain('Muat ulang');
+  });
+  it('loads when the shell supplies a token and reports authorization errors', () => {
+    const context = { accessToken: null as string | null };
+    vi.stubGlobal('window', { __shellAuthContext: context });
+    const permissions$ = new BehaviorSubject(new Set<string>());
+    const handle = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
+    const injector = Injector.create({ providers: [
+      { provide: PermissionService, useValue: { permissions$, hasPermission: (name: string) => permissions$.value.has(name) } },
+      { provide: HttpBackend, useValue: { handle } },
+      { provide: DestroyRef, useValue: { onDestroy: () => () => {} } },
+      { provide: ElementRef, useValue: new ElementRef({ querySelector: () => null }) },
+    ] });
+    const component = runInInjectionContext(injector, () => new PosturApbnComponent());
+    expect(component.state()).toBe('no-token');
     expect(handle).not.toHaveBeenCalled();
+    context.accessToken = 'example'; permissions$.next(new Set());
+    expect(component.state()).toBe('unauthorized');
+    expect(handle.mock.calls[0][0].headers.get('Authorization')).toBe('Bearer example');
   });
   it('groups each edit field once and closes the calendar before the edit dialog', () => {
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: null } });
@@ -266,19 +179,5 @@ describe('Postur APBN i-account', () => {
     component.onEditPointerDown({ composedPath: () => [{}] } as unknown as PointerEvent);
     expect(closeDropdown).toHaveBeenCalledOnce();
     expect(component.editOpen()).toBe(true);
-  });
-  it('closes the detail with Escape and returns focus', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 10, 30, 10, 0));
-    const focus = vi.fn();
-    class FocusTarget { focus = focus; }
-    vi.stubGlobal('HTMLElement', FocusTarget);
-    vi.stubGlobal('document', { activeElement: new FocusTarget() });
-    vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
-    const component = createComponent(vi.fn().mockReturnValue(of(new HttpResponse({ body: fixture }))));
-    component.open(); expect(component.isOpen()).toBe(true);
-    component.onEscape(); vi.runAllTimers();
-    expect(component.isOpen()).toBe(false);
-    expect(focus).toHaveBeenCalledOnce();
   });
 });

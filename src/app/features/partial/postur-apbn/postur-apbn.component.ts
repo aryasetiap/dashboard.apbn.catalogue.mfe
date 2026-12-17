@@ -6,9 +6,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { KeuButtonComponent, KeuIconComponent, KeuModalComponent, KeuInputComponent, KeuTextareaComponent, KeuDatepickerComponent } from '@danarakca/keu-ui';
 import { environment } from '../../../../environments/environment';
 import { getShellAuthContext } from '../../../core/auth/shell-auth-context';
+import { PermissionService } from '../../../core/permissions/permission.service';
 import { PosturData, PosturDetailRow, formatPostur, parsePostur, parsePosturSummary } from './postur-apbn.model';
 
-
+const EDIT_PERMISSION = 'dashboard-apbn-catalogue:postur-apbn:administrator';
+const DETAIL_PERMISSION = 'dashboard-apbn-catalogue:postur-apbn:view-atasan';
 type State = 'loading' | 'ready' | 'empty' | 'no-token' | 'unauthorized' | 'error';
 
 @Component({
@@ -20,6 +22,7 @@ export class PosturApbnComponent {
   @ViewChild(KeuDatepickerComponent) private editDatepicker?: KeuDatepickerComponent;
   private readonly http = new HttpClient(inject(HttpBackend));
   private readonly destroyRef = inject(DestroyRef);
+  private readonly permissions = inject(PermissionService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private lastFocus: HTMLElement | null = null;
   private requestId = 0;
@@ -71,7 +74,9 @@ export class PosturApbnComponent {
   });
   readonly format = formatPostur;
 
-  constructor() { this.load(); }
+  constructor() {
+    this.permissions.permissions$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load());
+  }
   ngAfterViewInit(): void {
     const host = this.host.nativeElement;
     const closeCalendar = (event: PointerEvent) => this.onEditPointerDown(event);
@@ -86,38 +91,21 @@ export class PosturApbnComponent {
   load(): void {
     const id = ++this.requestId;
     ++this.detailRequestId;
-    this.data.set(null); this.detailData.set(null); this.isOpen.set(false);
+    this.data.set(null); this.detailData.set(null); this.isOpen.set(false); this.editOpen.set(false);
+    this.editVersion = 0; this.editValues = {}; this.editLoading.set(false); this.editError.set('');
     this.canViewDetails.set(false); this.canEdit.set(false); this.isSummary.set(false);
     this.leaderNotes.set({}); this.leaderNotesUnavailable.set(false);
     const token = getShellAuthContext().accessToken;
     if (!token) { this.state.set('no-token'); return; }
     this.state.set('loading');
     const headers = { Authorization: `Bearer ${token}` };
-    const base = `${this.apiBase}/postur-apbn`;
-    this.http.get<{ success: boolean }>(`${base}/akses-admin`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: response => {
-        if (id !== this.requestId) return;
-        if (!response?.success) { this.state.set('error'); return; }
-        this.canEdit.set(true); this.canViewDetails.set(true); this.loadSummary(id, headers);
-      },
-      error: (error: HttpErrorResponse) => {
-        if (id !== this.requestId) return;
-        if (error.status !== 403) { this.handleError(error, id); return; }
-        this.http.get<{ success: boolean }>(`${base}/akses-atasan`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-          next: response => {
-            if (id !== this.requestId) return;
-            if (!response?.success) { this.state.set('error'); return; }
-            this.canViewDetails.set(true); this.loadLeaderPreview(id, headers); this.loadLeaderNotes(id, headers);
-          },
-          error: (failure: HttpErrorResponse) => {
-            if (id !== this.requestId) return;
-            if (failure.status === 403) this.loadSummary(id, headers);
-            else this.handleError(failure, id);
-          },
-        });
-      },
-    });
+    if (this.permissions.hasPermission(EDIT_PERMISSION)) {
+      this.canEdit.set(true); this.canViewDetails.set(true); this.loadSummary(id, headers);
+    } else if (this.permissions.hasPermission(DETAIL_PERMISSION)) {
+      this.canViewDetails.set(true); this.loadLeaderPreview(id, headers); this.loadLeaderNotes(id, headers);
+    } else this.loadSummary(id, headers);
   }
+
   private loadSummary(id: number, headers: Record<string, string> = {}): void {
     this.isSummary.set(true);
     this.http.get<{ success: boolean; data: { snapshot: unknown } }>(`${this.apiBase}/postur-apbn`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -169,21 +157,23 @@ export class PosturApbnComponent {
     setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.postur-edit-dialog .keu-modal__close')?.focus());
   }
   loadEdit(): void {
+    const id = this.requestId;
     this.editLoading.set(true); this.editError.set(''); this.editVersion = 0;
     const token = getShellAuthContext().accessToken;
     this.http.get<{ success: boolean; data: { snapshot: Record<string, unknown> | null } }>(`${this.apiBase}/postur-apbn`, { headers: { Authorization: `Bearer ${token}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
+        if (id !== this.requestId) return;
         this.editLoading.set(false);
         const snapshot = response?.data?.snapshot;
         if (!response?.success || !snapshot || typeof snapshot['versi'] !== 'number') { this.editError.set('Data ringkasan belum tersedia.'); return; }
         this.editVersion = snapshot['versi'];
         this.editValues = Object.fromEntries(this.editFields.map(field => [field.key, snapshot[field.key] == null ? '' : String(snapshot[field.key])]));
       },
-      error: () => { this.editLoading.set(false); this.editError.set('Data ringkasan belum dapat dimuat.'); },
+      error: () => { if (id === this.requestId) { this.editLoading.set(false); this.editError.set('Data ringkasan belum dapat dimuat.'); } },
     });
   }
   saveEdit(): void {
-    if (!this.editVersion || this.editLoading()) return;
+    if (!this.canEdit() || !this.editVersion || this.editLoading()) return;
     const values: Record<string, string | number | null> = { versi: this.editVersion };
     for (const field of this.editFields) {
       const value = this.editValues[field.key]?.trim() ?? '';
@@ -194,10 +184,11 @@ export class PosturApbnComponent {
       } else values[field.key] = value || null;
     }
     if (!values['tanggal'] || !values['tahunAnggaran']) { this.editError.set('Tanggal dan tahun anggaran wajib diisi.'); return; }
+    const id = this.requestId;
     this.editLoading.set(true); this.editError.set('');
     this.http.put(`${this.apiBase}/postur-apbn`, values, { headers: { Authorization: `Bearer ${getShellAuthContext().accessToken}` }, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.editLoading.set(false); this.closeEdit(); this.load(); },
-      error: (error: HttpErrorResponse) => { this.editLoading.set(false); this.editError.set(error.status === 409 ? 'Data telah berubah. Muat ulang sebelum menyimpan.' : error.status === 400 ? 'Periksa kembali tanggal, tahun, dan nilai yang diisi.' : 'Data belum dapat disimpan.'); },
+      next: () => { if (id === this.requestId) { this.editLoading.set(false); this.closeEdit(); this.load(); } },
+      error: (error: HttpErrorResponse) => { if (id !== this.requestId) return; this.editLoading.set(false); this.editError.set(error.status === 409 ? 'Data telah berubah. Muat ulang sebelum menyimpan.' : error.status === 400 ? 'Periksa kembali tanggal, tahun, dan nilai yang diisi.' : 'Data belum dapat disimpan.'); },
     });
   }
   closeEdit(): void {
@@ -207,7 +198,6 @@ export class PosturApbnComponent {
   private handleError(error: HttpErrorResponse, id: number): void {
     if (id === this.requestId) this.state.set(error.status === 401 || error.status === 403 ? 'unauthorized' : 'error');
   }
-  @HostListener('window:shell:permissions-loaded') onPermissionsLoaded(): void { if (this.state() === 'no-token') this.load(); }
   row(key: string): PosturDetailRow | undefined { return this.rows().find(item => item.key === key); }
   width(percent: number): number { return Math.min(100, Math.max(0, percent)); }
   percentage(row: PosturDetailRow | undefined): string { return !row || row.apbn === 0 || row.apbn === null ? '—' : this.format(row.percent); }
