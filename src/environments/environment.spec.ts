@@ -11,7 +11,6 @@ describe.each([
   it.each([
     ['apiUrl', 'dashboardApbnCatalogueApiUrl', '/api/dashboard-apbn-catalogue'],
     ['posturApbnApiUrl', 'dashboardApbnPosturApiUrl', '/api/ag-dipa/api/dashboard-i-account/i-account'],
-    ['makroekonomiApiUrl', 'dashboardApbnMakroekonomiApiUrl', '/api/dashboard-apbn-catalogue'],
   ] as const)('resolves %s independently', (getter, key, path) => {
     const current = { env: { [key]: ' current ' }, parent: { env: { [key]: ' parent ' } } };
     vi.stubGlobal('window', current);
@@ -26,6 +25,5 @@ describe.each([
     vi.stubGlobal('window', { env: {}, get parent() { throw new Error('Access denied'); } });
     expect(environment.apiUrl).toBe(`https://${host}.kemenkeu.go.id/api/dashboard-apbn-catalogue`);
     expect(environment.posturApbnApiUrl).toBe(`https://${host}.kemenkeu.go.id/api/ag-dipa/api/dashboard-i-account/i-account`);
-    expect(environment.makroekonomiApiUrl).toBe(`https://${host}.kemenkeu.go.id/api/dashboard-apbn-catalogue`);
   });
 });

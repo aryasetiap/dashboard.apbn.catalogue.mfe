@@ -29,7 +29,7 @@ export class RingkasanComponent {
     this.request = request;
     this.state.set('loading');
     this.data.set(null);
-    const base = environment.makroekonomiApiUrl;
+    const base = environment.apiUrl;
     const token = getShellAuthContext().accessToken;
     const get = async <T>(path: string, parse: (value: unknown) => T | null): Promise<T | null> => {
       try {

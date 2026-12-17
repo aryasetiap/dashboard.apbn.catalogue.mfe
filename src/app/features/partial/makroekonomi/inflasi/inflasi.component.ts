@@ -64,7 +64,7 @@ export class InflasiComponent {
     this.data.set(null);
     try {
       const token = getShellAuthContext().accessToken;
-      const base = environment.makroekonomiApiUrl;
+      const base = environment.apiUrl;
       const response = await fetch(`${base.replace(/\/+$/, '')}/makroekonomi/inflasi`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: request.signal, credentials: 'omit',
       });

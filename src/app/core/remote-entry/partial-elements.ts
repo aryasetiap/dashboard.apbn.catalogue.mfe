@@ -46,7 +46,7 @@ async function loadRemoteStyles(): Promise<void> {
 }
 
 async function loadMakroekonomiEnvironment(): Promise<void> {
-  await loadRuntimeEnvironment('dashboardApbnMakroekonomiApiUrl');
+  await loadRuntimeEnvironment('dashboardApbnCatalogueApiUrl');
   await loadRemoteStyles();
 }
 

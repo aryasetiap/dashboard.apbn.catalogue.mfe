@@ -9,19 +9,19 @@ afterEach(() => {
 
 describe('runtime environment loading', () => {
   it('loads the remote configuration when only an unrelated URL exists', async () => {
-    window.env = { dashboardApbnCatalogueApiUrl: 'https://catalogue.example' };
+    window.env = { dashboardApbnPosturApiUrl: 'https://postur.example' };
     const append = vi.spyOn(document.head, 'appendChild').mockImplementation(node => {
       queueMicrotask(() => node.dispatchEvent(new Event('load')));
       return node;
     });
-    await loadRuntimeEnvironment('dashboardApbnMakroekonomiApiUrl');
+    await loadRuntimeEnvironment('dashboardApbnCatalogueApiUrl');
     expect(append).toHaveBeenCalledOnce();
   });
 
   it('does not load the remote configuration when the requested URL exists', async () => {
-    window.env = { dashboardApbnMakroekonomiApiUrl: 'https://macro.example' };
+    window.env = { dashboardApbnCatalogueApiUrl: 'https://macro.example' };
     const append = vi.spyOn(document.head, 'appendChild');
-    await loadRuntimeEnvironment('dashboardApbnMakroekonomiApiUrl');
+    await loadRuntimeEnvironment('dashboardApbnCatalogueApiUrl');
     expect(append).not.toHaveBeenCalled();
   });
 });

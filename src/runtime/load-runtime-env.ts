@@ -20,10 +20,8 @@ function hasRuntimeApiUrl(key?: string): boolean {
   return Boolean(
     window.env?.['dashboardApbnCatalogueApiUrl'] ||
       window.env?.['dashboardApbnPosturApiUrl'] ||
-      window.env?.['dashboardApbnMakroekonomiApiUrl'] ||
       parentRuntimeApiUrl('dashboardApbnCatalogueApiUrl') ||
-      parentRuntimeApiUrl('dashboardApbnPosturApiUrl') ||
-      parentRuntimeApiUrl('dashboardApbnMakroekonomiApiUrl'),
+      parentRuntimeApiUrl('dashboardApbnPosturApiUrl'),
   );
 }
 

@@ -15,10 +15,4 @@ export const environment = {
       parentRuntimeApiUrl('dashboardApbnPosturApiUrl') ||
       'https://coreapbn.kemenkeu.go.id/api/ag-dipa/api/dashboard-i-account/i-account';
   },
-  get makroekonomiApiUrl(): string {
-    const configured = window.env?.['dashboardApbnMakroekonomiApiUrl'];
-    return (typeof configured === 'string' && configured.trim()) ||
-      parentRuntimeApiUrl('dashboardApbnMakroekonomiApiUrl') ||
-      'https://coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
-  },
 };

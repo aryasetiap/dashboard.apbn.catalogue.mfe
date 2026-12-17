@@ -7,7 +7,7 @@ import { InflationData } from '../inflasi/inflasi.model';
 import { MonetaryData } from '../moneter-kurs/moneter-kurs.model';
 import { CommodityData } from '../komoditas/komoditas.model';
 
-vi.mock('../../../../../environments/environment', () => ({ environment: { production: false, makroekonomiApiUrl: 'http://localhost:5001/api/dashboard-apbn-catalogue' } }));
+vi.mock('../../../../../environments/environment', () => ({ environment: { production: false, apiUrl: 'http://localhost:5001/api/dashboard-apbn-catalogue' } }));
 vi.mock('../../../../core/auth/shell-auth-context', () => ({ getShellAuthContext: () => ({ accessToken: null }) }));
 import { RingkasanComponent } from './ringkasan.component';
 

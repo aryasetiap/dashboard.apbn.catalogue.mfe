@@ -16,7 +16,6 @@ echo "🚀 Starting Dashboard APBN Catalogue MFE..."
 # picked up as real configuration and shadow that fallback.
 export DASHBOARD_APBN_CATALOGUE_API_URL=${DASHBOARD_APBN_CATALOGUE_API_URL:-}
 export DASHBOARD_APBN_POSTUR_API_URL=${DASHBOARD_APBN_POSTUR_API_URL:-}
-export DASHBOARD_APBN_MAKROEKONOMI_API_URL=${DASHBOARD_APBN_MAKROEKONOMI_API_URL:-}
 
 echo "📝 Generating runtime configuration..."
 if [ -n "$DASHBOARD_APBN_CATALOGUE_API_URL" ]; then
