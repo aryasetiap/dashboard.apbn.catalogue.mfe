@@ -12,8 +12,7 @@
  * A getter re-reads window.env on every access, which is always after env.js
  * has landed.
  *
- * For known shell hosts, the host selects the catalogue API.
- * For other hosts, the runtime configuration and fallback apply.
+ * Runtime configuration takes precedence; known hosts select a fallback URL.
  * Contract with OpenShift:
  *   - DASHBOARD_APBN_CATALOGUE_API_URL set (production) -> that URL wins.
  *   - variable not set                                   -> the production fallback
@@ -29,14 +28,6 @@ const PRODUCTION_POSTUR_APBN_API_URL = 'https://coreapbn.kemenkeu.go.id/api/ag-d
 export const environment = {
   production: true,
   get apiUrl(): string {
-    switch (window.location?.hostname) {
-      case 'dev-satu.kemenkeu.go.id':
-      case 'demo-coreapbn.kemenkeu.go.id':
-        return 'https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
-      case 'satu.kemenkeu.go.id':
-      case 'coreapbn.kemenkeu.go.id':
-        return 'https://coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
-    }
     const configured = window.env?.['dashboardApbnCatalogueApiUrl'];
     if (typeof configured === 'string' && configured.trim()) {
       return configured.trim();
@@ -44,6 +35,14 @@ export const environment = {
     const parentConfigured = parentRuntimeApiUrl();
     if (typeof parentConfigured === 'string' && parentConfigured.trim()) {
       return parentConfigured.trim();
+    }
+    switch (window.location?.hostname) {
+      case 'dev-satu.kemenkeu.go.id':
+      case 'demo-coreapbn.kemenkeu.go.id':
+        return 'https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
+      case 'satu.kemenkeu.go.id':
+      case 'coreapbn.kemenkeu.go.id':
+        return 'https://coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
     }
     return PRODUCTION_API_URL;
   },

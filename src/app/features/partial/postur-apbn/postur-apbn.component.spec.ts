@@ -28,7 +28,7 @@ describe('Postur APBN i-account', () => {
     ['satu.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
     ['coreapbn.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
   ])('routes %s to %s', (hostname, apiHost) => {
-    vi.stubGlobal('window', { location: { hostname }, env: { dashboardApbnCatalogueApiUrl: 'https://incorrect.example' }, __shellAuthContext: { accessToken: 'example' } });
+    vi.stubGlobal('window', { location: { hostname }, __shellAuthContext: { accessToken: 'example' } });
     const handle = vi.fn().mockReturnValue(of(new HttpResponse({ body: { success: true, data: { snapshot: null } } })));
     createComponent(handle);
     expect(handle.mock.calls[0][0].url).toBe(`https://${apiHost}/api/dashboard-apbn-catalogue/postur-apbn`);

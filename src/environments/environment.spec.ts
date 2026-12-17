@@ -14,8 +14,13 @@ describe.each([
     ['satu.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
     ['coreapbn.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
   ])('routes requests on %s to %s', (hostname, apiHost) => {
-    vi.stubGlobal('window', { location: { hostname }, env: { dashboardApbnCatalogueApiUrl: 'https://other.example' } });
+    vi.stubGlobal('window', { location: { hostname }, env: {} });
     expect(environment.apiUrl).toBe(`https://${apiHost}/api/dashboard-apbn-catalogue`);
+  });
+
+  it('prioritizes runtime configuration over the host fallback', () => {
+    vi.stubGlobal('window', { location: { hostname: 'dev-satu.kemenkeu.go.id' }, env: { dashboardApbnCatalogueApiUrl: 'https://configured.example' } });
+    expect(environment.apiUrl).toBe('https://configured.example');
   });
 
   it('uses the configured URL for other hosts', () => {
