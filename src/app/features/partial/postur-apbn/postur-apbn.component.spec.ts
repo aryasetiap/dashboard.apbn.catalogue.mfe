@@ -98,13 +98,14 @@ describe('Postur APBN i-account', () => {
     expect(component.canEdit()).toBe(false);
     expect(component.canViewDetails()).toBe(false);
   });
-  it('loads leader figures from AG-DIPA and notes from the snapshot', () => {
+  it('loads leader figures and narratives exclusively from AG-DIPA', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 10, 30));
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });
     const permissions$ = new BehaviorSubject(new Set(['dashboard-apbn-catalogue:postur-apbn:view-atasan']));
+    let leaderData = structuredClone(agDipaFixture);
     const handle = vi.fn().mockImplementation((request: { url: string }) => of(new HttpResponse({ body: request.url.endsWith('/postur-apbn')
       ? { success: true, data: { snapshot: { tanggal: '2026-11-30', tahunAnggaran: 2026, pendapatanCatatan: 'Insight' } } }
-      : agDipaFixture })));
+      : leaderData })));
     const injector = Injector.create({ providers: [
       { provide: PermissionService, useValue: { permissions$, hasPermission: (name: string) => permissions$.value.has(name) } },
       { provide: HttpBackend, useValue: { handle } },
@@ -113,9 +114,17 @@ describe('Postur APBN i-account', () => {
     ] });
     const component = runInInjectionContext(injector, () => new PosturApbnComponent());
     expect(component.row('A_pendapatan_negara')?.realisasi).toBe(parsePostur(agDipaFixture)?.rows[0].realisasi);
-    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Insight');
+    const revenue = parsePostur(agDipaFixture)!.rows[0];
+    expect(component.row('A_pendapatan_negara')?.catatan).toContain(formatPostur(Math.abs(revenue.realisasi! - revenue.apbn!)));
+    expect(handle).toHaveBeenCalledTimes(1);
+    expect(handle.mock.calls[0][0].url).not.toMatch(/\/postur-apbn$/);
     expect(component.canEdit()).toBe(false);
     expect(component.canViewDetails()).toBe(true);
+    leaderData.data['2026'].A_pendapatan_negara.realisasi = leaderData.data['2026'].A_pendapatan_negara.apbn;
+    leaderData.data['2026'].B_belanja_negara.apbn = 0;
+    permissions$.next(permissions$.value);
+    expect(component.row('A_pendapatan_negara')?.catatan).toBe('Realisasi sesuai target APBN.');
+    expect(component.row('B_belanja_negara')?.catatan).toBeUndefined();
   });
   it('allows administrators to edit and reports update conflicts', () => {
     vi.stubGlobal('window', { __shellAuthContext: { accessToken: 'example' } });

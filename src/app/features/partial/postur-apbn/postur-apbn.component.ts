@@ -62,15 +62,18 @@ export class PosturApbnComponent {
   ];
   readonly canViewDetails = signal(false);
   readonly isSummary = signal(false);
-  readonly leaderNotes = signal<Record<string, string | null>>({});
-  readonly leaderNotesUnavailable = signal(false);
   readonly detailData = signal<PosturData | null>(null);
   readonly detailState = signal<'loading' | 'ready' | 'empty' | 'error'>('loading');
   private detailRequestId = 0;
   readonly rows = computed(() => {
     const data = this.data();
-    const notes = this.leaderNotes();
-    return data?.rows.map(row => row.key in notes ? { ...row, catatan: notes[row.key] } : row) ?? [];
+    if (!data) return [];
+    if (this.isSummary()) return data.rows;
+    return data.rows.map(row => {
+      if (!['A_pendapatan_negara', 'B_belanja_negara'].includes(row.key) || row.apbn === null || row.apbn <= 0 || row.realisasi === null) return row;
+      const difference = row.realisasi - row.apbn;
+      return { ...row, catatan: difference === 0 ? 'Realisasi sesuai target APBN.' : `Realisasi ${difference > 0 ? 'melampaui' : 'kurang dari'} target sebesar Rp${formatPostur(Math.abs(difference))} triliun.` };
+    });
   });
   readonly format = formatPostur;
 
@@ -94,7 +97,6 @@ export class PosturApbnComponent {
     this.data.set(null); this.detailData.set(null); this.isOpen.set(false); this.editOpen.set(false);
     this.editVersion = 0; this.editValues = {}; this.editLoading.set(false); this.editError.set('');
     this.canViewDetails.set(false); this.canEdit.set(false); this.isSummary.set(false);
-    this.leaderNotes.set({}); this.leaderNotesUnavailable.set(false);
     const token = getShellAuthContext().accessToken;
     if (!token) { this.state.set('no-token'); return; }
     this.state.set('loading');
@@ -102,7 +104,7 @@ export class PosturApbnComponent {
     if (this.permissions.hasPermission(EDIT_PERMISSION)) {
       this.canEdit.set(true); this.canViewDetails.set(true); this.loadSummary(id, headers);
     } else if (this.permissions.hasPermission(DETAIL_PERMISSION)) {
-      this.canViewDetails.set(true); this.loadLeaderPreview(id, headers); this.loadLeaderNotes(id, headers);
+      this.canViewDetails.set(true); this.loadLeaderPreview(id, headers);
     } else this.loadSummary(id, headers);
   }
 
@@ -118,19 +120,6 @@ export class PosturApbnComponent {
         } catch { this.state.set('error'); }
       },
       error: error => this.handleError(error, id),
-    });
-  }
-  private loadLeaderNotes(id: number, headers: Record<string, string> = {}): void {
-    this.http.get<{ success: boolean; data: { snapshot: unknown } }>(`${this.apiBase}/postur-apbn`, { headers, withCredentials: false }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: response => {
-        if (id !== this.requestId) return;
-        try {
-          if (!response?.success || !response.data?.snapshot) throw new Error('Notes unavailable');
-          const rows = parsePosturSummary(response.data.snapshot).rows;
-          this.leaderNotes.set(Object.fromEntries(rows.map(row => [row.key, row.catatan ?? null])));
-        } catch { this.leaderNotesUnavailable.set(true); }
-      },
-      error: () => { if (id === this.requestId) this.leaderNotesUnavailable.set(true); },
     });
   }
   private loadLeaderPreview(id: number, headers: Record<string, string>): void {
