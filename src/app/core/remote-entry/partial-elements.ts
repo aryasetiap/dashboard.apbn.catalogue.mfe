@@ -45,6 +45,11 @@ async function loadRemoteStyles(): Promise<void> {
   }
 }
 
+async function loadMakroekonomiEnvironment(): Promise<void> {
+  await loadRuntimeEnvironment('dashboardApbnMakroekonomiApiUrl');
+  await loadRemoteStyles();
+}
+
 /**
  * Run a callback outside of Angular zone if one exists.
  * Prevents NG0909 errors when shell app uses Zone.js.
@@ -141,46 +146,46 @@ import { usMonetaryPreview } from '../../features/partial/makroekonomi/moneter-a
 export const defineRemoteDashboardApbnCataloguePartialInflasiElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-inflasi-element',
   component: InflasiComponent,
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: loadMakroekonomiEnvironment,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialPertumbuhanElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-pertumbuhan-element',
   component: PertumbuhanComponent,
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: loadMakroekonomiEnvironment,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialMoneterKursElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-moneter-kurs-element',
   component: MoneterKursComponent,
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: loadMakroekonomiEnvironment,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialPerdaganganIndonesiaElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-perdagangan-indonesia-element',
   component: PerdaganganComponent,
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: loadMakroekonomiEnvironment,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialKomoditasElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-komoditas-element',
   component: KomoditasComponent,
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: loadMakroekonomiEnvironment,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialPasarSbnElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-pasar-sbn-element', component: PasarSbnComponent,
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: loadMakroekonomiEnvironment,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialRingkasanMakroekonomiElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-ringkasan-makroekonomi-element', component: RingkasanComponent,
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: loadMakroekonomiEnvironment,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialKetenagakerjaanKemiskinanElement = createPartialElement({
   elementTag: 'remote-dashboard-apbn-catalogue-partial-ketenagakerjaan-kemiskinan-element', component: SosialComponent,
-  onFirstMount: loadRemoteStyles,
+  onFirstMount: loadMakroekonomiEnvironment,
 });
 
 export const defineRemoteDashboardApbnCataloguePartialEkonomiGlobalElement = createPartialElement({

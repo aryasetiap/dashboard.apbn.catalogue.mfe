@@ -30,7 +30,7 @@ describe('Moneter dan nilai tukar W04', () => {
     vi.stubGlobal('fetch', fetchMock);
     const normal = create(false); const preview = create();
     expect(normal.instance.state()).toBe('loading'); expect(normal.instance.data()).toBeNull();
-    expect(fetchMock).toHaveBeenCalledWith('http://localhost:5001/api/dashboard-apbn-catalogue/makroekonomi/moneter-kurs', expect.any(Object));
+    expect(fetchMock).toHaveBeenCalledWith('https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue/makroekonomi/moneter-kurs', expect.any(Object));
     expect(preview.instance.data()?.example).toBe(true); normal.destroy(); preview.destroy(); vi.unstubAllGlobals();
   });
   it('renders actual metrics when an unavailable nullable value is omitted', async () => {

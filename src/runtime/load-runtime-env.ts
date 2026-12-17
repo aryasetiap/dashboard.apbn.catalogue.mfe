@@ -15,7 +15,8 @@ export function parentRuntimeApiUrl(key: string): string | undefined {
   }
 }
 
-function hasRuntimeApiUrl(): boolean {
+function hasRuntimeApiUrl(key?: string): boolean {
+  if (key) return Boolean(window.env?.[key] || parentRuntimeApiUrl(key));
   return Boolean(
     window.env?.['dashboardApbnCatalogueApiUrl'] ||
       window.env?.['dashboardApbnPosturApiUrl'] ||
@@ -26,8 +27,8 @@ function hasRuntimeApiUrl(): boolean {
   );
 }
 
-export async function loadRuntimeEnvironment(): Promise<void> {
-  if (hasRuntimeApiUrl()) {
+export async function loadRuntimeEnvironment(key?: string): Promise<void> {
+  if (hasRuntimeApiUrl(key)) {
     return;
   }
 
@@ -36,7 +37,7 @@ export async function loadRuntimeEnvironment(): Promise<void> {
   ) as HTMLScriptElement | null;
 
   if (existingScript) {
-    if (existingScript.dataset['loaded'] === 'true' || hasRuntimeApiUrl()) {
+    if (existingScript.dataset['loaded'] === 'true' || hasRuntimeApiUrl(key)) {
       return;
     }
 

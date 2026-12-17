@@ -68,7 +68,7 @@ describe('Pertumbuhan W02', () => {
     await vi.waitFor(() => expect(normal.instance.state()).toBe('ready'));
     expect(normal.instance.data()?.example).toBe(false);
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:5001/api/dashboard-apbn-catalogue/makroekonomi/pertumbuhan');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue/makroekonomi/pertumbuhan');
     expect(preview.instance.state()).toBe('ready');
     expect(preview.instance.data()?.example).toBe(true);
     normal.destroy(); preview.destroy();
