@@ -19,6 +19,8 @@
  * docker-entrypoint.sh must leave the value EMPTY when the variable is unset;
  * any placeholder it writes would shadow this fallback.
  */
+import { parentRuntimeApiUrl } from '../runtime/load-runtime-env';
+
 const DEMO_API_URL = 'https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue';
 const DEMO_POSTUR_APBN_API_URL = 'https://demo-coreapbn.kemenkeu.go.id/api/ag-dipa/api/dashboard-i-account/i-account';
 const LOCAL_MAKROEKONOMI_API_URL = 'http://localhost:5001/api/dashboard-apbn-catalogue';
@@ -29,6 +31,10 @@ export const environment = {
     const configured = window.env?.['dashboardApbnCatalogueApiUrl'];
     if (typeof configured === 'string' && configured.trim()) {
       return configured.trim();
+    }
+    const parentConfigured = parentRuntimeApiUrl();
+    if (typeof parentConfigured === 'string' && parentConfigured.trim()) {
+      return parentConfigured.trim();
     }
     return DEMO_API_URL;
   },
