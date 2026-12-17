@@ -6,9 +6,10 @@ declare global {
 
 const RUNTIME_ENV_SCRIPT_ATTR = 'data-dashboard-apbn-catalogue-runtime-env';
 
-export function parentRuntimeApiUrl(): string | boolean | undefined {
+export function parentRuntimeApiUrl(key: string): string | undefined {
   try {
-    return window.parent !== window ? window.parent.env?.['dashboardApbnCatalogueApiUrl'] : undefined;
+    const value = window.parent !== window ? window.parent.env?.[key] : undefined;
+    return typeof value === 'string' ? value.trim() : undefined;
   } catch {
     return undefined;
   }
@@ -19,7 +20,9 @@ function hasRuntimeApiUrl(): boolean {
     window.env?.['dashboardApbnCatalogueApiUrl'] ||
       window.env?.['dashboardApbnPosturApiUrl'] ||
       window.env?.['dashboardApbnMakroekonomiApiUrl'] ||
-      parentRuntimeApiUrl(),
+      parentRuntimeApiUrl('dashboardApbnCatalogueApiUrl') ||
+      parentRuntimeApiUrl('dashboardApbnPosturApiUrl') ||
+      parentRuntimeApiUrl('dashboardApbnMakroekonomiApiUrl'),
   );
 }
 

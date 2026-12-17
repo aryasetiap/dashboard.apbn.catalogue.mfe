@@ -22,17 +22,6 @@ function createComponent(handle: ReturnType<typeof vi.fn>): PosturApbnComponent 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('Postur APBN i-account', () => {
-  it.each([
-    ['dev-satu.kemenkeu.go.id', 'demo-coreapbn.kemenkeu.go.id'],
-    ['demo-coreapbn.kemenkeu.go.id', 'demo-coreapbn.kemenkeu.go.id'],
-    ['satu.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
-    ['coreapbn.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
-  ])('routes %s to %s', (hostname, apiHost) => {
-    vi.stubGlobal('window', { location: { hostname }, __shellAuthContext: { accessToken: 'example' } });
-    const handle = vi.fn().mockReturnValue(of(new HttpResponse({ body: { success: true, data: { snapshot: null } } })));
-    createComponent(handle);
-    expect(handle.mock.calls[0][0].url).toBe(`https://${apiHost}/api/dashboard-apbn-catalogue/postur-apbn`);
-  });
   it('maps the supplied 30 November response through the existing detail rows', () => {
     const data = parsePostur(agDipaFixture, '2026')!;
     const row = (key: string) => data.rows.find(item => item.key === key)!;

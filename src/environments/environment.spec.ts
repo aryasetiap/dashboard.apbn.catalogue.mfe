@@ -5,41 +5,27 @@ import { environment as production } from './environment.prod';
 afterEach(() => vi.unstubAllGlobals());
 
 describe.each([
-  [development, 'https://demo-coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue'],
-  [production, 'https://coreapbn.kemenkeu.go.id/api/dashboard-apbn-catalogue'],
-])('runtime API URL', (environment, fallback) => {
+  [development, 'demo-coreapbn'],
+  [production, 'coreapbn'],
+])('runtime API configuration', (environment, host) => {
   it.each([
-    ['dev-satu.kemenkeu.go.id', 'demo-coreapbn.kemenkeu.go.id'],
-    ['demo-coreapbn.kemenkeu.go.id', 'demo-coreapbn.kemenkeu.go.id'],
-    ['satu.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
-    ['coreapbn.kemenkeu.go.id', 'coreapbn.kemenkeu.go.id'],
-  ])('routes requests on %s to %s', (hostname, apiHost) => {
-    vi.stubGlobal('window', { location: { hostname }, env: {} });
-    expect(environment.apiUrl).toBe(`https://${apiHost}/api/dashboard-apbn-catalogue`);
-  });
-
-  it('prioritizes runtime configuration over the host fallback', () => {
-    vi.stubGlobal('window', { location: { hostname: 'dev-satu.kemenkeu.go.id' }, env: { dashboardApbnCatalogueApiUrl: 'https://configured.example' } });
-    expect(environment.apiUrl).toBe('https://configured.example');
-  });
-
-  it('uses the configured URL for other hosts', () => {
-    vi.stubGlobal('window', { location: { hostname: 'localhost' }, env: { dashboardApbnCatalogueApiUrl: 'http://localhost:5000' } });
-    expect(environment.apiUrl).toBe('http://localhost:5000');
-  });
-
-  it('uses the current window, then the parent, then the fallback', () => {
-    const current = { env: { dashboardApbnCatalogueApiUrl: ' current ' }, parent: { env: { dashboardApbnCatalogueApiUrl: ' parent ' } } };
+    ['apiUrl', 'dashboardApbnCatalogueApiUrl', '/api/dashboard-apbn-catalogue'],
+    ['posturApbnApiUrl', 'dashboardApbnPosturApiUrl', '/api/ag-dipa/api/dashboard-i-account/i-account'],
+    ['makroekonomiApiUrl', 'dashboardApbnMakroekonomiApiUrl', '/api/dashboard-apbn-catalogue'],
+  ] as const)('resolves %s independently', (getter, key, path) => {
+    const current = { env: { [key]: ' current ' }, parent: { env: { [key]: ' parent ' } } };
     vi.stubGlobal('window', current);
-    expect(environment.apiUrl).toBe('current');
-    current.env.dashboardApbnCatalogueApiUrl = ' ';
-    expect(environment.apiUrl).toBe('parent');
-    current.parent.env.dashboardApbnCatalogueApiUrl = '';
-    expect(environment.apiUrl).toBe(fallback);
+    expect(environment[getter]).toBe('current');
+    current.env[key] = ' ';
+    expect(environment[getter]).toBe('parent');
+    current.parent.env[key] = '';
+    expect(environment[getter]).toBe(`https://${host}.kemenkeu.go.id${path}`);
   });
 
-  it('uses the fallback when a cross-origin parent cannot be read', () => {
+  it('uses fallbacks when a cross-origin parent cannot be read', () => {
     vi.stubGlobal('window', { env: {}, get parent() { throw new Error('Access denied'); } });
-    expect(environment.apiUrl).toBe(fallback);
+    expect(environment.apiUrl).toBe(`https://${host}.kemenkeu.go.id/api/dashboard-apbn-catalogue`);
+    expect(environment.posturApbnApiUrl).toBe(`https://${host}.kemenkeu.go.id/api/ag-dipa/api/dashboard-i-account/i-account`);
+    expect(environment.makroekonomiApiUrl).toBe(`https://${host}.kemenkeu.go.id/api/dashboard-apbn-catalogue`);
   });
 });
